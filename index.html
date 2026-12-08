@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LightKit Tools — Browser-Local E-Commerce &amp; Wholesale Utilities</title>
+    <meta
+      name="description"
+      content="100% browser-local CSV/XLSX payout reconciliation and visual photo quote tools for e-commerce and wholesale sellers. Zero server uploads."
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="index.html">
+          <span class="brand-box" aria-hidden="true">LK</span>
+          <span>LightKit Tools</span>
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#tools">Free Tools</a>
+          <a href="#pricing">Pricing</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="refund.html">Refunds</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <p class="eyebrow">100% Browser-Local · Zero Server Uploads</p>
+            <h1>Zero-Upload Client-Side E-Commerce &amp; Wholesale Utilities.</h1>
+            <p class="hero-lead">
+              Reconcile marketplace payout exports against order ledgers and generate photo-embedded
+              A4 catalogs or Excel quotes directly inside your browser. No accounts, no cloud
+              storage, and zero external network requests.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="tools/reconciliation.html">
+                Launch Reconciliation Workbench
+              </a>
+              <a class="btn btn-secondary" href="tools/photo-quote.html">
+                Launch Photo Quote Studio
+              </a>
+            </div>
+            <p class="hero-note">
+              Free online tryouts run offline in your tab. Disconnect Wi-Fi after loading and verify.
+            </p>
+          </div>
+
+          <aside class="spec-ledger" aria-label="Technical specifications">
+            <h2 class="spec-ledger-title">Architecture &amp; Compliance Ledger</h2>
+            <ul class="spec-list">
+              <li>
+                <span class="spec-label">Data Processing</span>
+                <span class="spec-val">100% Client-Side</span>
+              </li>
+              <li>
+                <span class="spec-label">External CDN / Trackers</span>
+                <span class="spec-val">0 Requests</span>
+              </li>
+              <li>
+                <span class="spec-label">Money Math</span>
+                <span class="spec-val">BigInt Exact Cents</span>
+              </li>
+              <li>
+                <span class="spec-label">Export Formats</span>
+                <span class="spec-val">.XLSX / .CSV / A4 PDF</span>
+              </li>
+              <li>
+                <span class="spec-label">Pro Bundle License</span>
+                <span class="spec-val">$19 One-Time</span>
+              </li>
+              <li>
+                <span class="spec-label">Developer</span>
+                <span class="spec-val">Xiancheng Zhang</span>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section id="tools" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-num">01 / Live Browser Utilities</span>
+              <h2>Two focused tools. Ready to run with sample data.</h2>
+            </div>
+            <p class="section-sub">
+              Every free online edition runs the exact client-side parsing and OOXML Excel builder
+              used in our offline desktop bundle, with a row/SKU cap for quick evaluation.
+            </p>
+          </div>
+
+          <div class="two-col">
+            <article class="card">
+              <div class="card-kicker">Utility A · Payout Auditing</div>
+              <h3>CSV / XLSX Reconciliation Workbench</h3>
+              <p>
+                Compare your order ledger against Shopify, Stripe, PayPal, or Amazon settlement
+                exports. Catch underpayments, missing payouts, and duplicate transaction IDs in
+                seconds.
+              </p>
+              <ul class="feature-list">
+                <li>Reads UTF-8 CSV and native .xlsx spreadsheets in browser memory</li>
+                <li>Auto-skips up to 20 preamble comment or summary rows</li>
+                <li>Interactive column mapping with optional zero-fill for missing fee columns</li>
+                <li>Preserves leading zeros on long order IDs using text formatting (@)</li>
+                <li>Exports dual-sheet .xlsx (Summary + Discrepancies) with red alert styling</li>
+              </ul>
+              <div class="card-footer">
+                <span class="cap-tag">Free Online Cap: 200 rows / file</span>
+                <a class="btn btn-primary btn-sm" href="tools/reconciliation.html">
+                  Try Reconciliation Tool
+                </a>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-kicker">Utility B · Wholesale Quoting</div>
+              <h3>Visual Catalog &amp; Photo Quote Studio</h3>
+              <p>
+                Turn a product CSV or XLSX into a print-ready A4 PDF lookbook or an editable
+                wholesale quote sheet with embedded product thumbnails and live Excel formulas.
+              </p>
+              <ul class="feature-list">
+                <li>Imports SKU, Name, Unit, Price, Specs, and optional internal Cost</li>
+                <li>Drag-and-drop or batch-match local JPG, PNG, and WebP photos by SKU</li>
+                <li>One-click toggle between A4 2x2 Visual Catalog and Photo Quote Sheet</li>
+                <li>Hide internal unit costs for customer exports while checking margin privately</li>
+                <li>Exports .xlsx with embedded images and live =F7*G7 &amp; =SUM() formulas</li>
+              </ul>
+              <div class="card-footer">
+                <span class="cap-tag">Free Online Cap: 10 SKUs / session</span>
+                <a class="btn btn-primary btn-sm" href="tools/photo-quote.html">
+                  Try Photo Quote Studio
+                </a>
+              </div>
+            </article>
+          </div>
+
+          <div class="table-wrap" aria-label="Online Tryout vs Pro Offline Bundle comparison">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Capability</th>
+                  <th>Free Online Tools ($0)</th>
+                  <th>LightKit Pro Offline Bundle ($19)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Reconciliation Row Limit</td>
+                  <td>Up to 200 data rows per file</td>
+                  <td>Unlimited rows (tested on 10,000+ rows)</td>
+                </tr>
+                <tr>
+                  <td>Catalog &amp; Quote SKU Limit</td>
+                  <td>Up to 10 SKUs per import</td>
+                  <td>Unlimited SKUs &amp; multi-page A4 catalogs</td>
+                </tr>
+                <tr>
+                  <td>Local Mapping &amp; Photo Persistence</td>
+                  <td>Session-only (no browser storage)</td>
+                  <td>Saves column mappings &amp; IndexedDB workspace locally</td>
+                </tr>
+                <tr>
+                  <td>Delivery Format</td>
+                  <td>Hosted static web tools</td>
+                  <td>Standalone offline HTML files + Python CLI scripts</td>
+                </tr>
+                <tr>
+                  <td>Export Watermark / Demo Notice</td>
+                  <td>Includes subtle free-tryout footer note</td>
+                  <td>Clean client-ready exports with zero notices</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="pricing" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-num">02 / Transparent Pricing</span>
+              <h2>Pay once for offline tools. No subscriptions.</h2>
+            </div>
+            <p class="section-sub">
+              Evaluate both utilities free in your browser first. Upgrade only if you need unlimited
+              rows, saved templates, or standalone offline desktop files.
+            </p>
+          </div>
+
+          <div class="pricing-grid">
+            <article class="price-card">
+              <div class="price-tier">Free Online Tools</div>
+              <div class="price-amount">$0</div>
+              <div class="price-cadence">No signup · Capped for quick tryouts</div>
+              <p class="price-desc">
+                Run real reconciliations and photo quotes directly in your browser with sample data
+                or small files.
+              </p>
+              <ul class="feature-list">
+                <li>Up to 200 rows per file in Reconciliation</li>
+                <li>Up to 10 SKUs in Photo Quote Studio</li>
+                <li>Full .xlsx &amp; A4 PDF export support</li>
+                <li>100% browser-local processing</li>
+              </ul>
+              <div class="price-cta">
+                <a class="btn btn-secondary" href="#tools">Use Free Online Tools</a>
+                <p class="cta-sub">Instant access, zero account required</p>
+              </div>
+            </article>
+
+            <article class="price-card featured">
+              <div class="price-tier">LightKit Pro Offline Desktop Bundle</div>
+              <div class="price-amount">$19</div>
+              <div class="price-cadence">One-time payment · Lifetime local bundle</div>
+              <p class="price-desc">
+                Complete offline HTML workspace and Python CLI tools for unlimited daily operations
+                without internet access.
+              </p>
+              <ul class="feature-list">
+                <li>Unlimited rows, SKUs, and A4 catalog pages</li>
+                <li>Standalone local HTML apps (double-click to run)</li>
+                <li>Python CLI tools for batch .xlsx &amp; photo quotes</li>
+                <li>Saves channel column mappings &amp; product cache locally</li>
+                <li>14-day no-questions-asked refund policy</li>
+              </ul>
+              <div class="price-cta">
+                <a
+                  class="btn btn-primary"
+                  href="mailto:upqb9065@agent.qq.com?subject=Order%20LightKit%20Pro%20Offline%20Desktop%20Bundle%20(%2419)"
+                  data-creem-product="pro-bundle"
+                >
+                  Request Early Access / Order via Email (upqb9065@agent.qq.com)
+                </a>
+                <p class="cta-sub">
+                  Direct checkout link via Creem coming soon · Delivered by email within 24h
+                </p>
+              </div>
+            </article>
+
+            <article class="price-card">
+              <div class="price-tier">Custom Template &amp; Workflow Setup</div>
+              <div class="price-amount">$79</div>
+              <div class="price-cadence">One-time setup · Tailored to your sheets</div>
+              <p class="price-desc">
+                Send your anonymized CSV/XLSX headers and quote layout. We adapt presets, columns,
+                and styling for your team.
+              </p>
+              <ul class="feature-list">
+                <li>Includes full LightKit Pro Offline Desktop Bundle</li>
+                <li>Custom payout preset for your gateway or ERP export</li>
+                <li>Custom quote currency, tax rows, or A4 header layout</li>
+                <li>14-day refund policy if delivered template does not match spec</li>
+              </ul>
+              <div class="price-cta">
+                <a
+                  class="btn btn-amber"
+                  href="mailto:upqb9065@agent.qq.com?subject=Request%20Custom%20Template%20%26%20Workflow%20Setup%20(%2479)"
+                  data-creem-product="custom-setup"
+                >
+                  Request Early Access / Order via Email (upqb9065@agent.qq.com)
+                </a>
+                <p class="cta-sub">
+                  Share sample headers (no real customer PII) by email
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-num">03 / Questions &amp; Answers</span>
+              <h2>Straight answers on privacy, math, and licensing.</h2>
+            </div>
+          </div>
+
+          <div class="faq-grid">
+            <article class="faq-item">
+              <h3>Do my CSV, XLSX, or product photos ever leave my computer?</h3>
+              <p>
+                No. Every page is static HTML, CSS, and client-side JavaScript. Parsing, ZIP
+                decompression, BigInt cent math, image resizing, and .xlsx generation all execute
+                inside your browser memory with zero backend API calls.
+              </p>
+            </article>
+            <article class="faq-item">
+              <h3>Why does the Reconciliation Workbench use BigInt integer cents?</h3>
+              <p>
+                Standard JavaScript floating-point numbers can produce 0.01 rounding drift (for
+                example, 0.1 + 0.2 !== 0.3). Converting currency values to exact BigInt cents ensures
+                zero precision loss across large batches.
+              </p>
+            </article>
+            <article class="faq-item">
+              <h3>What do I receive in the $19 LightKit Pro Offline Desktop Bundle?</h3>
+              <p>
+                You receive a ZIP archive containing unlimited standalone HTML files (works offline on
+                Windows, macOS, and Linux in any modern browser) plus Python CLI scripts for automated
+                batch reconciliation and photo quote .xlsx generation.
+              </p>
+            </article>
+            <article class="faq-item">
+              <h3>How do orders, support, and the 14-day refund policy work?</h3>
+              <p>
+                Email <strong>upqb9065@agent.qq.com</strong> to order or ask pre-sale questions. If
+                the bundle does not fit your workflow, email within 14 days of purchase for a full
+                refund. See our <a href="refund.html">Refund Policy</a> for details.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <p class="footer-title">LightKit Tools</p>
+            <p>
+              Operated by <strong>Xiancheng Zhang</strong> (Individual Independent Developer,
+              Hangzhou, Zhejiang, China).
+            </p>
+            <p>
+              Support &amp; Orders:
+              <a href="mailto:upqb9065@agent.qq.com">upqb9065@agent.qq.com</a>
+            </p>
+          </div>
+          <div>
+            <p class="footer-title">Free Online Tools</p>
+            <ul class="footer-links">
+              <li><a href="tools/reconciliation.html">CSV / XLSX Reconciliation Workbench</a></li>
+              <li><a href="tools/photo-quote.html">Visual Catalog &amp; Photo Quote Studio</a></li>
+              <li><a href="#pricing">Pro Offline Bundle ($19)</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="footer-title">Legal &amp; Policies</p>
+            <ul class="footer-links">
+              <li><a href="privacy.html">Privacy Policy (Zero-Upload)</a></li>
+              <li><a href="terms.html">Terms of Service</a></li>
+              <li><a href="refund.html">14-Day Refund Policy</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · Xiancheng Zhang</span>
+          <span>100% Static · Zero External CDNs · Browser-Local Processing</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

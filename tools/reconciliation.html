@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CSV / XLSX Reconciliation Workbench — LightKit Tools</title>
+    <link rel="stylesheet" href="../assets/style.css" />
+    <style>
+      .tool-main {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 32px 24px 64px;
+      }
+      .tool-head h1 {
+        font-family: var(--font-serif);
+        font-size: clamp(26px, 3vw, 34px);
+        margin: 8px 0 10px;
+      }
+      .tool-lead {
+        color: var(--ink-muted);
+        max-width: 72ch;
+        margin: 0;
+      }
+      .banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        background: var(--amber-soft);
+        border: 1px solid var(--amber-border);
+        color: #6d3a08;
+        border-radius: var(--radius);
+        padding: 13px 16px;
+        margin-top: 18px;
+        font-size: 14px;
+      }
+      .banner.info {
+        background: var(--accent-soft);
+        border-color: #a9cfc3;
+        color: #0d4b3f;
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px;
+        margin-top: 18px;
+      }
+      .panel h2 {
+        font-family: var(--font-serif);
+        font-size: 20px;
+        margin: 0 0 10px;
+      }
+      .panel h3 {
+        font-size: 15px;
+        margin: 0 0 10px;
+        color: var(--ink);
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .drop-zone {
+        display: block;
+        border: 2px dashed #aeb5ae;
+        border-radius: var(--radius);
+        padding: 16px;
+        background: var(--bg);
+        cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+      }
+      .drop-zone.dragover {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .drop-zone strong {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 15px;
+      }
+      .file-meta {
+        margin-top: 8px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--accent);
+        font-weight: 600;
+      }
+      input[type="file"],
+      select {
+        max-width: 100%;
+      }
+      select {
+        padding: 7px 10px;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: var(--surface);
+        font: inherit;
+        font-size: 14px;
+        color: var(--ink);
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        margin-top: 16px;
+      }
+      .field-inline {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+      }
+      .actions {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+        align-items: center;
+      }
+      .note {
+        font-size: 13.5px;
+        line-height: 1.6;
+        color: var(--ink-muted);
+        margin: 8px 0 0;
+      }
+      .error {
+        color: var(--danger);
+        white-space: pre-wrap;
+        margin-top: 10px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .warn-box {
+        background: var(--amber-soft);
+        border: 1px solid var(--amber-border);
+        color: #7c3f06;
+        border-radius: var(--radius);
+        padding: 10px 14px;
+        font-size: 13.5px;
+        margin-bottom: 14px;
+      }
+      .map-card {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px;
+        background: var(--bg);
+      }
+      .map-row {
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        gap: 8px;
+        align-items: center;
+        margin-top: 8px;
+        font-size: 13px;
+      }
+      .pill {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        margin-left: 8px;
+      }
+      .pill.ok {
+        background: #dff2e8;
+        color: #0d5839;
+      }
+      .pill.warn {
+        background: #fdecc8;
+        color: #824906;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .metric {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        padding: 14px;
+        border-radius: var(--radius);
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+      .metric b {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 22px;
+        color: var(--ink);
+        margin-top: 4px;
+      }
+      .scroll {
+        overflow-x: auto;
+        margin-top: 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+      }
+      .res-table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 13.5px;
+        min-width: 860px;
+      }
+      .res-table th,
+      .res-table td {
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        padding: 10px 12px;
+        vertical-align: top;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .res-table th {
+        background: var(--surface-alt);
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-muted);
+      }
+      .res-table td:first-child {
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .res-table tr.row-diff td {
+        background: var(--danger-soft);
+      }
+      .res-table tr.row-warn td {
+        background: var(--amber-soft);
+      }
+      .status-ok {
+        color: var(--accent);
+      }
+      .status-bad {
+        color: var(--danger);
+      }
+      .status-warn {
+        color: var(--amber);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      @media (max-width: 780px) {
+        .tool-main {
+          padding: 22px 14px 48px;
+        }
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+        }
+        .map-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../index.html">
+          <span class="brand-box" aria-hidden="true">LK</span>
+          <span>LightKit Tools</span>
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="../index.html">Home</a>
+          <a href="reconciliation.html" aria-current="page">Reconciliation</a>
+          <a href="photo-quote.html">Photo Quote</a>
+          <a href="../index.html#pricing">Pricing ($19 Pro)</a>
+          <a href="../privacy.html">Privacy</a>
+          <a href="../terms.html">Terms</a>
+          <a href="../refund.html">Refunds</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="tool-main">
+      <div class="tool-head">
+        <p class="eyebrow">Free Online Tryout · 100% Browser-Local · Capped at 200 Rows / File</p>
+        <h1>CSV / XLSX Payout Reconciliation Workbench</h1>
+        <p class="tool-lead">
+          Import your order ledger and channel payout export (.csv or .xlsx). Auto-detect headers,
+          compute exact BigInt cent variances, catch missing or duplicate entries, and export a
+          color-coded dual-sheet Excel report.
+        </p>
+      </div>
+
+      <div class="banner">
+        <div>
+          <strong>Free Online Tryout</strong>: Processes up to <strong>200 data rows</strong> per
+          file in browser memory (no localStorage mapping persistence). Need unlimited rows and
+          saved channel presets?
+        </div>
+        <a
+          class="btn btn-amber btn-sm"
+          href="../index.html#pricing"
+          data-creem-product="pro-bundle"
+        >
+          Upgrade to $19 Pro Offline Bundle
+        </a>
+      </div>
+
+      <section class="panel">
+        <h2>1. Import Two Spreadsheets (.csv or .xlsx)</h2>
+        <p class="note">
+          Drag and drop or select UTF-8 CSV and Excel <code>.xlsx</code> files. Automatically scans
+          up to 20 preamble/comment lines and preserves leading zeros on Order IDs.
+        </p>
+
+        <div class="grid-2" style="margin-top: 14px">
+          <label class="drop-zone" id="ordersZone">
+            <strong>Orders Ledger</strong>
+            <input
+              id="orders"
+              type="file"
+              accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            />
+            <div class="note">
+              Requires Order ID, Order Amount, Order Refund (optional), Order Fee (optional).
+            </div>
+            <div class="file-meta" id="ordersMeta"></div>
+          </label>
+
+          <label class="drop-zone" id="flowsZone">
+            <strong>Channel Payout Transactions</strong>
+            <input
+              id="flows"
+              type="file"
+              accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            />
+            <div class="note">
+              Requires Transaction ID, Order ID, and Gross/Refund/Fee or Net Settlement.
+            </div>
+            <div class="file-meta" id="flowsMeta"></div>
+          </label>
+        </div>
+
+        <div class="toolbar">
+          <div class="field-inline">
+            <label for="preset">Channel Preset:</label>
+            <select id="preset">
+              <option value="standard">Standard CSV / XLSX (Default)</option>
+              <option value="shopify">Shopify Orders &amp; Payouts</option>
+              <option value="stripe">Stripe Balance &amp; Payments</option>
+              <option value="paypal">PayPal Activity Export</option>
+              <option value="amazon">Amazon Settlement Report</option>
+            </select>
+          </div>
+          <div class="field-inline">
+            <label for="mode">Payout Calculation Mode:</label>
+            <select id="mode">
+              <option value="gross">Gross In - Refund Out - Fee (Default)</option>
+              <option value="net">Net Settlement Column</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="note">
+          Gross mode reads three non-negative columns (Gross In, Refund Out, Channel Fee). Net
+          mode reads a single signed Net Settlement column directly.
+        </p>
+
+        <div class="actions">
+          <button id="run" type="button" class="btn btn-primary">Run Reconciliation</button>
+          <button id="sample" type="button" class="btn btn-secondary">
+            Load Simulated Shopify / Stripe Sample
+          </button>
+          <button id="swapFiles" type="button" class="btn btn-secondary">Swap Files</button>
+          <button id="dlOrderSample" type="button" class="btn btn-secondary btn-sm">
+            Download Sample Orders CSV
+          </button>
+          <button id="dlFlowSample" type="button" class="btn btn-secondary btn-sm">
+            Download Sample Payouts (Gross)
+          </button>
+          <button id="dlNetFlowSample" type="button" class="btn btn-secondary btn-sm">
+            Download Sample Payouts (Net)
+          </button>
+        </div>
+
+        <p id="error" class="error" role="alert"></p>
+      </section>
+
+      <section class="panel" id="mappingPanel" hidden>
+        <h2>2. Header Detection &amp; Column Mapping</h2>
+        <p class="note">
+          Preamble lines are skipped automatically. Adjust the header row or column dropdowns below.
+          Select "None (Treat as 0)" if your export omits a refund or fee column.
+        </p>
+
+        <div class="grid-2" style="margin-top: 14px">
+          <div class="map-card">
+            <h3>Orders Column Mapping <span id="ordersMapBadge" class="pill warn">No file</span></h3>
+            <div class="map-row">
+              <label for="ordersHeaderRow">Header Row</label>
+              <select id="ordersHeaderRow"></select>
+            </div>
+            <div id="ordersMapFields"></div>
+          </div>
+
+          <div class="map-card">
+            <h3>Payouts Column Mapping <span id="flowsMapBadge" class="pill warn">No file</span></h3>
+            <div class="map-row">
+              <label for="flowsHeaderRow">Header Row</label>
+              <select id="flowsHeaderRow"></select>
+            </div>
+            <div id="flowsMapFields"></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-secondary btn-sm" disabled>
+            Save Mapping Locally (Included in $19 Pro Offline Bundle)
+          </button>
+          <span class="note" id="mappingStatus"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Reconciliation Formula &amp; Rules</h2>
+        <p class="note">
+          <strong>Expected Net</strong> = Order Amount &minus; Order Refund &minus; Order Fee.
+          <strong>Received Net</strong> = Sum of payout transactions for that Order ID.
+          <strong>Variance</strong> = Received Net &minus; Expected Net. Duplicate Order IDs,
+          duplicate Transaction IDs, and malformed amounts are flagged as
+          <strong>Needs Review</strong>.
+        </p>
+      </section>
+
+      <section class="panel" id="results" hidden>
+        <h2>3. Reconciliation Results</h2>
+        <div id="truncationNotice" class="warn-box" hidden></div>
+        <div class="metrics" id="metrics"></div>
+        <p class="note" id="summary" style="margin-top: 14px"></p>
+
+        <div class="actions">
+          <label class="field-inline">
+            <input type="checkbox" id="onlyIssues" /> Show Issues Only
+          </label>
+          <button id="exportXlsx" type="button" class="btn btn-primary">
+            Export Color-Coded Excel (.xlsx)
+          </button>
+          <button id="export" type="button" class="btn btn-secondary">
+            Download Visible Rows (.csv)
+          </button>
+        </div>
+
+        <p class="note">
+          The exported <code>.xlsx</code> workbook contains two sheets: <strong>Summary</strong>
+          and <strong>Discrepancies</strong>, with red-highlighted alerts and text-formatted Order
+          IDs.
+        </p>
+
+        <div class="scroll">
+          <table class="res-table">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Order ID</th>
+                <th>Order Row(s)</th>
+                <th>Payout Row(s)</th>
+                <th>Expected Net</th>
+                <th>Received Net</th>
+                <th>Variance</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="body"></tbody>
+          </table>
+        </div>
+
+        <div class="banner" style="margin-top: 18px">
+          <div>
+            Need to audit more than 200 rows per file, save channel mappings, or run completely
+            offline from your desktop?
+          </div>
+          <a
+            class="btn btn-amber btn-sm"
+            href="../index.html#pricing"
+            data-creem-product="pro-bundle"
+          >
+            Get LightKit Pro Offline Bundle ($19)
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom" style="padding-top: 0">
+          <span>
+            LightKit Tools · Operated by <strong>Xiancheng Zhang</strong> (Hangzhou, Zhejiang,
+            China) · <a href="mailto:upqb9065@agent.qq.com">upqb9065@agent.qq.com</a>
+          </span>
+          <span>
+            <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> ·
+            <a href="../refund.html">14-Day Refunds</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="../assets/reconciliation-core.js"></script>
+    <script>
+      "use strict";
+      (function () {
+        const core = window.LightKitReconcileCore;
+        const STATUS = core.STATUS;
+        const APP_CONFIG = {
+          isFreeOnline: true,
+          allowLocalStorage: false,
+          maxDataRows: core.FREE_MAX_DATA_ROWS,
+        };
+
+        const orderSample = [
+          "# Simulated Shopify / Store Order Ledger",
+          "Order ID,Order Amount,Order Refund,Order Fee",
+          "0001,100.00,10.00,2.00",
+          "000012345678901234,240.00,0,7.26",
+          "0002,50.00,0,0",
+          "0003,25.00,0,0",
+          "0004,30.00,0,0",
+          "0004,30.00,0,0",
+          "0005,abc,0,0",
+        ].join("\n");
+
+        const flowSample = [
+          "# Simulated Stripe / Payout Activity Export (Gross Mode)",
+          "Transaction ID,Order ID,Gross In,Refund Out,Channel Fee",
+          "TXN-1001,0001,60.00,0,1.00",
+          "TXN-1002,0001,40.00,10.00,1.00",
+          "TXN-1003,000012345678901234,240.00,0,7.26",
+          "TXN-1004,0002,48.50,0,0",
+          "TXN-1005,9999,20.00,0,0",
+          "TXN-1006,0004,30.00,0,0",
+          "TXN-1007,0005,1.00,0,0",
+          "TXN-1008,0006,15.00,0,0",
+          "TXN-1008,0006,15.00,0,0",
+        ].join("\n");
+
+        const netFlowSample = [
+          "# Simulated Payout Export (Net Mode)",
+          "Transaction ID,Order ID,Net Settlement",
+          "NET-1001,0001,98.00",
+          "NET-1002,0001,-10.00",
+          "NET-1003,000012345678901234,232.74",
+          "NET-1004,0002,48.50",
+        ].join("\n");
+
+        const $ = (id) => document.getElementById(id);
+        const OPTIONAL_ZERO_FIELDS = new Set(["orderRefund", "orderFee", "refundOut", "channelFee"]);
+
+        const state = {
+          orders: null,
+          flows: null,
+          result: [],
+          resultMode: "gross",
+          truncationNotes: [],
+          readVersion: 0,
+        };
+
+        function getMode() {
+          return $("mode").value;
+        }
+
+        function getPreset() {
+          return $("preset").value;
+        }
+
+        function targetFieldsFor(kind) {
+          return kind === "orders"
+            ? core.requiredOrderFields()
+            : core.requiredFlowFields(getMode());
+        }
+
+        function formatFileMeta(slot) {
+          if (!slot) return "";
+          const enc =
+            slot.format === "xlsx"
+              ? "Excel (.xlsx)" + (slot.sheetName ? " · " + slot.sheetName : "")
+              : "CSV (" + slot.encoding.toUpperCase() + ")";
+          return slot.name + " · " + enc + " · " + slot.rows.length + " rows";
+        }
+
+        function refreshMappingSlot(kind, preserveHeaderIndex) {
+          const slot = state[kind];
+          const metaEl = $(kind + "Meta");
+          if (!slot) {
+            metaEl.textContent = "";
+            renderMappingPanel();
+            return;
+          }
+          metaEl.textContent = formatFileMeta(slot);
+          const fields = targetFieldsFor(kind);
+          const preset = getPreset();
+          if (!preserveHeaderIndex) {
+            slot.headerRowIndex = core.detectHeaderRow(slot.rows, fields, preset);
+          }
+          const headerRow = slot.rows[slot.headerRowIndex] || { fields: [] };
+          const headerNames = headerRow.fields.map((s) => String(s || "").trim());
+          const suggested = core.suggestColumnMapping(headerNames, fields, preset);
+          slot.columnMap = { ...suggested.mapping };
+          slot.ambiguous = suggested.ambiguous;
+          renderMappingPanel();
+        }
+
+        function renderHeaderRowSelector(kind, slot) {
+          const select = $(kind + "HeaderRow");
+          select.replaceChildren();
+          const limit = Math.min(slot.rows.length, 25);
+          for (let i = 0; i < limit; i++) {
+            const r = slot.rows[i];
+            const opt = document.createElement("option");
+            opt.value = String(i);
+            const preview = r.fields
+              .map((x) => String(x || "").trim())
+              .filter(Boolean)
+              .slice(0, 3)
+              .join(" | ");
+            opt.textContent = "Line " + r.line + ": " + (preview || "(empty)");
+            if (i === slot.headerRowIndex) opt.selected = true;
+            select.append(opt);
+          }
+        }
+
+        function renderMappingCard(kind) {
+          const slot = state[kind];
+          const container = $(kind + "MapFields");
+          const badge = $(kind + "MapBadge");
+          const headerSelect = $(kind + "HeaderRow");
+          container.replaceChildren();
+
+          if (!slot || !slot.rows.length) {
+            headerSelect.replaceChildren();
+            badge.className = "pill warn";
+            badge.textContent = "No file loaded";
+            return;
+          }
+
+          renderHeaderRowSelector(kind, slot);
+          const headerRow = slot.rows[slot.headerRowIndex] || { fields: [] };
+          const headerNames = headerRow.fields.map((s) => String(s || "").trim());
+          const fields = targetFieldsFor(kind);
+          let unmapped = 0;
+
+          for (const field of fields) {
+            const row = document.createElement("div");
+            row.className = "map-row";
+            const label = document.createElement("label");
+            label.textContent = core.FIELD_LABELS[field] || field;
+            const sel = document.createElement("select");
+
+            const emptyOpt = document.createElement("option");
+            emptyOpt.value = "";
+            emptyOpt.textContent = "-- Select column --";
+            sel.append(emptyOpt);
+
+            if (OPTIONAL_ZERO_FIELDS.has(field)) {
+              const zeroOpt = document.createElement("option");
+              zeroOpt.value = "__ZERO__";
+              zeroOpt.textContent = "None (Treat as 0)";
+              sel.append(zeroOpt);
+            }
+
+            headerNames.forEach((hName, idx) => {
+              const opt = document.createElement("option");
+              opt.value = String(idx);
+              opt.textContent = "Col " + (idx + 1) + ": " + (hName || "(blank)");
+              sel.append(opt);
+            });
+
+            const current = slot.columnMap[field];
+            if (current === "__ZERO__") {
+              sel.value = "__ZERO__";
+            } else if (typeof current === "number" && current >= 0 && current < headerNames.length) {
+              sel.value = String(current);
+            } else {
+              sel.value = "";
+              unmapped++;
+            }
+
+            sel.addEventListener("change", () => {
+              if (sel.value === "__ZERO__") slot.columnMap[field] = "__ZERO__";
+              else if (sel.value === "") slot.columnMap[field] = null;
+              else slot.columnMap[field] = parseInt(sel.value, 10);
+              clearResultsOnly();
+              renderMappingCard(kind);
+            });
+
+            row.append(label, sel);
+            container.append(row);
+          }
+
+          if (unmapped === 0) {
+            badge.className = "pill ok";
+            badge.textContent = "Ready";
+          } else {
+            badge.className = "pill warn";
+            badge.textContent = unmapped + " unmapped";
+          }
+        }
+
+        function renderMappingPanel() {
+          const hasAny = Boolean(state.orders || state.flows);
+          $("mappingPanel").hidden = !hasAny;
+          if (!hasAny) return;
+          renderMappingCard("orders");
+          renderMappingCard("flows");
+        }
+
+        function clearResultsOnly() {
+          state.result = [];
+          state.truncationNotes = [];
+          $("results").hidden = true;
+          $("error").textContent = "";
+        }
+
+        async function loadFileIntoSlot(kind, fileOrPayload) {
+          const version = ++state.readVersion;
+          clearResultsOnly();
+          try {
+            let name = fileOrPayload.name || "";
+            if (fileOrPayload.size > 20 * 1024 * 1024) {
+              throw new Error("Individual file size must not exceed 20 MB.");
+            }
+            const buffer = await fileOrPayload.arrayBuffer();
+            const parsed = await core.parseTabularFile(buffer, name);
+            if (version !== state.readVersion) return;
+            if (!parsed.rows.length) throw new Error((name || "File") + " is empty");
+            state[kind] = {
+              name: name || (kind === "orders" ? "Orders" : "Payouts"),
+              format: parsed.format,
+              encoding: parsed.encoding,
+              sheetName: parsed.sheetName,
+              rows: parsed.rows,
+              headerRowIndex: 0,
+              columnMap: {},
+            };
+            refreshMappingSlot(kind, false);
+          } catch (err) {
+            if (version !== state.readVersion) return;
+            state[kind] = null;
+            refreshMappingSlot(kind, false);
+            $("error").textContent = "Failed to read file: " + err.message;
+          }
+        }
+
+        function applyRowCapIfFree(slot, label) {
+          const cap = core.applyRowCap(slot.rows, slot.headerRowIndex || 0, APP_CONFIG.maxDataRows);
+          if (cap.truncated) {
+            state.truncationNotes.push(
+              label +
+                " contains " +
+                cap.totalDataRows +
+                " data rows. Free Online Tryout processes the first " +
+                cap.limit +
+                " rows."
+            );
+          }
+          return cap;
+        }
+
+        function runReconciliation() {
+          $("error").textContent = "";
+          state.truncationNotes = [];
+          try {
+            if (!state.orders || !state.flows) {
+              throw new Error("Please load both an Orders file and a Payouts file first.");
+            }
+            const mode = getMode();
+            const preset = getPreset();
+            const oCap = applyRowCapIfFree(state.orders, "Orders file");
+            const fCap = applyRowCapIfFree(state.flows, "Payouts file");
+            const rows = core.computeFromParsed(oCap.rows, fCap.rows, mode, {
+              preset,
+              orderHeaderRowIndex: state.orders.headerRowIndex,
+              flowHeaderRowIndex: state.flows.headerRowIndex,
+              orderColumnMap: state.orders.columnMap,
+              flowColumnMap: state.flows.columnMap,
+            });
+            state.resultMode = mode;
+            renderResults(rows);
+          } catch (err) {
+            state.result = [];
+            $("results").hidden = true;
+            $("error").textContent = err.message;
+          }
+        }
+
+        function visibleRows() {
+          return $("onlyIssues").checked
+            ? state.result.filter((r) => r.status !== STATUS.MATCHED)
+            : state.result;
+        }
+
+        function renderResults(rows) {
+          state.result = rows;
+          $("results").hidden = false;
+          const stats = core.summarizeResults(rows);
+
+          $("metrics").replaceChildren();
+          for (const [label, value] of [
+            ["Matched Pairs", stats.matchedCount],
+            ["Mismatches", stats.diffCount],
+            ["Missing Records", stats.missingCount],
+            ["Needs Review", stats.pendingCount],
+          ]) {
+            const d = document.createElement("div");
+            d.className = "metric";
+            d.append(document.createTextNode(label));
+            const b = document.createElement("b");
+            b.textContent = String(value);
+            d.append(b);
+            $("metrics").append(d);
+          }
+
+          $("summary").textContent =
+            "Mode: " +
+            (state.resultMode === "net"
+              ? "Net Settlement column."
+              : "Gross In minus Refund Out and Channel Fee.") +
+            " Matched orders only — Expected Net: $" +
+            core.money(stats.expectedTotal) +
+            ", Received Net: $" +
+            core.money(stats.receivedTotal) +
+            ", Variance: $" +
+            core.money(stats.diffTotal) +
+            ". Missing & Needs Review rows are excluded from totals.";
+
+          const truncBox = $("truncationNotice");
+          if (state.truncationNotes.length) {
+            truncBox.hidden = false;
+            truncBox.textContent = state.truncationNotes.join(" ");
+          } else {
+            truncBox.hidden = true;
+            truncBox.textContent = "";
+          }
+
+          $("body").replaceChildren();
+          for (const r of visibleRows()) {
+            const tr = document.createElement("tr");
+            if (r.status === STATUS.MISMATCH) tr.className = "row-diff";
+            else if (r.status !== STATUS.MATCHED) tr.className = "row-warn";
+
+            for (const [i, v] of [
+              r.status,
+              r.id,
+              r.ol,
+              r.fl,
+              core.money(r.expected),
+              core.money(r.received),
+              core.money(r.diff),
+              r.reason,
+            ].entries()) {
+              const td = document.createElement("td");
+              td.textContent = v;
+              if (i === 0) {
+                td.className =
+                  r.status === STATUS.MATCHED
+                    ? "status-ok"
+                    : r.status === STATUS.MISMATCH
+                      ? "status-bad"
+                      : "status-warn";
+              }
+              tr.append(td);
+            }
+            $("body").append(tr);
+          }
+        }
+
+        function setupDropZone(zoneId, inputId, kind) {
+          const zone = $(zoneId);
+          const input = $(inputId);
+          input.addEventListener("change", () => {
+            const file = input.files && input.files[0];
+            if (file) loadFileIntoSlot(kind, file);
+          });
+          zone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            zone.classList.add("dragover");
+          });
+          zone.addEventListener("dragleave", () => zone.classList.remove("dragover"));
+          zone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            zone.classList.remove("dragover");
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) loadFileIntoSlot(kind, file);
+          });
+        }
+
+        function downloadBlob(blob, filename) {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = filename;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
+        function csvCell(v) {
+          let s = String(v ?? "");
+          if (/^[\s\u0000-\u001f]*[=+\-@\t\r]/.test(s)) s = "'" + s;
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+
+        function exportCsv() {
+          const rows = [
+            ["Status", "Order ID", "Order Row(s)", "Payout Row(s)", "Expected Net", "Received Net", "Variance", "Notes"],
+            ...visibleRows().map((r) => [
+              r.status,
+              r.id,
+              r.ol,
+              r.fl,
+              core.money(r.expected),
+              core.money(r.received),
+              core.money(r.diff),
+              r.reason,
+            ]),
+          ];
+          const blob = new Blob(
+            [
+              "\uFEFF" +
+                rows
+                  .map((r, row) =>
+                    r.map((v, i) => (row > 0 && i >= 4 && i <= 6 ? '"' + v + '"' : csvCell(v))).join(",")
+                  )
+                  .join("\r\n"),
+            ],
+            { type: "text/csv;charset=utf-8" }
+          );
+          downloadBlob(blob, "lightkit-reconciliation-report.csv");
+        }
+
+        function exportXlsx() {
+          if (!state.result.length) return;
+          const bytes = core.exportReconciliationXlsx(state.result, { mode: state.resultMode });
+          const blob = new Blob([bytes], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          });
+          downloadBlob(blob, "lightkit-reconciliation-report.xlsx");
+        }
+
+        function loadSampleData() {
+          state.readVersion++;
+          $("orders").value = "";
+          $("flows").value = "";
+          $("preset").value = "standard";
+          $("mode").value = "gross";
+          state.orders = {
+            name: "sample_orders.csv",
+            format: "csv",
+            encoding: "utf-8",
+            sheetName: "",
+            rows: core.parseCSV(orderSample),
+            headerRowIndex: 0,
+            columnMap: {},
+          };
+          state.flows = {
+            name: "sample_payouts_gross.csv",
+            format: "csv",
+            encoding: "utf-8",
+            sheetName: "",
+            rows: core.parseCSV(flowSample),
+            headerRowIndex: 0,
+            columnMap: {},
+          };
+          refreshMappingSlot("orders", false);
+          refreshMappingSlot("flows", false);
+          runReconciliation();
+        }
+
+        function wireSampleDownloadButton(btnId, content, filename) {
+          const btn = $(btnId);
+          if (!btn) return;
+          btn.addEventListener("click", () => {
+            const blob = new Blob(["\uFEFF" + content.replace(/\n/g, "\r\n")], {
+              type: "text/csv;charset=utf-8",
+            });
+            downloadBlob(blob, filename);
+          });
+        }
+
+        setupDropZone("ordersZone", "orders", "orders");
+        setupDropZone("flowsZone", "flows", "flows");
+
+        $("ordersHeaderRow").addEventListener("change", () => {
+          if (!state.orders) return;
+          state.orders.headerRowIndex = parseInt($("ordersHeaderRow").value, 10) || 0;
+          clearResultsOnly();
+          refreshMappingSlot("orders", true);
+        });
+
+        $("flowsHeaderRow").addEventListener("change", () => {
+          if (!state.flows) return;
+          state.flows.headerRowIndex = parseInt($("flowsHeaderRow").value, 10) || 0;
+          clearResultsOnly();
+          refreshMappingSlot("flows", true);
+        });
+
+        $("preset").addEventListener("change", () => {
+          const p = core.CHANNEL_PRESETS[getPreset()];
+          if (p && p.defaultMode) $("mode").value = p.defaultMode;
+          clearResultsOnly();
+          if (state.orders) refreshMappingSlot("orders", false);
+          if (state.flows) refreshMappingSlot("flows", false);
+        });
+
+        $("mode").addEventListener("change", () => {
+          clearResultsOnly();
+          if (state.flows) refreshMappingSlot("flows", true);
+        });
+
+        $("onlyIssues").addEventListener("change", () => renderResults(state.result));
+        $("run").addEventListener("click", runReconciliation);
+        $("sample").addEventListener("click", loadSampleData);
+        $("export").addEventListener("click", exportCsv);
+        $("exportXlsx").addEventListener("click", exportXlsx);
+
+        $("swapFiles").addEventListener("click", () => {
+          const tmp = state.orders;
+          state.orders = state.flows;
+          state.flows = tmp;
+          clearResultsOnly();
+          refreshMappingSlot("orders", false);
+          refreshMappingSlot("flows", false);
+        });
+
+        wireSampleDownloadButton("dlOrderSample", orderSample, "sample_orders.csv");
+        wireSampleDownloadButton("dlFlowSample", flowSample, "sample_payouts_gross.csv");
+        wireSampleDownloadButton("dlNetFlowSample", netFlowSample, "sample_payouts_net.csv");
+      })();
+    </script>
+  </body>
+</html>
