@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SheetBridge XLSX — Multi-Sheet Excel &amp; Relational CMS Sync for Framer</title>
+    <meta
+      name="description"
+      content="Import and export multi-sheet .xlsx workbooks into Framer Unmanaged CMS Collections with topological reference binding, v5.0 ArrayField sub-sheets, and 100% browser-local privacy."
+    />
+    <link rel="stylesheet" href="sheetbridge.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-row">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">SB</span>
+          <span>SheetBridge XLSX</span>
+        </a>
+        <nav class="nav-links" aria-label="SheetBridge navigation">
+          <a class="active" href="index.html">Overview</a>
+          <a href="#pricing">Pricing ($29)</a>
+          <a href="success.html">Claim Key</a>
+          <a href="recover.html">Recover Key</a>
+          <a href="refund.html">14-Day Refunds</a>
+          <a href="privacy.html">Privacy</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container">
+          <span class="eyebrow">Framer Marketplace Plugin · 100% Browser-Local .xlsx</span>
+          <h1>Multi-Sheet Excel (.xlsx) &amp; Relational CMS Sync for Framer.</h1>
+          <p class="lead">
+            Stop flattening agency workbooks into one-sheet CSVs or making confidential Google
+            Sheets public. SheetBridge XLSX parses native multi-sheet <code>.xlsx</code> files
+            directly inside Framer, cascades Collection References in topological order, maps child
+            tabs into Framer v5.0 <code>ArrayField</code> lists, and runs Safe Upserts without ever
+            deleting existing CMS items.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="buy.html?src=landing_hero">
+              Buy Pro Lifetime License — $29 USD
+            </a>
+            <a class="btn btn-secondary" href="success.html">Claim Key by Order ID</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <h2>Built for Real Agency Client Workbooks</h2>
+          <div class="grid-3">
+            <article class="card">
+              <h3>Topological Reference Cascade</h3>
+              <p>
+                Imports parent sheets (such as <code>Categories</code> and <code>Tags</code>) first,
+                reads back Framer item IDs, and automatically binds
+                <code>collectionReference</code> and <code>multiCollectionReference</code> fields on
+                dependent sheets.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Framer v5.0 ArrayField Sub-Sheets</h3>
+              <p>
+                Map linked child worksheets (e.g. <code>Products__Specs</code>) directly to Framer
+                CMS Lists (<code>ArrayField</code>), reusing stable <code>_item_id</code> keys so
+                localized values stay intact on every sync.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Safe Upsert &amp; Zero Data Leaks</h3>
+              <p>
+                Mandatory dry-run diff preview before writing. Preserves SKU leading zeros, Excel
+                serial dates, and cached formulas. Batched at 75 rows/request. Client spreadsheets
+                never leave your browser.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <h2>Recommended Multi-Sheet Convention</h2>
+          <div class="code-strip">
+Sheet 1: Categories        [_slug, Name, Accent Color]
+Sheet 2: Tags              [_slug, Label]
+Sheet 3: Products          [_framer_id, _slug, Title, SKU, Price, Launch Date, Category, Tags]
+Sheet 4: Products__Specs   [_parent_slug, _item_id, Label, Detail]  -> v5.0 ArrayField "Specs"
+          </div>
+        </div>
+      </section>
+
+      <section id="pricing" class="section">
+        <div class="container">
+          <h2>Simple, Transparent Pricing (USD)</h2>
+          <p class="lead">
+            Try the full multi-sheet dry-run validator and single-sheet sync free inside Framer.
+            Pay once to unlock unlimited agency workbooks forever — no recurring seat taxes.
+          </p>
+          <div class="grid-2">
+            <article class="card">
+              <h3>Free</h3>
+              <div class="price-tag">$0</div>
+              <div class="price-sub">Free forever · No account required</div>
+              <ul class="check-list">
+                <li>Full multi-sheet Dry-Run validator &amp; topology graph preview</li>
+                <li>Single-sheet safe upsert import (up to 15 rows)</li>
+                <li>Single-collection .xlsx export (up to 15 rows)</li>
+                <li>SKU leading-zero, Excel serial date &amp; cached formula handling</li>
+                <li>Editable Unmanaged Framer Collections (never locks CMS)</li>
+              </ul>
+              <span class="btn btn-secondary" aria-disabled="true">Included in Framer Plugin</span>
+            </article>
+
+            <article class="card card-pro">
+              <h3>Pro Lifetime</h3>
+              <div class="price-tag">$29 USD</div>
+              <div class="price-sub">One-time payment · Instant signed license key · 14-day refund</div>
+              <ul class="check-list">
+                <li>Unlimited rows per sheet with 75-row chunked Safe Upserts</li>
+                <li>Multi-sheet topological cascade + Reference &amp; Multi-Reference auto-binding</li>
+                <li>Child sub-sheets mapped to Framer v5.0 ArrayField with stable _item_id reuse</li>
+                <li>Bidirectional multi-sheet .xlsx export with _framer_id &amp; ArrayField tabs</li>
+                <li>Saved field mapping templates inside your Framer projects</li>
+              </ul>
+              <a class="btn btn-primary" href="buy.html?src=landing_pricing">
+                Buy Pro Lifetime ($29 USD)
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-row">
+        <div>SheetBridge XLSX · Independent Framer Plugin by LightKit Tools</div>
+        <div>
+          <a href="recover.html">Recover Key</a> ·
+          <a href="refund.html">14-Day Refund Policy</a> ·
+          <a href="privacy.html">Privacy Policy</a> ·
+          <a href="mailto:support@lightkittools.site">support@lightkittools.site</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

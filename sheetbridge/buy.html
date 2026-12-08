@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checkout Redirect — SheetBridge XLSX Pro ($29 USD)</title>
+    <meta
+      name="description"
+      content="Direct checkout redirect for SheetBridge XLSX Pro Lifetime License ($29 USD one-time)."
+    />
+    <link rel="stylesheet" href="sheetbridge.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-row">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">SB</span>
+          <span>SheetBridge XLSX</span>
+        </a>
+        <nav class="nav-links" aria-label="SheetBridge navigation">
+          <a href="index.html">Overview</a>
+          <a href="success.html">Claim Key</a>
+          <a href="recover.html">Recover Key</a>
+          <a href="refund.html">14-Day Refunds</a>
+          <a href="privacy.html">Privacy</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <span class="eyebrow">Secure Checkout · $29 USD One-Time</span>
+        <h1>SheetBridge XLSX Pro — Lifetime License</h1>
+        <p id="redirectLead" class="lead">
+          Preparing your secure checkout session ($29 USD one-time, Card / Apple Pay / Google Pay /
+          WeChat Pay / Alipay supported, 14-day refund guarantee).
+        </p>
+
+        <div class="card" style="display: flex; flex-direction: column; gap: 14px; max-width: 620px">
+          <div id="redirectStatus" class="status-box visible" role="status" aria-live="polite">
+            Initializing checkout redirect...
+          </div>
+          <div class="cta-row">
+            <a id="checkoutContinueBtn" class="btn btn-primary" href="index.html#pricing">
+              Continue to Checkout ($29 USD)
+            </a>
+            <a class="btn btn-secondary" href="success.html">Already Paid? Claim License Key</a>
+          </div>
+          <p style="margin: 0; font-size: 13px; color: var(--muted)">
+            After payment completes, you will return to our
+            <a href="success.html">License Claim Page</a> to copy your instant
+            <code>SBX1...</code> key and paste it into Framer.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-row">
+        <div>SheetBridge XLSX · LightKit Tools</div>
+        <div>
+          <a href="index.html">Overview</a> ·
+          <a href="refund.html">14-Day Refund Policy</a> ·
+          <a href="privacy.html">Privacy Policy</a> ·
+          <a href="mailto:support@lightkittools.site">support@lightkittools.site</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="config.js"></script>
+    <script>
+      (function () {
+        var cfg = window.SHEETBRIDGE_SITE_CONFIG || {};
+        var statusEl = document.getElementById("redirectStatus");
+        var btnEl = document.getElementById("checkoutContinueBtn");
+        var params = new URLSearchParams(window.location.search || "");
+        var rawSrc = (params.get("src") || "direct").toLowerCase().replace(/[^a-z0-9_]/g, "");
+        var src = rawSrc || "direct";
+
+        function isSafeHttps(raw) {
+          if (typeof raw !== "string") return false;
+          var trimmed = raw.trim();
+          var httpsPrefix = "https:" + "//";
+          if (trimmed.indexOf(httpsPrefix) !== 0) return false;
+          try {
+            var parsed = new URL(trimmed);
+            return parsed.protocol === "https:" && Boolean(parsed.hostname);
+          } catch (e) {
+            return false;
+          }
+        }
+
+        var workerBase = typeof cfg.workerBaseUrl === "string" ? cfg.workerBaseUrl.trim().replace(/\/+$/, "") : "";
+        var directCheckout = typeof cfg.directCheckoutUrl === "string" ? cfg.directCheckoutUrl.trim() : "";
+
+        var targetUrl = "";
+        if (isSafeHttps(workerBase)) {
+          targetUrl = workerBase + "/sheetbridge/buy?src=" + encodeURIComponent(src);
+        } else if (isSafeHttps(directCheckout)) {
+          targetUrl = directCheckout;
+        }
+
+        if (targetUrl) {
+          btnEl.setAttribute("href", targetUrl);
+          statusEl.textContent = "Redirecting to secure checkout now... If your browser does not redirect automatically, click Continue to Checkout below.";
+          setTimeout(function () {
+            window.location.replace(targetUrl);
+          }, 180);
+        } else {
+          statusEl.textContent =
+            "Checkout endpoint is initializing. Email support@lightkittools.site if you need an immediate Pro license link.";
+        }
+      })();
+    </script>
+  </body>
+</html>

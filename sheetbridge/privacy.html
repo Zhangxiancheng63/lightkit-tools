@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy — SheetBridge XLSX</title>
+    <meta
+      name="description"
+      content="Zero-upload browser-local privacy architecture for SheetBridge XLSX for Framer."
+    />
+    <link rel="stylesheet" href="sheetbridge.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-row">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">SB</span>
+          <span>SheetBridge XLSX</span>
+        </a>
+        <nav class="nav-links" aria-label="SheetBridge navigation">
+          <a href="index.html">Overview</a>
+          <a href="index.html#pricing">Pricing ($29)</a>
+          <a href="success.html">Claim Key</a>
+          <a href="recover.html">Recover Key</a>
+          <a href="refund.html">14-Day Refunds</a>
+          <a class="active" href="privacy.html">Privacy</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <span class="eyebrow">Zero-Upload Architecture</span>
+        <h1>Privacy Policy — SheetBridge XLSX</h1>
+        <p class="lead">
+          Your client spreadsheets and Framer CMS content stay strictly inside your local browser
+          session.
+        </p>
+
+        <div class="card" style="display: flex; flex-direction: column; gap: 14px">
+          <div>
+            <h3>1. Spreadsheet &amp; CMS Data (Zero Server Uploads)</h3>
+            <p>
+              All <code>.xlsx</code> workbook parsing, schema detection, dry-run diffing, and
+              multi-sheet <code>.xlsx</code> export generation execute 100% locally in your browser
+              tab using JavaScript. SheetBridge XLSX never uploads, stores, inspects, or logs your
+              spreadsheets or CMS records on any external server.
+            </p>
+          </div>
+          <div>
+            <h3>2. Pro License Verification</h3>
+            <p>
+              If you activate a Pro license key, the plugin sends a single HTTPS POST request to our
+              stateless license verification API (hosted on Cloudflare Workers) containing only your
+              signed <code>SBX1...</code> license key and plugin version string to verify signature
+              validity and refund status. When the plugin opens with a cached Pro key, it performs a
+              silent background recheck to honor refunds while preserving offline grace if your
+              connection is temporarily unavailable. No spreadsheet names, row counts, or CMS data
+              are ever transmitted.
+            </p>
+          </div>
+          <div>
+            <h3>3. Checkout &amp; License Recovery Records</h3>
+            <p>
+              Payment processing and tax handling are conducted securely by our Merchant of Record.
+              To deliver and recover lost license keys, our Cloudflare Worker stores only your Order
+              ID, a one-way SHA-256 hash of your checkout email, and your issued signed license key.
+              No credit card numbers or banking details are ever stored on our servers.
+            </p>
+          </div>
+          <div>
+            <h3>4. Minimal Aggregate Telemetry</h3>
+            <p>
+              Our website counts anonymous, non-PII totals for upgrade link clicks and license
+              verification results. We do not use advertising pixels, cross-site cookies, or
+              third-party analytics scripts.
+            </p>
+          </div>
+          <div>
+            <h3>5. Contact &amp; Deletion Requests</h3>
+            <p>
+              For privacy questions or to request deletion of your license lookup hash record,
+              contact <a href="mailto:support@lightkittools.site">support@lightkittools.site</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-row">
+        <div>SheetBridge XLSX · LightKit Tools</div>
+        <div>
+          <a href="index.html">Overview</a> ·
+          <a href="recover.html">Recover Key</a> ·
+          <a href="refund.html">14-Day Refund Policy</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

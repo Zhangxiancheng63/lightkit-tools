@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Claim Your Pro License Key — SheetBridge XLSX</title>
+    <meta
+      name="description"
+      content="Instant post-purchase license key lookup and activation guide for SheetBridge XLSX Pro for Framer."
+    />
+    <link rel="stylesheet" href="sheetbridge.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-row">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">SB</span>
+          <span>SheetBridge XLSX</span>
+        </a>
+        <nav class="nav-links" aria-label="SheetBridge navigation">
+          <a href="index.html">Overview</a>
+          <a href="index.html#pricing">Pricing ($29)</a>
+          <a class="active" href="success.html">Claim Key</a>
+          <a href="recover.html">Recover Key</a>
+          <a href="refund.html">14-Day Refunds</a>
+          <a href="privacy.html">Privacy</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <span class="eyebrow">Payment Confirmed · Instant Activation</span>
+        <h1>Claim Your SheetBridge XLSX Pro License Key</h1>
+        <p class="lead">
+          Thank you for purchasing SheetBridge XLSX Pro. Enter your Order ID and checkout email
+          below to retrieve your signed <code>SBX1...</code> lifetime license key immediately.
+        </p>
+
+        <div class="card" style="max-width: 620px; display: flex; flex-direction: column; gap: 16px">
+          <form id="claimForm" class="form-box">
+            <div>
+              <label for="claimOrderId"><strong>Order ID</strong></label>
+              <input
+                id="claimOrderId"
+                class="input-field"
+                type="text"
+                required
+                placeholder="Paste Order ID from your receipt"
+              />
+            </div>
+            <div>
+              <label for="claimEmail"><strong>Checkout Email Address</strong></label>
+              <input
+                id="claimEmail"
+                class="input-field"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="you@agency.com"
+              />
+            </div>
+            <div class="cta-row">
+              <button id="claimBtn" type="submit" class="btn btn-primary">
+                Retrieve License Key
+              </button>
+              <button id="emailCopyBtn" type="button" class="btn btn-secondary">
+                Email Key to Inbox
+              </button>
+            </div>
+          </form>
+
+          <div id="claimStatus" class="status-box" role="status" aria-live="polite"></div>
+
+          <div id="keyPanel" style="display: none; flex-direction: column; gap: 10px">
+            <strong>Your Pro Lifetime License Key:</strong>
+            <div id="claimedKeyText" class="code-strip" style="word-break: break-all"></div>
+            <div class="cta-row">
+              <button id="copyKeyBtn" type="button" class="btn btn-primary">Copy License Key</button>
+            </div>
+            <ol style="margin: 4px 0 0; padding-left: 20px; font-size: 14px; color: var(--muted)">
+              <li>Open <strong>SheetBridge XLSX</strong> inside your Framer project.</li>
+              <li>Switch to the <strong>Upgrade $29 / Pro License</strong> tab.</li>
+              <li>Paste your <code>SBX1...</code> key and click <strong>Activate Key</strong>.</li>
+            </ol>
+          </div>
+        </div>
+
+        <p style="margin-top: 18px; color: var(--muted); font-size: 14px">
+          Webhook still processing? Wait 3 seconds and click <strong>Retrieve License Key</strong>
+          again, or email <a href="mailto:support@lightkittools.site">support@lightkittools.site</a>
+          with your Order ID.
+        </p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-row">
+        <div>SheetBridge XLSX · LightKit Tools</div>
+        <div>
+          <a href="index.html">Overview</a> ·
+          <a href="recover.html">Recover Key</a> ·
+          <a href="refund.html">14-Day Refund Policy</a> ·
+          <a href="privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="config.js"></script>
+    <script>
+      (function () {
+        var cfg = window.SHEETBRIDGE_SITE_CONFIG || {};
+        var workerBase = typeof cfg.workerBaseUrl === "string" ? cfg.workerBaseUrl.trim().replace(/\/+$/, "") : "";
+        var claimUrl = (workerBase || "") + "/api/sheetbridge/lookup";
+        var resendUrl = (workerBase || "") + "/api/sheetbridge/resend";
+
+        var form = document.getElementById("claimForm");
+        var orderEl = document.getElementById("claimOrderId");
+        var emailEl = document.getElementById("claimEmail");
+        var claimBtn = document.getElementById("claimBtn");
+        var emailBtn = document.getElementById("emailCopyBtn");
+        var statusEl = document.getElementById("claimStatus");
+        var keyPanel = document.getElementById("keyPanel");
+        var keyTextEl = document.getElementById("claimedKeyText");
+        var copyBtn = document.getElementById("copyKeyBtn");
+
+        // Pre-populate Order ID / email from payment return query params
+        var qs = new URLSearchParams(window.location.search || "");
+        var qOrder = qs.get("orderId") || qs.get("order_id") || "";
+        var qEmail = qs.get("email") || qs.get("buyerEmail") || "";
+        if (qOrder) orderEl.value = qOrder;
+        if (qEmail) emailEl.value = qEmail;
+
+        function showStatus(msg) {
+          statusEl.textContent = msg;
+          statusEl.classList.add("visible");
+        }
+
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var orderId = (orderEl.value || "").trim();
+          var email = (emailEl.value || "").trim();
+          if (!orderId || !email) return;
+
+          claimBtn.disabled = true;
+          claimBtn.textContent = "Checking...";
+          keyPanel.style.display = "none";
+
+          fetch(claimUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ orderId: orderId, email: email }),
+          })
+            .then(function (resp) {
+              return resp.json().then(function (data) {
+                return { status: resp.status, ok: resp.ok, data: data };
+              });
+            })
+            .then(function (res) {
+              if (res.ok && res.data && res.data.licenseKey) {
+                keyTextEl.textContent = res.data.licenseKey;
+                keyPanel.style.display = "flex";
+                showStatus("License verified for Order " + (res.data.orderId || orderId) + ".");
+              } else {
+                showStatus(
+                  (res.data && (res.data.message || res.data.error)) ||
+                    "Order is still syncing. Wait 3 seconds and click Retrieve License Key again."
+                );
+              }
+            })
+            .catch(function () {
+              showStatus(
+                "Could not reach the license service right now. Try again shortly or email support@lightkittools.site."
+              );
+            })
+            .finally(function () {
+              claimBtn.disabled = false;
+              claimBtn.textContent = "Retrieve License Key";
+            });
+        });
+
+        emailBtn.addEventListener("click", function () {
+          var email = (emailEl.value || "").trim();
+          if (!email) {
+            showStatus("Enter your checkout email address first.");
+            return;
+          }
+          emailBtn.disabled = true;
+          fetch(resendUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: email }),
+          })
+            .then(function (resp) {
+              return resp.json();
+            })
+            .then(function (data) {
+              showStatus((data && (data.message || data.error)) || "Recovery request submitted.");
+            })
+            .catch(function () {
+              showStatus("Could not trigger email right now. Contact support@lightkittools.site.");
+            })
+            .finally(function () {
+              emailBtn.disabled = false;
+            });
+        });
+
+        copyBtn.addEventListener("click", function () {
+          var key = (keyTextEl.textContent || "").trim();
+          if (!key) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(key).then(function () {
+              copyBtn.textContent = "Copied!";
+              setTimeout(function () {
+                copyBtn.textContent = "Copy License Key";
+              }, 1800);
+            });
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

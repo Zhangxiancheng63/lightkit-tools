@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checkout Redirect — SheetBridge XLSX Pro</title>
+    <link rel="stylesheet" href="../sheetbridge.css" />
+  </head>
+  <body>
+    <main class="section">
+      <div class="container">
+        <div class="card" style="max-width: 540px">
+          <h2>Redirecting to Checkout...</h2>
+          <p class="lead" style="font-size: 14px; margin-bottom: 14px">
+            Forwarding you to SheetBridge XLSX Pro ($29 USD one-time) checkout.
+          </p>
+          <a id="fallbackLink" class="btn btn-primary" href="../buy.html">Continue to Checkout</a>
+        </div>
+      </div>
+    </main>
+    <script>
+      (function () {
+        var qs = window.location.search || "";
+        var next = "../buy.html" + qs;
+        document.getElementById("fallbackLink").setAttribute("href", next);
+        window.location.replace(next);
+      })();
+    </script>
+  </body>
+</html>
