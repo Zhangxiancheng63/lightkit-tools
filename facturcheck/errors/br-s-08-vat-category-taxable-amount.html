@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-S-08 Fix: VAT Category Taxable Amount Mismatch (BG-23 / BT-116)</title>
+    <meta
+      name="description"
+      content="Resolve EN 16931 rule BR-S-08 where standard-rate VAT taxable base BT-116 fails to match line net amounts plus document charges minus allowances, or hits legacy XPath double precision bugs."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/errors/br-s-08-vat-category-taxable-amount.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Fix BR-S-08: Standard VAT Category Taxable Amount (BT-116)" />
+    <meta
+      property="og:description"
+      content="Reconcile BG-23 TaxSubtotal TaxableAmount per VAT rate and avoid legacy CEN/KoSIT XPath xs:double sum() precision bugs."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/errors/br-s-08-vat-category-taxable-amount.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "BR-S-08 Fix: VAT Category Taxable Amount Mismatch (BG-23 / BT-116)",
+        "description": "How to fix EN 16931 BR-S-08 standard VAT taxable base mismatches across invoice lines, document allowances/charges, and TaxSubtotal groups.",
+        "url": "https://lightkittools.site/facturcheck/errors/br-s-08-vat-category-taxable-amount.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Error guide navigation">
+          <a href="../">FacturCheck Validator</a>
+          <a href="./">All Error Codes</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">FacturCheck</a> / <a href="./">Errors</a> / <span>BR-S-08</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">EN 16931 Core Rule · Fatal · BG-23 / BT-116</p>
+          <h1>BR-S-08: Standard VAT Category Taxable Amount Mismatch (BT-116)</h1>
+          <div class="legal-meta">Rule Scope: Each <code>S</code> (Standard) VAT category rate group in <code>BG-23</code></div>
+
+          <h2>Why BR-S-08 Triggers</h2>
+          <p>
+            For every distinct standard VAT rate <code>BT-119</code> (such as <code>19.00</code> and <code>7.00</code> in Germany), the VAT breakdown taxable amount <code>BT-116</code> must equal:
+          </p>
+          <p><code>&Sigma; Line Net Amounts (BT-131) + &Sigma; Document Charges (BT-99) - &Sigma; Document Allowances (BT-92)</code> for that exact category and rate.</p>
+          <ul>
+            <li><strong>Mixed-rate mismatch:</strong> Editing a line's <code>ClassifiedTaxCategory</code> from 19% to 7% without updating <code>TaxSubtotal</code> causes <code>BR-S-08</code> on both rates.</li>
+            <li><strong>Unallocated document discount:</strong> Adding a document-level <code>AllowanceCharge</code> without assigning the matching VAT category <code>S</code> and rate <code>BT-96</code> breaks the group sum.</li>
+            <li><strong>Legacy XPath <code>xs:double</code> trap:</strong> Older CEN/KoSIT XSLT stylesheets (&lt; 1.3.5) summed floats as <code>xs:double</code> (e.g., <code>185.76 + 14.29 = 200.0499999999999 &ne; 200.05</code>). Upgrade validator engines to CEN Schematron &ge; 1.3.16 and KoSIT &ge; 1.6.3.</li>
+          </ul>
+
+          <h2>Minimal UBL 2.1 Fix (Multi-Rate Grouping)</h2>
+          <pre class="code-block"><code>&lt;cac:TaxTotal&gt;
+  &lt;cbc:TaxAmount currencyID="EUR"&gt;26.00&lt;/cbc:TaxAmount&gt;
+  &lt;cac:TaxSubtotal&gt;
+    &lt;cbc:TaxableAmount currencyID="EUR"&gt;100.00&lt;/cbc:TaxableAmount&gt;
+    &lt;cbc:TaxAmount currencyID="EUR"&gt;19.00&lt;/cbc:TaxAmount&gt;
+    &lt;cac:TaxCategory&gt;
+      &lt;cbc:ID&gt;S&lt;/cbc:ID&gt;
+      &lt;cbc:Percent&gt;19.00&lt;/cbc:Percent&gt;
+      &lt;cac:TaxScheme&gt;&lt;cbc:ID&gt;VAT&lt;/cbc:ID&gt;&lt;/cac:TaxScheme&gt;
+    &lt;/cac:TaxCategory&gt;
+  &lt;/cac:TaxSubtotal&gt;
+  &lt;cac:TaxSubtotal&gt;
+    &lt;cbc:TaxableAmount currencyID="EUR"&gt;100.00&lt;/cbc:TaxableAmount&gt;
+    &lt;cbc:TaxAmount currencyID="EUR"&gt;7.00&lt;/cbc:TaxAmount&gt;
+    &lt;cac:TaxCategory&gt;
+      &lt;cbc:ID&gt;S&lt;/cbc:ID&gt;
+      &lt;cbc:Percent&gt;7.00&lt;/cbc:Percent&gt;
+      &lt;cac:TaxScheme&gt;&lt;cbc:ID&gt;VAT&lt;/cbc:ID&gt;&lt;/cac:TaxScheme&gt;
+    &lt;/cac:TaxCategory&gt;
+  &lt;/cac:TaxSubtotal&gt;
+&lt;/cac:TaxTotal&gt;</code></pre>
+
+          <div class="callout">
+            <strong>Belgium Peppol warning:</strong> Belgian Royal Decree #44 explicitly prohibits rounding VAT per invoice line—always group by <code>(Category, Rate)</code> into <code>BG-23</code> and round VAT at the subtotal summary level.
+          </div>
+
+          <section class="cta-box">
+            <div>
+              <h3>Audit Multi-Rate TaxSubtotals in Browser</h3>
+              <p>Test your UBL or CII XML locally in FacturCheck with integer-cent VAT reconciliation—zero uploads, instant BT-116 breakdown diagnostics.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Validate XML Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+            </div>
+          </section>
+
+          <h2>Related Error Codes</h2>
+          <ul>
+            <li><a href="./br-co-14-vat-total-amount.html">BR-CO-14: Invoice VAT Total vs. Sum of TaxSubtotal (BT-110)</a></li>
+            <li><a href="./br-co-13-tax-exclusive-amount.html">BR-CO-13: Document Allowances &amp; Charges in BT-109</a></li>
+            <li><a href="./br-co-15-tax-inclusive-amount-rounding.html">BR-CO-15: Tax-Inclusive Rounding Drift (BT-112)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All EN 16931 Error Codes</a> · <a href="../buy.html">Pro API &amp; MCP</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

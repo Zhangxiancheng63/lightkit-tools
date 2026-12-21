@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-CO-14 Fix: Invoice VAT Total Mismatch (BT-110 = &Sigma; BT-117)</title>
+    <meta
+      name="description"
+      content="Resolve EN 16931 fatal rule BR-CO-14 where Invoice total VAT amount (BT-110) does not equal the sum of VAT category tax subtotals (BT-117)."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/errors/br-co-14-vat-total-amount.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Fix BR-CO-14: Invoice VAT Total Amount (BT-110 = &Sigma; BT-117)" />
+    <meta
+      property="og:description"
+      content="Stop line-by-line VAT rounding and missing zero-tax TaxSubtotal blocks from triggering EN 16931 BR-CO-14."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/errors/br-co-14-vat-total-amount.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "BR-CO-14 Fix: Invoice VAT Total Mismatch (BT-110 = Sum BT-117)",
+        "description": "How to fix EN 16931 BR-CO-14 by grouping VAT by category and rate into TaxSubtotal (BT-117) and summing them exactly into TaxTotal (BT-110).",
+        "url": "https://lightkittools.site/facturcheck/errors/br-co-14-vat-total-amount.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Error guide navigation">
+          <a href="../">FacturCheck Validator</a>
+          <a href="./">All Error Codes</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">FacturCheck</a> / <a href="./">Errors</a> / <span>BR-CO-14</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">EN 16931 Core Rule · Fatal (Zero Tolerance) · BT-110</p>
+          <h1>BR-CO-14: Invoice VAT Total Does Not Equal Sum of VAT Breakdowns (BT-110)</h1>
+          <div class="legal-meta">Rule Text: <code>[BR-CO-14]-Invoice total VAT amount (BT-110) = &Sigma; VAT category tax amount (BT-117).</code></div>
+
+          <h2>Common Root Causes</h2>
+          <ul>
+            <li><strong>Per-line VAT summation:</strong> Calculating and rounding VAT on each line item and summing those rounded line taxes into <code>BT-110</code>, while <code>TaxSubtotal/TaxAmount</code> (<code>BT-117</code>) computes VAT on the grouped category sum (this is also illegal in Belgium under Royal Decree #44).</li>
+            <li><strong>Omitted <code>0.00</code> TaxSubtotal for Exempt/Zero lines:</strong> Having lines with VAT category <code>E</code>, <code>Z</code>, or <code>AE</code> without a corresponding <code>TaxSubtotal</code> block (<code>TaxAmount = 0.00</code>).</li>
+            <li><strong>CII multi-currency mismatch:</strong> Mixing invoice-currency and tax-accounting-currency <code>CalculatedAmount</code> elements in <code>ApplicableTradeTax</code>.</li>
+          </ul>
+
+          <h2>Minimal UBL 2.1 Fix</h2>
+          <p>Group lines and document allowances/charges by <code>(VAT Category Code, VAT Rate)</code>, compute and round each group's <code>BT-117</code> to 2 decimal places, then set <code>TaxTotal/TaxAmount</code> (<code>BT-110</code>) to the exact sum of all <code>BT-117</code> subtotals:</p>
+          <pre class="code-block"><code>&lt;cac:TaxTotal&gt;
+  &lt;cbc:TaxAmount currencyID="EUR"&gt;19.00&lt;/cbc:TaxAmount&gt;
+  &lt;cac:TaxSubtotal&gt;
+    &lt;cbc:TaxableAmount currencyID="EUR"&gt;100.00&lt;/cbc:TaxableAmount&gt;
+    &lt;cbc:TaxAmount currencyID="EUR"&gt;19.00&lt;/cbc:TaxAmount&gt;
+    &lt;cac:TaxCategory&gt;
+      &lt;cbc:ID&gt;S&lt;/cbc:ID&gt;
+      &lt;cbc:Percent&gt;19.00&lt;/cbc:Percent&gt;
+      &lt;cac:TaxScheme&gt;&lt;cbc:ID&gt;VAT&lt;/cbc:ID&gt;&lt;/cac:TaxScheme&gt;
+    &lt;/cac:TaxCategory&gt;
+  &lt;/cac:TaxSubtotal&gt;
+  &lt;cac:TaxSubtotal&gt;
+    &lt;cbc:TaxableAmount currencyID="EUR"&gt;50.00&lt;/cbc:TaxableAmount&gt;
+    &lt;cbc:TaxAmount currencyID="EUR"&gt;0.00&lt;/cbc:TaxAmount&gt;
+    &lt;cac:TaxCategory&gt;
+      &lt;cbc:ID&gt;AE&lt;/cbc:ID&gt;
+      &lt;cbc:Percent&gt;0.00&lt;/cbc:Percent&gt;
+      &lt;cbc:TaxExemptionReason&gt;Reverse charge&lt;/cbc:TaxExemptionReason&gt;
+      &lt;cac:TaxScheme&gt;&lt;cbc:ID&gt;VAT&lt;/cbc:ID&gt;&lt;/cac:TaxScheme&gt;
+    &lt;/cac:TaxCategory&gt;
+  &lt;/cac:TaxSubtotal&gt;
+&lt;/cac:TaxTotal&gt;</code></pre>
+
+          <section class="cta-box">
+            <div>
+              <h3>Reconcile Multi-Rate &amp; Reverse-Charge VAT Locally</h3>
+              <p>Verify BT-110, BT-116, BT-117, and BR-AE-10 locally inside your browser with FacturCheck—zero uploads.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Validate XML Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+            </div>
+          </section>
+
+          <h2>Related Error Codes</h2>
+          <ul>
+            <li><a href="./br-s-08-vat-category-taxable-amount.html">BR-S-08: Standard VAT Taxable Amount (BT-116)</a></li>
+            <li><a href="./br-co-15-tax-inclusive-amount-rounding.html">BR-CO-15: Tax-Inclusive Rounding Drift (BT-112)</a></li>
+            <li><a href="./br-co-13-tax-exclusive-amount.html">BR-CO-13: Document Allowances &amp; Charges (BT-109)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All EN 16931 Error Codes</a> · <a href="../buy.html">Pro API &amp; MCP</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

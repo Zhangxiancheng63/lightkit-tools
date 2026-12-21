@@ -1,4 +1,4 @@
-// PriceGuard runtime configuration (editable without rebuilding the bundle)
+// PriceGuard runtime configuration (Production Waffo Pancake checkout URLs)
 window.PRICEGUARD_CONFIG = {
   checkoutBaseUrl: 'https://lightkittools.site/priceguard/buy.html',
   brandUrl: 'lightkittools.site/priceguard',
@@ -10,7 +10,7 @@ window.PRICEGUARD_CONFIG = {
       name: 'Single Store',
       price: '$49',
       billing: 'One-time payment',
-      checkoutUrl: 'https://lightkittools.site/priceguard/buy.html?plan=single',
+      checkoutUrl: 'https://pancake.waffo.ai/store/lightkit-tools-4la6al85/product/PROD_3BCxRhLABmQqSFQqUeQIHz?type=onetime&currency=USD',
       tagline: 'For independent WooCommerce merchants auditing vendor catalogs.',
       features: [
         'Unlimited SKUs per audit (removes 50-SKU free cap)',
@@ -25,7 +25,7 @@ window.PRICEGUARD_CONFIG = {
       price: '$99',
       billing: 'One-time payment',
       recommended: true,
-      checkoutUrl: 'https://lightkittools.site/priceguard/buy.html?plan=pro',
+      checkoutUrl: 'https://pancake.waffo.ai/store/lightkit-tools-4la6al85/product/PROD_0uyNyHUHbJtcfEmkQdmwGz?type=onetime&currency=USD',
       tagline: 'For high-volume catalogs and ops managers handling frequent vendor hikes.',
       features: [
         'Everything in Single Store',
@@ -39,7 +39,7 @@ window.PRICEGUARD_CONFIG = {
       name: 'Agency',
       price: '$199',
       billing: 'One-time payment',
-      checkoutUrl: 'https://lightkittools.site/priceguard/buy.html?plan=agency',
+      checkoutUrl: 'https://pancake.waffo.ai/store/lightkit-tools-4la6al85/product/PROD_0q91dTVhIRyNmoPx7zOCVr?type=onetime&currency=USD',
       tagline: 'For WooCommerce agencies delivering client-ready margin audit sign-offs.',
       features: [
         'Everything in Pro across unlimited client stores',

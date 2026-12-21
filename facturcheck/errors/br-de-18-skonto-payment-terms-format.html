@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-DE-18 Fix: Skonto Cash Discount Format Syntax (BT-20) in XRechnung</title>
+    <meta
+      name="description"
+      content="Fix XRechnung fatal error BR-DE-18 by formatting Skonto early-payment discounts in BT-20 PaymentTerms strictly as #SKONTO#TAGE=n#PROZENT=n.nn#."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/errors/br-de-18-skonto-payment-terms-format.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Fix BR-DE-18: Skonto Payment Terms Regex (BT-20)" />
+    <meta
+      property="og:description"
+      content="Why German prose Skonto notes fail KoSIT regex validation and the exact #SKONTO#TAGE=14#PROZENT=2.00# syntax required."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/errors/br-de-18-skonto-payment-terms-format.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+      .callout { background: var(--danger-soft); border: 1px solid #e4b5b5; border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "BR-DE-18 Fix: Skonto Cash Discount Format Syntax (BT-20) in XRechnung",
+        "description": "How to resolve XRechnung fatal error BR-DE-18 by matching the KoSIT Skonto regular expression in BT-20 PaymentTerms.",
+        "url": "https://lightkittools.site/facturcheck/errors/br-de-18-skonto-payment-terms-format.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Error guide navigation">
+          <a href="../">FacturCheck Validator</a>
+          <a href="./">All Error Codes</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">FacturCheck</a> / <a href="./">Errors</a> / <span>BR-DE-18</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">XRechnung CIUS (KoSIT) · Fatal Error · BT-20</p>
+          <h1>BR-DE-18: Skonto Payment Terms Regex Mismatch (BT-20)</h1>
+          <div class="legal-meta">Required Pattern: <code>#SKONTO#TAGE=n#PROZENT=n.nn#</code> (optional <code>#BASISBETRAG=n.nn#</code>)</div>
+
+          <h2>Why BR-DE-18 Fails</h2>
+          <p>
+            German B2B invoices frequently grant an early-payment cash discount (<em>Skonto</em>). When ERP systems serialize free-form text containing Skonto keywords or malformed hash delimiters into <code>BT-20</code> (<code>PaymentTerms/Note</code>)—such as <code>"2% Skonto bei Zahlung innerhalb von 14 Tagen"</code> or using a comma in <code>PROZENT=2,00</code>—KoSIT's strict regular expression triggers fatal error <code>BR-DE-18</code>.
+          </p>
+
+          <div class="callout">
+            <strong>Formatting rules:</strong> <code>TAGE</code> must be an integer, and <code>PROZENT</code> must use a period decimal (<code>2.00</code>, never <code>2,00</code>) with no <code>%</code> sign.
+          </div>
+
+          <h2>Minimal XML Fix (UBL 2.1 &amp; CII)</h2>
+          <p><strong>UBL 2.1:</strong></p>
+          <pre class="code-block"><code>&lt;cac:PaymentTerms&gt;
+  &lt;cbc:Note&gt;#SKONTO#TAGE=14#PROZENT=2.00#&lt;/cbc:Note&gt;
+&lt;/cac:PaymentTerms&gt;</code></pre>
+
+          <p><strong>UN/CEFACT CII:</strong></p>
+          <pre class="code-block"><code>&lt;ram:SpecifiedTradePaymentTerms&gt;
+  &lt;ram:Description&gt;#SKONTO#TAGE=14#PROZENT=2.00#&lt;/ram:Description&gt;
+&lt;/ram:SpecifiedTradePaymentTerms&gt;</code></pre>
+
+          <section class="cta-box">
+            <div>
+              <h3>Validate Payment Terms &amp; XRechnung Rules Locally</h3>
+              <p>Test your UBL or CII XML inside your browser with FacturCheck—zero server uploads, GDPR-safe.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Validate XML Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+            </div>
+          </section>
+
+          <h2>Related Error Codes</h2>
+          <ul>
+            <li><a href="./br-de-1-payment-instructions-missing.html">BR-DE-1: Missing Payment Instructions (BG-16)</a></li>
+            <li><a href="./br-de-23-a-payment-means-credit-transfer-iban.html">BR-DE-23-a: Credit Transfer Requires IBAN (BG-17)</a></li>
+            <li><a href="./br-de-15-leitweg-id.html">BR-DE-15: Missing Buyer Reference (BT-10)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All EN 16931 Error Codes</a> · <a href="../buy.html">Pro API &amp; MCP</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

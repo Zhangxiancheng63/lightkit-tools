@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EU EN 16931, XRechnung &amp; Peppol Error Reference Center — FacturCheck</title>
+    <meta
+      name="description"
+      content="Troubleshooting hub for the top 15 EN 16931, German XRechnung 3.0.2 (BR-DE-*), calculation (BR-CO-* / BR-S-08), and Peppol BIS 3.0 validation errors, plus the 2026–2027 DE/FR/BE mandate timeline."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/errors/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="EU EN 16931 &amp; XRechnung Error Troubleshooting Center — FacturCheck" />
+    <meta
+      property="og:description"
+      content="Exact BT/BG field root causes and minimal UBL/CII XML fixes for the 15 most common EN 16931, KoSIT XRechnung, Factur-X, and Peppol validation errors."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/errors/" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 18px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .badge-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 24px 26px; margin-top: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+      .cta-box h2 { margin: 0 0 6px; font-size: 20px; font-family: var(--font-serif); }
+      .cta-box p { margin: 0; font-size: 14.5px; color: var(--ink-muted); max-width: 58ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "EU EN 16931, XRechnung & Peppol Top 15 Error Reference Center",
+        "description": "Master troubleshooting directory covering German XRechnung 3.0.2, French Factur-X, Belgian Peppol BIS 3.0 mandates (2026-2027) and the top 15 EN 16931 validation rule errors with minimal UBL/CII XML fixes.",
+        "url": "https://lightkittools.site/facturcheck/errors/",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="FacturCheck navigation">
+          <a href="../">FacturCheck Validator</a>
+          <a href="./" aria-current="page">Error Reference</a>
+          <a href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+          <a href="../../privacy.html">Privacy</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">FacturCheck</a> / <span>EN 16931 Error Reference</span>
+        </nav>
+        <p class="eyebrow">EN 16931 · XRechnung 3.0.2 · Factur-X / ZUGFeRD · Peppol BIS 3.0</p>
+        <h1 style="font-family:var(--font-serif);font-size:clamp(30px,3.8vw,42px);line-height:1.15;margin:0 0 14px;">EU EN 16931 &amp; XRechnung Error Troubleshooting Center</h1>
+        <p class="hero-lead" style="max-width:70ch;">
+          Raw KoSIT, CEN Schematron, and Peppol validator messages point to XPath expressions without explaining which BT field broke or how to patch your XML. Use this reference to diagnose the 15 highest-frequency failures and validate locally with zero uploads.
+        </p>
+
+        <section style="margin-top:28px;">
+          <h2 style="font-family:var(--font-serif);font-size:24px;margin:0 0 12px;">2026–2027 EU B2B E-Invoicing Mandate Timeline (DE / FR / BE)</h2>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Country</th>
+                  <th>Mandatory Reception</th>
+                  <th>Mandatory Issuance</th>
+                  <th>Channel &amp; Active Standards</th>
+                  <th>Primary Validation Traps</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Germany (DE)</strong></td>
+                  <td>2025-01-01 (Live for all B2B)</td>
+                  <td><strong>2027-01-01</strong> (&gt;€800k revenue)<br><strong>2028-01-01</strong> (All remaining SMEs)</td>
+                  <td>Email / Portal / Peppol<br>XRechnung 3.0.2 (Bundle 2026-08-31); ZUGFeRD 2.3.x &rarr; 2.6</td>
+                  <td>Strict KoSIT <code>BR-DE-*</code> rules, <code>BT-10</code> BuyerReference, <code>BG-6</code> Seller Contact, <code>BG-16</code> PaymentMeans</td>
+                </tr>
+                <tr>
+                  <td><strong>France (FR)</strong></td>
+                  <td>2026-09-01 (Live via PA / ex-PDP)</td>
+                  <td><strong>2026-09-01</strong> (GE/ETI)<br><strong>2027-09-01</strong> (SME / Micro)</td>
+                  <td>Certified PA (Plateforme Agr&eacute;&eacute;e)<br>Factur-X 1.07.x &rarr; 1.10, UBL 2.1, CII, DGFiP v3.2</td>
+                  <td>Non-compliant PDF-only payloads rejected with status <code>213 Rejet&eacute;e</code>; TTC rounding</td>
+                </tr>
+                <tr>
+                  <td><strong>Belgium (BE)</strong></td>
+                  <td>2026-01-01 (Live; grace ended 2026-03-31)</td>
+                  <td><strong>2026-01-01</strong> (All VAT-established B2B)</td>
+                  <td>Mandatory <strong>Peppol</strong><br>Peppol BIS Billing 3.0 (<code>0208</code> / <code>9925</code>)</td>
+                  <td>Line-level VAT rounding prohibited; €1,500–€5,000 fixed penalties; <code>PEPPOL-EN16931-*</code> checks</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section style="margin-top:36px;">
+          <h2 style="font-family:var(--font-serif);font-size:24px;margin:0 0 12px;">Top 15 EN 16931, XRechnung &amp; Peppol Validation Error Codes</h2>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Rule Code</th>
+                  <th>Scope &amp; Severity</th>
+                  <th>BT / BG Element</th>
+                  <th>Common Root Cause</th>
+                  <th>Fix Guide</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>BR-DE-15</code></td>
+                  <td>XRechnung <span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BT-10</code></td>
+                  <td>Missing <code>BuyerReference</code> / Leitweg-ID on B2B or B2G invoices</td>
+                  <td><a href="./br-de-15-leitweg-id.html">Fix BR-DE-15</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-CO-15</code></td>
+                  <td>EN 16931 <span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BT-112</code></td>
+                  <td>Tax-inclusive total &ne; net total + VAT total (0.01 Stripe/ERP drift)</td>
+                  <td><a href="./br-co-15-tax-inclusive-amount-rounding.html">Fix BR-CO-15</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-S-08</code></td>
+                  <td>EN 16931 <span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BG-23 / BT-116</code></td>
+                  <td>Standard VAT taxable base mismatch or legacy XPath <code>xs:double</code> drift</td>
+                  <td><a href="./br-s-08-vat-category-taxable-amount.html">Fix BR-S-08</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-DE-21</code></td>
+                  <td>XRechnung <span class="badge badge-warn">Warn / Reject</span></td>
+                  <td><code>BT-24</code></td>
+                  <td>Wrong <code>CustomizationID</code> triggering KoSIT <code>noScenarioMatched</code></td>
+                  <td><a href="./br-de-21-specification-identifier-noscenariomatched.html">Fix BR-DE-21</a></td>
+                </tr>
+                <tr>
+                  <td><code>PEPPOL-EN16931-R120</code></td>
+                  <td>Peppol / XR <span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BT-131</code></td>
+                  <td>Line net amount breaks &plusmn;0.02 tolerance (Stripe proration / credit signs)</td>
+                  <td><a href="./peppol-en16931-r120-line-net-amount-stripe-proration.html">Fix R120</a></td>
+                </tr>
+                <tr>
+                  <td><code>PEPPOL-EN16931-R001</code></td>
+                  <td>Peppol / XR <span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BT-23</code></td>
+                  <td>Missing <code>ProfileID</code> business process identifier</td>
+                  <td><a href="./peppol-en16931-r001-business-process-profileid.html">Fix R001</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-DE-1</code></td>
+                  <td>XRechnung <span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BG-16</code></td>
+                  <td>Missing <code>PaymentMeans</code> group (even on already-paid card invoices)</td>
+                  <td><a href="./br-de-1-payment-instructions-missing.html">Fix BR-DE-1</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-DE-2</code></td>
+                  <td>XRechnung <span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BG-6</code></td>
+                  <td>Missing seller contact name, phone (<code>BR-DE-27</code>), or email (<code>BR-DE-28</code>)</td>
+                  <td><a href="./br-de-2-seller-contact-bg6.html">Fix BR-DE-2</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-CO-10</code></td>
+                  <td>EN 16931 <span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BT-106</code></td>
+                  <td>Sum of rounded line net amounts differs from pre-rounded line sum</td>
+                  <td><a href="./br-co-10-sum-of-line-net-amounts.html">Fix BR-CO-10</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-CO-13</code></td>
+                  <td>EN 16931 <span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BT-109</code></td>
+                  <td>Document-level allowances/charges omitted from tax-exclusive total</td>
+                  <td><a href="./br-co-13-tax-exclusive-amount.html">Fix BR-CO-13</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-CO-14</code></td>
+                  <td>EN 16931 <span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BT-110</code></td>
+                  <td>Invoice VAT total &ne; sum of category VAT subtotals (<code>&Sigma; BT-117</code>)</td>
+                  <td><a href="./br-co-14-vat-total-amount.html">Fix BR-CO-14</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-CO-16</code></td>
+                  <td>EN 16931 <span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BT-115</code></td>
+                  <td>Prepaid deposit subtracted without <code>PrepaidAmount</code> (<code>BT-113</code>)</td>
+                  <td><a href="./br-co-16-amount-due-for-payment.html">Fix BR-CO-16</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-DE-17</code></td>
+                  <td>XRechnung <span class="badge badge-warn">Warning</span></td>
+                  <td><code>BT-3</code></td>
+                  <td>Invoice type code outside UNTDID 1001 XRechnung subset (380/381/384)</td>
+                  <td><a href="./br-de-17-invoice-type-code.html">Fix BR-DE-17</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-DE-18</code></td>
+                  <td>XRechnung <span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BT-20</code></td>
+                  <td>Free-text Skonto note fails KoSIT <code>#SKONTO#TAGE=n#PROZENT=n.nn#</code> regex</td>
+                  <td><a href="./br-de-18-skonto-payment-terms-format.html">Fix BR-DE-18</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-DE-23-a</code></td>
+                  <td>XRechnung <span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BG-17 / BT-81</code></td>
+                  <td><code>PaymentMeansCode</code> 30/58 lacks <code>PayeeFinancialAccount</code> IBAN</td>
+                  <td><a href="./br-de-23-a-payment-means-credit-transfer-iban.html">Fix BR-DE-23-a</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section style="margin-top:32px;">
+          <h2 style="font-family:var(--font-serif);font-size:22px;margin:0 0 10px;">Frequent Companion Rules Quick Check</h2>
+          <div class="table-wrap" style="margin-top:8px;">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Rule Code</th>
+                  <th>Requirement</th>
+                  <th>Common Mistake</th>
+                  <th>Minimal Fix</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>PEPPOL-EN16931-R010</code> / <code>R020</code></td>
+                  <td>Buyer &amp; Seller electronic address (<code>BT-49</code> / <code>BT-34</code>)</td>
+                  <td>Missing <code>EndpointID</code> or missing <code>schemeID</code></td>
+                  <td>Use <code>schemeID="EM"</code> + email, or <code>0208</code> (BE) / <code>0204</code> or <code>9930</code> (DE)</td>
+                </tr>
+                <tr>
+                  <td><code>PEPPOL-EN16931-R008</code></td>
+                  <td>Empty XML elements forbidden</td>
+                  <td>Serializer outputs <code>&lt;cbc:Note&gt;&lt;/cbc:Note&gt;</code> for nulls</td>
+                  <td>Omit empty optional nodes completely instead of writing empty tags</td>
+                </tr>
+                <tr>
+                  <td><code>BR-CO-09</code></td>
+                  <td>VAT IDs must start with ISO 2-letter country prefix</td>
+                  <td>Legacy DB stores digits only (<code>123456789</code>)</td>
+                  <td>Prefix country code: <code>DE123456789</code>, <code>FR12345678901</code>, <code>BE0123456789</code></td>
+                </tr>
+                <tr>
+                  <td><code>BR-AE-10</code></td>
+                  <td>Reverse charge (<code>AE</code>) requires exemption reason</td>
+                  <td>VAT category set to <code>AE</code> at 0% without text/code</td>
+                  <td>Add <code>TaxExemptionReason</code> or <code>VATEX-EU-AE</code> in <code>TaxCategory</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="cta-box" aria-label="Validate XML locally">
+          <div>
+            <h2>Validate Your XML Locally (Zero Server Uploads, GDPR-Safe)</h2>
+            <p>Drop your UBL 2.1 or UN/CEFACT CII invoice into FacturCheck inside your browser tab. No financial data leaves your machine—or upgrade to Pro API + Hosted MCP ($29/mo) for CI/CD and Cursor/Claude Code auto-patching.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="../">Open Free Local Validator</a>
+            <a class="btn btn-secondary" href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>Zero-Upload GDPR-Safe Browser Validator · <a href="../buy.html">Pricing</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-CO-10 Fix: Sum of Invoice Line Net Amounts Mismatch (BT-106 = &Sigma; BT-131)</title>
+    <meta
+      name="description"
+      content="Fix EN 16931 fatal rule BR-CO-10 where LegalMonetaryTotal LineExtensionAmount (BT-106) differs by 0.01-0.02 from the sum of rounded invoice line net amounts (BT-131)."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/errors/br-co-10-sum-of-line-net-amounts.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Fix BR-CO-10: Sum of Line Net Amounts (BT-106 = &Sigma; BT-131)" />
+    <meta
+      property="og:description"
+      content="Solve zero-tolerance BT-106 line net summation drift caused by 3-4 decimal unit prices or unrounded line totals."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/errors/br-co-10-sum-of-line-net-amounts.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+      .callout { background: var(--danger-soft); border: 1px solid #e4b5b5; border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "BR-CO-10 Fix: Sum of Invoice Line Net Amounts Mismatch (BT-106 = Sum BT-131)",
+        "description": "How to resolve zero-tolerance EN 16931 rule BR-CO-10 by summing rounded 2-decimal line net amounts (BT-131) into BT-106.",
+        "url": "https://lightkittools.site/facturcheck/errors/br-co-10-sum-of-line-net-amounts.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Error guide navigation">
+          <a href="../">FacturCheck Validator</a>
+          <a href="./">All Error Codes</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">FacturCheck</a> / <a href="./">Errors</a> / <span>BR-CO-10</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">EN 16931 Core Rule · Fatal (Zero Tolerance) · BT-106</p>
+          <h1>BR-CO-10: Sum of Invoice Line Net Amounts Mismatch (BT-106 = &Sigma; BT-131)</h1>
+          <div class="legal-meta">Rule Text: <code>[BR-CO-10]-Sum of Invoice line net amount (BT-106) = &Sigma; Invoice line net amount (BT-131).</code></div>
+
+          <h2>Why BR-CO-10 Fails</h2>
+          <p>
+            When unit prices carry 3 or 4 decimals (hourly billing, SaaS metered usage, fuel/utility rates), developers often sum the <em>unrounded</em> line calculations and round once at the invoice header, while rounding each line <code>BT-131</code> individually to 2 decimals (per <code>BR-DEC-23</code>). Because <code>BR-CO-10</code> enforces exact zero-tolerance equality on the serialized XML values, a <code>0.01</code> or <code>0.02</code> difference rejects the invoice.
+          </p>
+
+          <div class="callout">
+            <strong>Failing Example:</strong> Line 1 <code>10.006 &rarr; 10.01</code>, Line 2 <code>10.006 &rarr; 10.01</code>, unrounded sum <code>20.012 &rarr; 20.01</code> written to <code>BT-106</code>. Schematron checks <code>10.01 + 10.01 == 20.02 &ne; 20.01</code> &rarr; <strong>Fatal BR-CO-10</strong>.
+          </div>
+
+          <h2>Minimal Deterministic Fix (UBL 2.1 &amp; CII)</h2>
+          <p>Round every line's <code>BT-131</code> to 2 decimals first, persist those exact serialized amounts, and sum the rounded line values using <code>Decimal</code> / integer cents to populate <code>BT-106</code>.</p>
+          <pre class="code-block"><code>&lt;!-- UBL 2.1 LegalMonetaryTotal --&gt;
+&lt;cac:LegalMonetaryTotal&gt;
+  &lt;cbc:LineExtensionAmount currencyID="EUR"&gt;20.02&lt;/cbc:LineExtensionAmount&gt;
+  &lt;cbc:TaxExclusiveAmount currencyID="EUR"&gt;20.02&lt;/cbc:TaxExclusiveAmount&gt;
+  ...
+&lt;/cac:LegalMonetaryTotal&gt;</code></pre>
+
+          <p>In UN/CEFACT CII, update <code>ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:LineTotalAmount</code> to match the sum of all <code>ram:SpecifiedLineTradeSettlement/ram:SpecifiedTradeSettlementLineMonetarySummation/ram:LineTotalAmount</code> nodes.</p>
+
+          <section class="cta-box">
+            <div>
+              <h3>Audit All Line &amp; Header Sums Locally</h3>
+              <p>FacturCheck runs integer-cent verification across BT-131, BT-106, BT-109, BT-112, and BT-115 inside your browser with zero uploads.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Validate XML Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+            </div>
+          </section>
+
+          <h2>Related Error Codes</h2>
+          <ul>
+            <li><a href="./peppol-en16931-r120-line-net-amount-stripe-proration.html">PEPPOL-EN16931-R120: Line Net Amount Formula (BT-131)</a></li>
+            <li><a href="./br-co-13-tax-exclusive-amount.html">BR-CO-13: Tax-Exclusive Amount &amp; Document Discounts (BT-109)</a></li>
+            <li><a href="./br-co-15-tax-inclusive-amount-rounding.html">BR-CO-15: Tax-Inclusive Rounding Drift (BT-112)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All EN 16931 Error Codes</a> · <a href="../buy.html">Pro API &amp; MCP</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

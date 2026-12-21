@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-DE-15 Fix: Missing Buyer Reference / Leitweg-ID (BT-10) in XRechnung</title>
+    <meta
+      name="description"
+      content="How to fix XRechnung fatal error BR-DE-15 (BT-10 Buyer reference missing) in UBL 2.1 and UN/CEFACT CII XML for both German B2G Leitweg-ID and private B2B invoices."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/errors/br-de-15-leitweg-id.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Fix BR-DE-15: Missing Buyer Reference / Leitweg-ID (BT-10)" />
+    <meta
+      property="og:description"
+      content="Exact UBL 2.1 and CII XML element placement to resolve KoSIT XRechnung BR-DE-15 without triggering XSD sequence errors."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/errors/br-de-15-leitweg-id.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "BR-DE-15 Fix: Missing Buyer Reference / Leitweg-ID (BT-10) in XRechnung",
+        "description": "Root cause and minimal UBL 2.1 / CII XML fix for KoSIT XRechnung rule BR-DE-15 requiring BT-10 BuyerReference.",
+        "url": "https://lightkittools.site/facturcheck/errors/br-de-15-leitweg-id.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Error guide navigation">
+          <a href="../">FacturCheck Validator</a>
+          <a href="./">All Error Codes</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">FacturCheck</a> / <a href="./">Errors</a> / <span>BR-DE-15</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">XRechnung CIUS (KoSIT) · Fatal Error · BT-10</p>
+          <h1>BR-DE-15: Missing Buyer Reference / Leitweg-ID (BT-10)</h1>
+          <div class="legal-meta">Rule Text: <code>[BR-DE-15] Das Element "Buyer reference" (BT-10) muss übermittelt werden.</code></div>
+
+          <h2>Why BR-DE-15 Triggers</h2>
+          <p>
+            While core EN 16931 treats <code>BT-10</code> (Buyer reference) as optional (<code>0..1</code>), Germany's <strong>XRechnung CIUS</strong> makes <code>BT-10</code> strictly mandatory (<code>1..1</code>) on every invoice—not just government orders. Two common causes trigger this #1 XRechnung error:
+          </p>
+          <ul>
+            <li><strong>Private B2B assumption:</strong> Developers omit <code>&lt;cbc:BuyerReference&gt;</code> whenever the customer has no public-sector <code>Leitweg-ID</code>.</li>
+            <li><strong>Profile mismatch:</strong> A ZUGFeRD EN 16931 file without <code>BT-10</code> is submitted to a KoSIT / XRechnung validator.</li>
+          </ul>
+
+          <h2>Failing UBL 2.1 Example</h2>
+          <pre class="code-block"><code>&lt;cbc:DocumentCurrencyCode&gt;EUR&lt;/cbc:DocumentCurrencyCode&gt;
+&lt;!-- Missing &lt;cbc:BuyerReference&gt; here triggers BR-DE-15 --&gt;
+&lt;cac:AccountingSupplierParty&gt;
+  ...
+&lt;/cac:AccountingSupplierParty&gt;</code></pre>
+
+          <h2>Minimal XML Fix (UBL 2.1 &amp; UN/CEFACT CII)</h2>
+          <ul>
+            <li><strong>German Public Sector (B2G):</strong> Insert the official <code>Leitweg-ID</code> provided by the contracting authority (for example, <code>04011000-1234512345-06</code>).</li>
+            <li><strong>Private B2B Customers:</strong> Insert the buyer's purchase order number, contract reference, or internal customer/cost-center reference (for example, <code>PO-2026-0042</code>). Never fabricate a fake Leitweg-ID.</li>
+          </ul>
+
+          <p><strong>UBL 2.1</strong> (must appear immediately after <code>&lt;cbc:DocumentCurrencyCode&gt;</code> to satisfy XSD sequence):</p>
+          <pre class="code-block"><code>&lt;cbc:DocumentCurrencyCode&gt;EUR&lt;/cbc:DocumentCurrencyCode&gt;
+&lt;cbc:BuyerReference&gt;04011000-1234512345-06&lt;/cbc:BuyerReference&gt;
+&lt;cac:AccountingSupplierParty&gt;</code></pre>
+
+          <p><strong>UN/CEFACT CII (ZUGFeRD / XRechnung CII)</strong>:</p>
+          <pre class="code-block"><code>&lt;rsm:SupplyChainTradeTransaction&gt;
+  &lt;ram:ApplicableHeaderTradeAgreement&gt;
+    &lt;ram:BuyerReference&gt;PO-2026-0042&lt;/ram:BuyerReference&gt;</code></pre>
+
+          <div class="callout">
+            <strong>Watch XSD element ordering in UBL:</strong> Placing <code>&lt;cbc:BuyerReference&gt;</code> after <code>&lt;cac:AccountingSupplierParty&gt;</code> fixes Schematron <code>BR-DE-15</code> but breaks UBL 2.1 XSD schema validation.
+          </div>
+
+          <section class="cta-box">
+            <div>
+              <h3>Verify BT-10 Placement Locally (Zero Upload)</h3>
+              <p>Paste or drop your UBL or CII invoice into FacturCheck inside your browser to confirm BR-DE-15 and all 36 deterministic rules pass—no invoice data leaves your machine.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Validate XML Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+            </div>
+          </section>
+
+          <h2>Related Error Codes</h2>
+          <ul>
+            <li><a href="./br-de-21-specification-identifier-noscenariomatched.html">BR-DE-21: Specification Identifier &amp; noScenarioMatched (BT-24)</a></li>
+            <li><a href="./peppol-en16931-r001-business-process-profileid.html">PEPPOL-EN16931-R001: Missing Business Process ProfileID (BT-23)</a></li>
+            <li><a href="./br-de-1-payment-instructions-missing.html">BR-DE-1: Payment Instructions Missing (BG-16)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All EN 16931 Error Codes</a> · <a href="../buy.html">Pro API &amp; MCP</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

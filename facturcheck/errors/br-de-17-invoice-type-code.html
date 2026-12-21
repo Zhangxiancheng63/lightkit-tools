@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-DE-17 Fix: Invalid Invoice Type Code (BT-3) in XRechnung</title>
+    <meta
+      name="description"
+      content="Fix XRechnung warning BR-DE-17 by mapping BT-3 InvoiceTypeCode to the allowed UNTDID 1001 subset (380 commercial, 381 credit note, 384 corrected, 326, 389, 875-877)."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/errors/br-de-17-invoice-type-code.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Fix BR-DE-17: Invoice Type Code Allowed Subset (BT-3)" />
+    <meta
+      property="og:description"
+      content="Avoid portal rejections caused by non-XRechnung UNTDID 1001 codes like 386 or 751, and handle CreditNote root element 381 in UBL 2.1."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/errors/br-de-17-invoice-type-code.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "BR-DE-17 Fix: Invalid Invoice Type Code (BT-3) in XRechnung",
+        "description": "How to resolve XRechnung BR-DE-17 by mapping BT-3 to allowed UNTDID 1001 codes (380, 381, 384, 326, 389, 875-877).",
+        "url": "https://lightkittools.site/facturcheck/errors/br-de-17-invoice-type-code.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Error guide navigation">
+          <a href="../">FacturCheck Validator</a>
+          <a href="./">All Error Codes</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">FacturCheck</a> / <a href="./">Errors</a> / <span>BR-DE-17</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">XRechnung CIUS (KoSIT) · Warning · BT-3</p>
+          <h1>BR-DE-17: Invoice Type Code Outside Allowed XRechnung Subset (BT-3)</h1>
+          <div class="legal-meta">Allowed UNTDID 1001 Codes: <code>326</code>, <code>380</code>, <code>381</code>, <code>384</code>, <code>389</code>, <code>875</code>, <code>876</code>, <code>877</code></div>
+
+          <h2>Why BR-DE-17 Triggers</h2>
+          <p>
+            EN 16931 and Factur-X permit additional UNTDID 1001 codes (such as <code>386</code> prepayment invoice or <code>751</code> invoice information), so multi-country SaaS exporters sometimes emit those into XRechnung, triggering <code>BR-DE-17</code> warnings or portal rejections.
+          </p>
+
+          <h2>Allowed Code Mapping &amp; Minimal XML Fix</h2>
+          <ul>
+            <li><strong>Standard Commercial Invoice:</strong> <code>380</code></li>
+            <li><strong>Credit Note / Refund:</strong> <code>381</code> (in UBL 2.1, use root element <code>&lt;CreditNote&gt;</code> with <code>&lt;cbc:CreditNoteTypeCode&gt;381&lt;/cbc:CreditNoteTypeCode&gt;</code>, NOT <code>&lt;Invoice&gt;</code>!)</li>
+            <li><strong>Corrected Invoice:</strong> <code>384</code> (must include <code>BG-3</code> <code>BillingReference</code> per <code>BR-DE-26</code>)</li>
+            <li><strong>Partial / Self-billed / Construction:</strong> <code>326</code>, <code>389</code>, <code>875</code>, <code>876</code>, <code>877</code></li>
+          </ul>
+          <pre class="code-block"><code>&lt;!-- Standard Commercial Invoice (UBL 2.1) --&gt;
+&lt;cbc:InvoiceTypeCode&gt;380&lt;/cbc:InvoiceTypeCode&gt;
+
+&lt;!-- Credit Note (UBL 2.1 uses &lt;CreditNote&gt; root) --&gt;
+&lt;cbc:CreditNoteTypeCode&gt;381&lt;/cbc:CreditNoteTypeCode&gt;</code></pre>
+
+          <div class="callout">
+            <strong>Correction invoices (<code>384</code>):</strong> Always attach <code>&lt;cac:BillingReference&gt;&lt;cac:InvoiceDocumentReference&gt;&lt;cbc:ID&gt;INV-2026-001&lt;/cbc:ID&gt;&lt;/cac:InvoiceDocumentReference&gt;&lt;/cac:BillingReference&gt;</code> to prevent <code>BR-DE-26</code>.
+          </div>
+
+          <section class="cta-box">
+            <div>
+              <h3>Validate InvoiceTypeCode &amp; Credit Notes Locally</h3>
+              <p>FacturCheck checks UBL Invoice/CreditNote and CII TypeCode rules locally in your browser with zero uploads.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Validate XML Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+            </div>
+          </section>
+
+          <h2>Related Error Codes</h2>
+          <ul>
+            <li><a href="./br-de-21-specification-identifier-noscenariomatched.html">BR-DE-21: Specification Identifier (BT-24)</a></li>
+            <li><a href="./peppol-en16931-r120-line-net-amount-stripe-proration.html">PEPPOL-EN16931-R120: Line Net Amount &amp; Credit Notes</a></li>
+            <li><a href="./br-de-15-leitweg-id.html">BR-DE-15: Missing Buyer Reference (BT-10)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All EN 16931 Error Codes</a> · <a href="../buy.html">Pro API &amp; MCP</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

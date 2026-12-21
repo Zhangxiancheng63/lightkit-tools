@@ -3,16 +3,101 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FacturCheck — Deterministic EN 16931, ZUGFeRD 2.3 &amp; XRechnung 3.0 Validator</title>
+    <title>FacturCheck — Deterministic EN 16931, ZUGFeRD &amp; XRechnung 3.0 Validator</title>
     <meta
       name="description"
-      content="100% client-side, GDPR-safe EN 16931, ZUGFeRD 2.3, Factur-X 1.07, and German XRechnung 3.0 XML validator, generator, and local MCP server."
+      content="100% browser-local, zero-upload GDPR-safe EN 16931, XRechnung 3.0.2, ZUGFeRD, Factur-X, and Peppol BIS 3.0 XML validator and generator, plus hosted MCP &amp; API."
     />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="FacturCheck — Zero-Upload EU EN 16931, XRechnung &amp; Factur-X Validator" />
+    <meta
+      property="og:description"
+      content="Validate UBL 2.1 and UN/CEFACT CII XML locally in your browser with zero server uploads. Pinpoints BR-DE, BR-CO, BR-S, and PEPPOL-EN16931 errors to exact BT fields."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "FacturCheck — EU EN 16931 E-Invoice Validator & Generator",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web Browser (Windows, macOS, Linux)",
+        "url": "https://lightkittools.site/facturcheck/",
+        "description": "Deterministic browser-local validator and XML generator for EN 16931, German XRechnung 3.0.2, ZUGFeRD, French Factur-X, and Belgian Peppol BIS 3.0 invoices with zero server uploads.",
+        "featureList": [
+          "100% browser-local, GDPR-safe XML validation with zero uploads",
+          "Supports UBL 2.1 and UN/CEFACT CII (XRechnung, ZUGFeRD, Factur-X, Peppol BIS 3.0)",
+          "XXE-hardened parser, integer-cent VAT reconciliation, and IBAN Mod-97 checks",
+          "Valid ZUGFeRD / Factur-X CII XML generation from clean JSON",
+          "Hosted MCP Server and CI/CD Validation API ($29/mo Pro, $49/mo Team + PDF/A-3)"
+        ],
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Free Browser-Local Validator",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro API + Hosted MCP (Monthly)",
+            "price": "29",
+            "priceCurrency": "USD",
+            "url": "https://lightkittools.site/facturcheck/buy.html?plan=pro"
+          },
+          {
+            "@type": "Offer",
+            "name": "Team + PDF/A-3b Pipeline (Monthly)",
+            "price": "49",
+            "priceCurrency": "USD",
+            "url": "https://lightkittools.site/facturcheck/buy.html?plan=team"
+          }
+        ],
+        "publisher": {
+          "@type": "Organization",
+          "name": "LightKit Tools",
+          "url": "https://lightkittools.site/"
+        }
+      }
+    </script>
     <script src="./config.js"></script>
     <script type="module" crossorigin src="./assets/index-DgO8AFyY.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-jyBcr4Zi.css">
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;color:#141816;">
+        <p><a href="../index.html">LightKit Tools</a> / <strong>FacturCheck</strong></p>
+        <h1>FacturCheck — Zero-Upload EN 16931, XRechnung &amp; Factur-X Validator</h1>
+        <p>
+          Deterministic browser-local validator and XML generator for European B2B e-invoicing: German XRechnung 3.0.2 &amp; ZUGFeRD, French Factur-X, and Belgian Peppol BIS Billing 3.0. All invoice inspection runs locally inside your browser tab with zero server uploads (GDPR-safe).
+        </p>
+        <section>
+          <h2>Key Capabilities</h2>
+          <ul>
+            <li><strong>Deterministic Rule Validation:</strong> Validates UBL 2.1 and UN/CEFACT CII XML against EN 16931 calculation rules (<code>BR-CO-10</code>, <code>BR-CO-13</code>, <code>BR-CO-14</code>, <code>BR-CO-15</code>, <code>BR-CO-16</code>, <code>BR-S-08</code>) and German XRechnung CIUS checks (<code>BR-DE-1</code> through <code>BR-DE-23-a</code>).</li>
+            <li><strong>Hardened Security &amp; Exact Arithmetic:</strong> XXE-hardened XML parser, integer-cent VAT reconciliation (eliminating IEEE 754 floating-point drift), and IBAN Mod-97 verification.</li>
+            <li><strong>ZUGFeRD / Factur-X XML Generator:</strong> Build compliant CII XML directly from structured invoice JSON.</li>
+            <li><strong>Pro API &amp; Hosted MCP ($29/mo) / Team + PDF/A-3 ($49/mo):</strong> Month-to-month deterministic validation, BT-field fix hints, and managed PDF/A-3b assembly for CI/CD, Cursor, and Claude Code. <a href="./buy.html">View Pro &amp; Team plans</a>.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>EN 16931, XRechnung &amp; Peppol Error Troubleshooting Center</h2>
+          <p>Browse exact BT/BG root causes and minimal XML fixes for the 15 most common e-invoice validation failures:</p>
+          <ul>
+            <li><a href="./errors/">All Top 15 EU EN 16931 Error Codes &amp; 2026–2027 Mandate Timeline</a></li>
+            <li><a href="./errors/br-de-15-leitweg-id.html">BR-DE-15: Missing Buyer Reference / Leitweg-ID (BT-10)</a></li>
+            <li><a href="./errors/br-co-15-tax-inclusive-amount-rounding.html">BR-CO-15: Tax-Inclusive Amount Rounding Drift (BT-112)</a></li>
+            <li><a href="./errors/br-s-08-vat-category-taxable-amount.html">BR-S-08: Standard VAT Taxable Amount Mismatch (BT-116)</a></li>
+            <li><a href="./errors/br-de-21-specification-identifier-noscenariomatched.html">BR-DE-21: Specification Identifier &amp; KoSIT noScenarioMatched (BT-24)</a></li>
+            <li><a href="./errors/peppol-en16931-r120-line-net-amount-stripe-proration.html">PEPPOL-EN16931-R120: Line Net Amount &amp; Stripe Proration Drift</a></li>
+            <li><a href="./errors/peppol-en16931-r001-business-process-profileid.html">PEPPOL-EN16931-R001: Missing Business Process ProfileID (BT-23)</a></li>
+          </ul>
+        </section>
+        <noscript><p>JavaScript is required to run the interactive browser-local FacturCheck XML validator. Enable JavaScript to inspect files locally.</p></noscript>
+      </main>
+    </div>
   </body>
 </html>

@@ -6,13 +6,110 @@
     <title>PriceGuard for WooCommerce — Local Supplier Price Change &amp; Margin Auditor</title>
     <meta
       name="description"
-      content="100% browser-local supplier price change margin auditor for WooCommerce. Catch margin bleed, typo hikes, and pack-size shifts without uploading your wholesale costs."
+      content="100% browser-local supplier CSV/XLSX price change and margin auditor for WooCommerce. Catch negative margins, European comma-decimal zero bugs, case-vs-each shifts, and stripped SKU leading zeros without uploading wholesale costs."
     />
+    <link rel="canonical" href="https://lightkittools.site/priceguard/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="PriceGuard for WooCommerce — Offline Supplier Price &amp; Margin Auditor" />
+    <meta
+      property="og:description"
+      content="Audit wholesale supplier Excel/CSV price updates locally in your browser before importing into WooCommerce. Zero uploads, integer-cent margin math, Stock-free CSV export, and client approval reports."
+    />
+    <meta property="og:url" content="https://lightkittools.site/priceguard/" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "PriceGuard for WooCommerce",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web Browser (Windows, macOS, Linux)",
+        "url": "https://lightkittools.site/priceguard/",
+        "description": "Browser-local WooCommerce supplier CSV/XLSX price change and profit margin auditor. Detects margin floor breaches, European comma-decimal zero bugs, case-vs-each pack-size shifts, and leading-zero SKU drift without cloud uploads.",
+        "featureList": [
+          "100% browser-local CSV and XLSX parsing with zero server uploads",
+          "Integer-cent profit margin audit and negative-margin detection",
+          "Case-vs-each pack-size anomaly and 50%+ typo jump flagging",
+          "Leading-zero SKU preservation and Stock-free WooCommerce CSV export",
+          "Printable HTML executive and client approval diff reports"
+        ],
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Free Local Checker",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Single Store License (One-Time)",
+            "price": "49",
+            "priceCurrency": "USD",
+            "url": "https://lightkittools.site/priceguard/buy.html?plan=single"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro Unlimited Stores (One-Time)",
+            "price": "99",
+            "priceCurrency": "USD",
+            "url": "https://lightkittools.site/priceguard/buy.html?plan=pro"
+          },
+          {
+            "@type": "Offer",
+            "name": "Agency White-Label License (One-Time)",
+            "price": "199",
+            "priceCurrency": "USD",
+            "url": "https://lightkittools.site/priceguard/buy.html?plan=agency"
+          }
+        ],
+        "publisher": {
+          "@type": "Organization",
+          "name": "LightKit Tools",
+          "url": "https://lightkittools.site/"
+        }
+      }
+    </script>
     <script src="./config.js"></script>
     <script type="module" crossorigin src="./assets/index-X7iA3o5t.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-C1zy4VcU.css">
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;color:#141816;">
+        <p><a href="../index.html">LightKit Tools</a> / <strong>PriceGuard for WooCommerce</strong></p>
+        <h1>PriceGuard for WooCommerce — Audit Supplier Price Sheets Offline Before Import</h1>
+        <p>
+          100% browser-local pre-import financial gatekeeper for WooCommerce stores and agencies. Drop in your WooCommerce product export and wholesale supplier XLSX/CSV sheet—all parsing and integer-cent margin math happen inside your browser tab with zero server uploads and no WordPress admin login required.
+        </p>
+        <section>
+          <h2>Core Pre-Import Guardrails</h2>
+          <ul>
+            <li><strong>Profit Margin Impact &amp; Loss Prevention:</strong> Recalculates margins against current WooCommerce retail prices and flags negative-margin or below-floor SKUs before import.</li>
+            <li><strong>Case-vs-Each &amp; Typo Anomaly Detection:</strong> Catches supplier pack-size shifts (e.g., unit price quietly switched to case of 12) and extreme percentage spikes.</li>
+            <li><strong>Format &amp; Data Hygiene:</strong> Detects European comma decimals (<code>89,50</code>), text cells like <code>TBD</code> that import as <code>0</code>, and Excel-stripped leading-zero SKUs.</li>
+            <li><strong>Safe Minimal WooCommerce CSV &amp; Client Approval Report:</strong> Strips <code>Stock</code> and description columns to prevent inventory wipes, and exports a printable HTML diff report for store owners or agency clients.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Transparent One-Time Pricing (No Subscriptions)</h2>
+          <ul>
+            <li><strong>Free Local Checker ($0):</strong> Run browser-local pre-import checks up to 50 SKUs with built-in sample data.</li>
+            <li><strong>Single Store ($49 one-time) / Pro ($99 one-time) / Agency White-Label ($199 one-time):</strong> Unlimited SKUs, multi-sheet XLSX parsing, and white-label approval reports. <a href="./buy.html">Compare plans &amp; buy license</a>.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>WooCommerce Supplier CSV Troubleshooting Guides</h2>
+          <ul>
+            <li><a href="./guides/update-woocommerce-prices-without-overwriting-stock.html">How to Update WooCommerce Prices from CSV Without Overwriting Stock</a></li>
+            <li><a href="./guides/woocommerce-csv-european-comma-decimal-zero-bug.html">Fixing the WooCommerce CSV European Comma Decimal &amp; $0 Price Bug</a></li>
+            <li><a href="./guides/supplier-excel-case-vs-each-margin-trap.html">Catching Supplier Excel Case-vs-Each Margin Traps Before Import</a></li>
+            <li><a href="./guides/preserve-leading-zeros-sku-woocommerce-csv.html">How to Preserve Leading Zeros in WooCommerce SKUs When Exporting CSV</a></li>
+            <li><a href="./guides/wp-all-import-vs-priceguard-margin-audit.html">WP All Import &amp; Dry-Run Plugins vs. PriceGuard Margin Auditing</a></li>
+            <li><a href="./guides/">Browse All PriceGuard Troubleshooting Guides</a></li>
+          </ul>
+        </section>
+        <noscript><p>JavaScript is required to run the interactive PriceGuard workbook auditor in your browser. Enable JavaScript to upload files locally.</p></noscript>
+      </main>
+    </div>
   </body>
 </html>

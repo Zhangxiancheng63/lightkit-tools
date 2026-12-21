@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-CO-13 Fix: Tax-Exclusive Amount Mismatch (BT-109 = BT-106 - BT-107 + BT-108)</title>
+    <meta
+      name="description"
+      content="Fix EN 16931 fatal error BR-CO-13 when document-level allowances (BT-107) or charges (BT-108) such as shipping or coupon discounts are omitted from TaxExclusiveAmount (BT-109)."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/errors/br-co-13-tax-exclusive-amount.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Fix BR-CO-13: Tax-Exclusive Total &amp; Document Discounts (BT-109)" />
+    <meta
+      property="og:description"
+      content="Reconcile AllowanceTotalAmount (BT-107), ChargeTotalAmount (BT-108), and TaxExclusiveAmount (BT-109) in UBL 2.1 and CII."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/errors/br-co-13-tax-exclusive-amount.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "BR-CO-13 Fix: Tax-Exclusive Amount Mismatch (BT-109 = BT-106 - BT-107 + BT-108)",
+        "description": "How to fix EN 16931 BR-CO-13 by synchronizing document-level AllowanceCharge nodes with AllowanceTotalAmount (BT-107), ChargeTotalAmount (BT-108), and TaxExclusiveAmount (BT-109).",
+        "url": "https://lightkittools.site/facturcheck/errors/br-co-13-tax-exclusive-amount.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Error guide navigation">
+          <a href="../">FacturCheck Validator</a>
+          <a href="./">All Error Codes</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">FacturCheck</a> / <a href="./">Errors</a> / <span>BR-CO-13</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">EN 16931 Core Rule · Fatal (Zero Tolerance) · BT-109</p>
+          <h1>BR-CO-13: Document Allowances &amp; Charges Missing From Tax-Exclusive Total (BT-109)</h1>
+          <div class="legal-meta">Rule Text: <code>[BR-CO-13]-Invoice total amount without VAT (BT-109) = &Sigma; Invoice line net amount (BT-131) - Sum of allowances on document level (BT-107) + Sum of charges on document level (BT-108).</code></div>
+
+          <h2>Why BR-CO-13 Triggers</h2>
+          <p>
+            When an invoice includes an order-wide discount (such as a coupon with <code>&lt;cbc:ChargeIndicator&gt;false&lt;/cbc:ChargeIndicator&gt;</code>) or a document-level freight/handling surcharge (<code>&lt;cbc:ChargeIndicator&gt;true&lt;/cbc:ChargeIndicator&gt;</code>), generators often emit the header <code>cac:AllowanceCharge</code> block but forget to populate <code>AllowanceTotalAmount</code> (<code>BT-107</code>) and <code>ChargeTotalAmount</code> (<code>BT-108</code>) inside <code>LegalMonetaryTotal</code>—or erroneously set <code>BT-109 = BT-106</code>.
+          </p>
+
+          <h2>Minimal UBL 2.1 Fix</h2>
+          <pre class="code-block"><code>&lt;cac:AllowanceCharge&gt;
+  &lt;cbc:ChargeIndicator&gt;false&lt;/cbc:ChargeIndicator&gt;
+  &lt;cbc:AllowanceChargeReason&gt;Early Order Discount&lt;/cbc:AllowanceChargeReason&gt;
+  &lt;cbc:Amount currencyID="EUR"&gt;10.00&lt;/cbc:Amount&gt;
+  &lt;cac:TaxCategory&gt;
+    &lt;cbc:ID&gt;S&lt;/cbc:ID&gt;
+    &lt;cbc:Percent&gt;19.00&lt;/cbc:Percent&gt;
+    &lt;cac:TaxScheme&gt;&lt;cbc:ID&gt;VAT&lt;/cbc:ID&gt;&lt;/cac:TaxScheme&gt;
+  &lt;/cac:TaxCategory&gt;
+&lt;/cac:AllowanceCharge&gt;
+&lt;cac:LegalMonetaryTotal&gt;
+  &lt;cbc:LineExtensionAmount currencyID="EUR"&gt;100.00&lt;/cbc:LineExtensionAmount&gt;
+  &lt;cbc:TaxExclusiveAmount currencyID="EUR"&gt;90.00&lt;/cbc:TaxExclusiveAmount&gt;
+  &lt;cbc:TaxInclusiveAmount currencyID="EUR"&gt;107.10&lt;/cbc:TaxInclusiveAmount&gt;
+  &lt;cbc:AllowanceTotalAmount currencyID="EUR"&gt;10.00&lt;/cbc:AllowanceTotalAmount&gt;
+  &lt;cbc:PayableAmount currencyID="EUR"&gt;107.10&lt;/cbc:PayableAmount&gt;
+&lt;/cac:LegalMonetaryTotal&gt;</code></pre>
+
+          <section class="cta-box">
+            <div>
+              <h3>Verify Allowances, Charges &amp; VAT Bases Locally</h3>
+              <p>Test your discount and freight XML structures locally in FacturCheck with zero server uploads.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Validate XML Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+            </div>
+          </section>
+
+          <h2>Related Error Codes</h2>
+          <ul>
+            <li><a href="./br-co-10-sum-of-line-net-amounts.html">BR-CO-10: Sum of Line Net Amounts (BT-106)</a></li>
+            <li><a href="./br-s-08-vat-category-taxable-amount.html">BR-S-08: Standard VAT Category Taxable Amount (BT-116)</a></li>
+            <li><a href="./br-co-15-tax-inclusive-amount-rounding.html">BR-CO-15: Tax-Inclusive Rounding Drift (BT-112)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All EN 16931 Error Codes</a> · <a href="../buy.html">Pro API &amp; MCP</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

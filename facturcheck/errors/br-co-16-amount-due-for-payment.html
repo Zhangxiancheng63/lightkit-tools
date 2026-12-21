@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-CO-16 Fix: Amount Due for Payment Formula (BT-115 = BT-112 - BT-113 + BT-114)</title>
+    <meta
+      name="description"
+      content="Fix EN 16931 fatal error BR-CO-16 caused by missing PrepaidAmount (BT-113) on deposit/final settlement invoices, omitted PayableRoundingAmount (BT-114), or 0.00 PayableAmount."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/errors/br-co-16-amount-due-for-payment.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Fix BR-CO-16: Amount Due for Payment &amp; Prepaid Deposits (BT-115)" />
+    <meta
+      property="og:description"
+      content="Properly populate PrepaidAmount (BT-113) and PayableRoundingAmount (BT-114) so PayableAmount (BT-115) passes zero-tolerance EN 16931 validation."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/errors/br-co-16-amount-due-for-payment.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+      .callout { background: var(--danger-soft); border: 1px solid #e4b5b5; border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "BR-CO-16 Fix: Amount Due for Payment Formula (BT-115 = BT-112 - BT-113 + BT-114)",
+        "description": "How to resolve EN 16931 BR-CO-16 when deducting deposits via BT-113 PrepaidAmount or cash rounding via BT-114.",
+        "url": "https://lightkittools.site/facturcheck/errors/br-co-16-amount-due-for-payment.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Error guide navigation">
+          <a href="../">FacturCheck Validator</a>
+          <a href="./">All Error Codes</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">FacturCheck</a> / <a href="./">Errors</a> / <span>BR-CO-16</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">EN 16931 Core Rule · Fatal (Zero Tolerance) · BT-115</p>
+          <h1>BR-CO-16: Amount Due for Payment Formula Mismatch (BT-115)</h1>
+          <div class="legal-meta">Rule Text: <code>[BR-CO-16]-Amount due for payment (BT-115) = Invoice total amount with VAT (BT-112) - Paid amount (BT-113) + Rounding amount (BT-114).</code></div>
+
+          <h2>Two Bugs That Trigger BR-CO-16</h2>
+          <ol>
+            <li><strong>Hardcoded or unassigned <code>PayableAmount</code>:</strong> Export template writes <code>0.00</code> into <code>cbc:PayableAmount</code> while <code>TaxInclusiveAmount</code> is <code>119.00</code>.</li>
+            <li><strong>Deposit / Advance Payment deduction without <code>PrepaidAmount</code> (<code>BT-113</code>):</strong> Subtracting a <code>50.00</code> deposit from <code>119.00</code> to output <code>PayableAmount = 69.00</code> without emitting <code>&lt;cbc:PrepaidAmount&gt;50.00&lt;/cbc:PrepaidAmount&gt;</code> (note: Germany's BMF 2026-10-15 guidance explicitly highlights <code>BT-113</code> for final settlement invoices through 2030-06-30).</li>
+          </ol>
+
+          <div class="callout">
+            <strong>Failing Example:</strong> <code>TaxInclusiveAmount = 119.00</code>, no <code>PrepaidAmount</code>, <code>PayableAmount = 69.00</code> &rarr; <strong>Fatal BR-CO-16</strong>.
+          </div>
+
+          <h2>Minimal UBL 2.1 Fix</h2>
+          <pre class="code-block"><code>&lt;cac:LegalMonetaryTotal&gt;
+  &lt;cbc:LineExtensionAmount currencyID="EUR"&gt;100.00&lt;/cbc:LineExtensionAmount&gt;
+  &lt;cbc:TaxExclusiveAmount currencyID="EUR"&gt;100.00&lt;/cbc:TaxExclusiveAmount&gt;
+  &lt;cbc:TaxInclusiveAmount currencyID="EUR"&gt;119.00&lt;/cbc:TaxInclusiveAmount&gt;
+  &lt;cbc:PrepaidAmount currencyID="EUR"&gt;50.00&lt;/cbc:PrepaidAmount&gt;
+  &lt;cbc:PayableAmount currencyID="EUR"&gt;69.00&lt;/cbc:PayableAmount&gt;
+&lt;/cac:LegalMonetaryTotal&gt;</code></pre>
+
+          <section class="cta-box">
+            <div>
+              <h3>Verify Deposit &amp; Payable Math Locally</h3>
+              <p>FacturCheck checks BT-112, BT-113, BT-114, and BT-115 in exact integer cents inside your browser with zero uploads.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Validate XML Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+            </div>
+          </section>
+
+          <h2>Related Error Codes</h2>
+          <ul>
+            <li><a href="./br-co-15-tax-inclusive-amount-rounding.html">BR-CO-15: Tax-Inclusive Rounding Drift (BT-112)</a></li>
+            <li><a href="./br-co-13-tax-exclusive-amount.html">BR-CO-13: Document Allowances &amp; Charges (BT-109)</a></li>
+            <li><a href="./br-co-10-sum-of-line-net-amounts.html">BR-CO-10: Sum of Line Net Amounts (BT-106)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All EN 16931 Error Codes</a> · <a href="../buy.html">Pro API &amp; MCP</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-DE-21 &amp; KoSIT noScenarioMatched Fix: Specification Identifier (BT-24)</title>
+    <meta
+      name="description"
+      content="Fix XRechnung BR-DE-21 and KoSIT validator 'noScenarioMatched' errors caused by legacy xrechnung_2.x, wrong xoev-de prefix, or bare EN 16931 CustomizationID strings in BT-24."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/errors/br-de-21-specification-identifier-noscenariomatched.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Fix BR-DE-21 &amp; noScenarioMatched: Specification Identifier (BT-24)" />
+    <meta
+      property="og:description"
+      content="Exact URN string required for XRechnung 3.0.x in UBL CustomizationID and CII GuidelineSpecifiedDocumentContextParameter."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/errors/br-de-21-specification-identifier-noscenariomatched.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+      .callout { background: var(--danger-soft); border: 1px solid #e4b5b5; border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "BR-DE-21 & KoSIT noScenarioMatched Fix: Specification Identifier (BT-24)",
+        "description": "How to fix XRechnung BR-DE-21 and KoSIT noScenarioMatched rejection by providing the exact XRechnung 3.0 CustomizationID URN in BT-24.",
+        "url": "https://lightkittools.site/facturcheck/errors/br-de-21-specification-identifier-noscenariomatched.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Error guide navigation">
+          <a href="../">FacturCheck Validator</a>
+          <a href="./">All Error Codes</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">FacturCheck</a> / <a href="./">Errors</a> / <span>BR-DE-21</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">XRechnung CIUS (KoSIT) · Rejection / Warning · BT-24</p>
+          <h1>BR-DE-21 &amp; KoSIT <code>noScenarioMatched</code>: Specification Identifier (BT-24)</h1>
+          <div class="legal-meta">Rule Text: <code>[BR-DE-21] Das Element "Specification identifier" (BT-24) soll syntaktisch der Kennung des Standards XRechnung entsprechen.</code></div>
+
+          <h2>Why KoSIT Rejects with <code>noScenarioMatched</code></h2>
+          <p>
+            The KoSIT validator routes every incoming XML file to a validation scenario by matching the exact text string inside <code>BT-24</code>. Even a single typo causes <code>BR-DE-21</code> warnings or an immediate <code>noScenarioMatched</code> rejection:
+          </p>
+          <ul>
+            <li><strong>Deprecated version:</strong> Still emitting <code>xrechnung_2.0</code> / <code>2.3</code> strings instead of <code>xrechnung_3.0</code>.</li>
+            <li><strong>Wrong namespace token:</strong> Writing <code>urn:xoev-de:kosit:standard:xrechnung_3.0</code> instead of <code>urn:xeinkauf.de:kosit:xrechnung_3.0</code>.</li>
+            <li><strong>Sending ZUGFeRD URN to an XRechnung portal:</strong> Using bare <code>urn:cen.eu:en16931:2017</code> without the <code>#compliant#...</code> XRechnung suffix.</li>
+          </ul>
+
+          <div class="callout">
+            <strong>Exact XRechnung 3.0.x URN (valid through at least 2027-07-31):</strong><br />
+            <code>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</code>
+          </div>
+
+          <h2>Minimal XML Fix (UBL 2.1 &amp; CII)</h2>
+          <p><strong>UBL 2.1:</strong></p>
+          <pre class="code-block"><code>&lt;cbc:CustomizationID&gt;urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0&lt;/cbc:CustomizationID&gt;
+&lt;cbc:ProfileID&gt;urn:fdc:peppol.eu:2017:poacc:billing:01:1.0&lt;/cbc:ProfileID&gt;</code></pre>
+
+          <p><strong>UN/CEFACT CII (XRechnung CII):</strong></p>
+          <pre class="code-block"><code>&lt;rsm:ExchangedDocumentContext&gt;
+  &lt;ram:BusinessProcessSpecifiedDocumentContextParameter&gt;
+    &lt;ram:ID&gt;urn:fdc:peppol.eu:2017:poacc:billing:01:1.0&lt;/ram:ID&gt;
+  &lt;/ram:BusinessProcessSpecifiedDocumentContextParameter&gt;
+  &lt;ram:GuidelineSpecifiedDocumentContextParameter&gt;
+    &lt;ram:ID&gt;urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0&lt;/ram:ID&gt;
+  &lt;/ram:GuidelineSpecifiedDocumentContextParameter&gt;
+&lt;/rsm:ExchangedDocumentContext&gt;</code></pre>
+
+          <section class="cta-box">
+            <div>
+              <h3>Check CustomizationID &amp; ProfileID Locally</h3>
+              <p>FacturCheck validates BT-24 and BT-23 context identifiers in your browser with zero uploads and pinpoints exact XRechnung 3.0 vs. ZUGFeRD/Factur-X mismatches.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Validate XML Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+            </div>
+          </section>
+
+          <h2>Related Error Codes</h2>
+          <ul>
+            <li><a href="./peppol-en16931-r001-business-process-profileid.html">PEPPOL-EN16931-R001: Missing ProfileID (BT-23)</a></li>
+            <li><a href="./br-de-15-leitweg-id.html">BR-DE-15: Missing Buyer Reference / Leitweg-ID (BT-10)</a></li>
+            <li><a href="./br-de-17-invoice-type-code.html">BR-DE-17: Invoice Type Code Subset (BT-3)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All EN 16931 Error Codes</a> · <a href="../buy.html">Pro API &amp; MCP</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

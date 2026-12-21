@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PEPPOL-EN16931-R120 Fix: Line Net Amount &amp; Stripe Proration Drift (BT-131)</title>
+    <meta
+      name="description"
+      content="Fix Peppol and XRechnung fatal error PEPPOL-EN16931-R120 caused by Stripe subscription proration rounding, missing line AllowanceCharge, or credit note sign mismatches."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/errors/peppol-en16931-r120-line-net-amount-stripe-proration.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Fix PEPPOL-EN16931-R120: Line Net Amount &amp; Stripe Proration" />
+    <meta
+      property="og:description"
+      content="How to satisfy the ±0.02 line net amount formula when exporting prorated SaaS subscriptions or negative credit lines."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/errors/peppol-en16931-r120-line-net-amount-stripe-proration.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "PEPPOL-EN16931-R120 Fix: Line Net Amount & Stripe Proration Drift (BT-131)",
+        "description": "How to fix PEPPOL-EN16931-R120 line calculation failures in SaaS Stripe proration invoices, line discounts, and credit notes.",
+        "url": "https://lightkittools.site/facturcheck/errors/peppol-en16931-r120-line-net-amount-stripe-proration.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Error guide navigation">
+          <a href="../">FacturCheck Validator</a>
+          <a href="./">All Error Codes</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">FacturCheck</a> / <a href="./">Errors</a> / <span>PEPPOL-EN16931-R120</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">Peppol BIS 3.0 &amp; XRechnung 3.0 · Fatal Error · BT-131</p>
+          <h1>PEPPOL-EN16931-R120: Line Net Amount &amp; Stripe Proration Drift</h1>
+          <div class="legal-meta">Tolerance: <code>&plusmn;0.02</code> (EUR) · Formula: <code>BT-131 = (BT-129 &times; (BT-146 / BT-149)) + Charges - Allowances</code></div>
+
+          <h2>Why SaaS Invoices &amp; Credit Notes Hit R120</h2>
+          <p>
+            <code>PEPPOL-EN16931-R120</code> asserts that every invoice line net amount (<code>BT-131</code>) equals <code>Quantity &times; (Unit Net Price / Base Quantity) + Line Charges - Line Allowances</code> within <code>&plusmn;0.02</code>. Common failure patterns:
+          </p>
+          <ul>
+            <li><strong>Stripe subscription proration:</strong> Stripe bills exact second-level prorations (e.g., <code>17.42</code> for 18 days of a <code>29.00</code> plan). Writing <code>29.00</code> into <code>PriceAmount</code> with <code>Quantity=1</code> immediately breaks R120 by <code>11.58</code>.</li>
+            <li><strong>Sign mismatch on refunds/corrections:</strong> Setting negative <code>InvoicedQuantity</code> with a positive <code>LineExtensionAmount</code> (or vice versa) breaks the identity. Note also <code>BR-DE-26</code> requires <code>BillingReference</code> (<code>BG-3</code>) when <code>BT-3 = 384</code>.</li>
+          </ul>
+
+          <h2>Minimal UBL 2.1 Fix for Prorated Lines</h2>
+          <p>
+            Remember that unit price (<code>BT-146</code>) may contain more than 2 decimals, while line net amount (<code>BT-131</code>) must be rounded to 2 decimals. Either set <code>PriceAmount = LineNet / Quantity</code> or model the proration adjustment as a line-level <code>AllowanceCharge</code>:
+          </p>
+          <pre class="code-block"><code>&lt;cac:InvoiceLine&gt;
+  &lt;cbc:ID&gt;1&lt;/cbc:ID&gt;
+  &lt;cbc:InvoicedQuantity unitCode="MON"&gt;0.6007&lt;/cbc:InvoicedQuantity&gt;
+  &lt;cbc:LineExtensionAmount currencyID="EUR"&gt;17.42&lt;/cbc:LineExtensionAmount&gt;
+  &lt;cac:Price&gt;
+    &lt;cbc:PriceAmount currencyID="EUR"&gt;29.00&lt;/cbc:PriceAmount&gt;
+    &lt;cbc:BaseQuantity unitCode="MON"&gt;1&lt;/cbc:BaseQuantity&gt;
+  &lt;/cac:Price&gt;
+&lt;/cac:InvoiceLine&gt;</code></pre>
+
+          <div class="callout">
+            <strong>If this is a corrective invoice (<code>BT-3 = 384</code>):</strong> Always include <code>&lt;cac:BillingReference&gt;&lt;cac:InvoiceDocumentReference&gt;&lt;cbc:ID&gt;INV-ORIG-01&lt;/cbc:ID&gt;&lt;/cac:InvoiceDocumentReference&gt;&lt;/cac:BillingReference&gt;</code> to satisfy <code>BR-DE-26</code>.
+          </div>
+
+          <section class="cta-box">
+            <div>
+              <h3>Validate Line-Level Proration Locally</h3>
+              <p>Test your Stripe or SaaS invoice XML in FacturCheck locally with zero uploads—or plug our Hosted MCP ($29/mo) into Cursor/Claude Code to auto-patch line totals.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Validate XML Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+            </div>
+          </section>
+
+          <h2>Related Error Codes</h2>
+          <ul>
+            <li><a href="./br-co-10-sum-of-line-net-amounts.html">BR-CO-10: Sum of Line Net Amounts (BT-106)</a></li>
+            <li><a href="./br-co-15-tax-inclusive-amount-rounding.html">BR-CO-15: Tax-Inclusive Rounding Drift (BT-112)</a></li>
+            <li><a href="./br-de-17-invoice-type-code.html">BR-DE-17: Invoice Type Code 380 / 381 / 384 (BT-3)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All EN 16931 Error Codes</a> · <a href="../buy.html">Pro API &amp; MCP</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

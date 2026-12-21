@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-CO-15 Fix: Tax-Inclusive Amount Rounding Drift (BT-112 = BT-109 + BT-110)</title>
+    <meta
+      name="description"
+      content="Fix EN 16931 fatal rule BR-CO-15 where BT-112 TaxInclusiveAmount differs by 0.01 from BT-109 + BT-110 due to Stripe/Shopify rounding or IEEE 754 float math."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/errors/br-co-15-tax-inclusive-amount-rounding.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Fix BR-CO-15: Tax-Inclusive Total Rounding Drift (BT-112)" />
+    <meta
+      property="og:description"
+      content="Eliminate zero-tolerance 1-cent rounding errors between TaxExclusiveAmount, TaxAmount, and TaxInclusiveAmount in UBL 2.1 and CII XML."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/errors/br-co-15-tax-inclusive-amount-rounding.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+      .callout { background: var(--danger-soft); border: 1px solid #e4b5b5; border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "BR-CO-15 Fix: Tax-Inclusive Amount Rounding Drift (BT-112 = BT-109 + BT-110)",
+        "description": "How to resolve zero-tolerance EN 16931 rule BR-CO-15 caused by 0.01 cent rounding drift between upstream billing engines and local XML totals.",
+        "url": "https://lightkittools.site/facturcheck/errors/br-co-15-tax-inclusive-amount-rounding.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Error guide navigation">
+          <a href="../">FacturCheck Validator</a>
+          <a href="./">All Error Codes</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">FacturCheck</a> / <a href="./">Errors</a> / <span>BR-CO-15</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">EN 16931 Core Rule · Fatal (Zero Tolerance) · BT-112</p>
+          <h1>BR-CO-15: Tax-Inclusive Total Rounding Drift (BT-112 = BT-109 + BT-110)</h1>
+          <div class="legal-meta">Rule Text: <code>[BR-CO-15]-Invoice total amount with VAT (BT-112) = Invoice total amount without VAT (BT-109) + Invoice total VAT amount (BT-110).</code></div>
+
+          <h2>Why BR-CO-15 Fails</h2>
+          <p>
+            Unlike line-level rules that allow a &plusmn;0.02 rounding margin, <code>BR-CO-15</code> has <strong>zero tolerance</strong>—even a <code>0.01</code> cent discrepancy rejects the invoice. It typically happens for two reasons:
+          </p>
+          <ul>
+            <li><strong>Mixing upstream totals with locally recalculated values:</strong> Copying Stripe, Shopify, or ERP <code>total</code> directly into <code>BT-112</code> while recalculating <code>BT-109</code> (net) and <code>BT-110</code> (VAT) independently causes a 1-cent drift on tax-inclusive pricing.</li>
+            <li><strong>IEEE 754 floating-point math or wrong currency TaxAmount:</strong> Using JS/Python floats instead of exact decimal/integer-cent arithmetic, or placing the accounting-currency VAT amount into the primary invoice-currency <code>BT-110</code> field.</li>
+          </ul>
+
+          <div class="callout">
+            <strong>Failing Example (UBL 2.1):</strong> <code>TaxExclusiveAmount = 100.00</code>, <code>TaxTotal/TaxAmount = 19.00</code>, but <code>TaxInclusiveAmount = 118.99</code> &rarr; <strong>Fatal BR-CO-15</strong>.
+          </div>
+
+          <h2>Minimal Deterministic Fix (UBL 2.1 &amp; CII)</h2>
+          <p>
+            Compute and round <code>BT-109</code> (net total) and <code>BT-110</code> (VAT total) to 2 decimal places using exact <code>Decimal</code> or integer-cent math first, then derive <code>BT-112</code> strictly as <code>BT-109 + BT-110</code>—never overwrite <code>BT-112</code> from an unverified upstream total.
+          </p>
+          <pre class="code-block"><code>&lt;cac:TaxTotal&gt;
+  &lt;cbc:TaxAmount currencyID="EUR"&gt;19.00&lt;/cbc:TaxAmount&gt;
+&lt;/cac:TaxTotal&gt;
+&lt;cac:LegalMonetaryTotal&gt;
+  &lt;cbc:LineExtensionAmount currencyID="EUR"&gt;100.00&lt;/cbc:LineExtensionAmount&gt;
+  &lt;cbc:TaxExclusiveAmount currencyID="EUR"&gt;100.00&lt;/cbc:TaxExclusiveAmount&gt;
+  &lt;cbc:TaxInclusiveAmount currencyID="EUR"&gt;119.00&lt;/cbc:TaxInclusiveAmount&gt;
+  &lt;cbc:PayableAmount currencyID="EUR"&gt;119.00&lt;/cbc:PayableAmount&gt;
+&lt;/cac:LegalMonetaryTotal&gt;</code></pre>
+
+          <section class="cta-box">
+            <div>
+              <h3>Check Exact Integer-Cent Totals Locally</h3>
+              <p>FacturCheck verifies BR-CO-10, BR-CO-13, BR-CO-14, BR-CO-15, and BR-CO-16 in exact integer cents inside your browser with zero server uploads.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Run Zero-Upload Check</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+            </div>
+          </section>
+
+          <h2>Related Error Codes</h2>
+          <ul>
+            <li><a href="./br-co-10-sum-of-line-net-amounts.html">BR-CO-10: Sum of Line Net Amounts (BT-106 = &Sigma; BT-131)</a></li>
+            <li><a href="./br-co-14-vat-total-amount.html">BR-CO-14: VAT Total Must Equal Sum of Category VAT (BT-110)</a></li>
+            <li><a href="./br-co-16-amount-due-for-payment.html">BR-CO-16: Amount Due Must Account for PrepaidAmount (BT-115)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All EN 16931 Error Codes</a> · <a href="../buy.html">Pro API &amp; MCP</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

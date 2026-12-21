@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PEPPOL-EN16931-R001 Fix: Missing Business Process ProfileID (BT-23)</title>
+    <meta
+      name="description"
+      content="Fix PEPPOL-EN16931-R001 ('Business process MUST be provided') in Peppol BIS 3.0 and German XRechnung 3.0 UBL/CII XML by adding BT-23 ProfileID."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/errors/peppol-en16931-r001-business-process-profileid.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Fix PEPPOL-EN16931-R001: Business Process MUST Be Provided (BT-23)" />
+    <meta
+      property="og:description"
+      content="Add the exact Peppol billing ProfileID in UBL 2.1 and UN/CEFACT CII to pass German federal portals and Belgian Peppol Access Points."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/errors/peppol-en16931-r001-business-process-profileid.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "PEPPOL-EN16931-R001 Fix: Missing Business Process ProfileID (BT-23)",
+        "description": "How to resolve PEPPOL-EN16931-R001 in Peppol BIS Billing 3.0 and XRechnung 3.0 by populating BT-23 ProfileID in UBL and CII.",
+        "url": "https://lightkittools.site/facturcheck/errors/peppol-en16931-r001-business-process-profileid.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Error guide navigation">
+          <a href="../">FacturCheck Validator</a>
+          <a href="./">All Error Codes</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">FacturCheck</a> / <a href="./">Errors</a> / <span>PEPPOL-EN16931-R001</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">Peppol BIS 3.0 &amp; XRechnung 3.0 · Fatal Error · BT-23</p>
+          <h1>PEPPOL-EN16931-R001: Business Process ProfileID Missing (BT-23)</h1>
+          <div class="legal-meta">Rule Text: <code>Business process MUST be provided.</code></div>
+
+          <h2>Why R001 Rejects Older Templates</h2>
+          <p>
+            Base EN 16931 does not mandate <code>BT-23</code>, so legacy ZUGFeRD/Mustang templates and custom XML builders often emit only <code>BT-24</code> (<code>CustomizationID</code>). However, both <strong>Peppol BIS Billing 3.0</strong> and <strong>XRechnung 3.0+</strong> (which harmonized Peppol rules starting in v3.0.0) strictly require <code>BT-23</code>. Portals like <code>xrechnung-bdr.de</code> and Belgian Peppol Access Points reject files lacking it.
+          </p>
+
+          <h2>Minimal XML Fix (Standard Value)</h2>
+          <p>Use the standard Peppol billing process identifier: <code>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</code></p>
+
+          <p><strong>UBL 2.1</strong> (must sit immediately after <code>&lt;cbc:CustomizationID&gt;</code>):</p>
+          <pre class="code-block"><code>&lt;cbc:CustomizationID&gt;urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0&lt;/cbc:CustomizationID&gt;
+&lt;cbc:ProfileID&gt;urn:fdc:peppol.eu:2017:poacc:billing:01:1.0&lt;/cbc:ProfileID&gt;</code></pre>
+
+          <p><strong>UN/CEFACT CII</strong>:</p>
+          <pre class="code-block"><code>&lt;rsm:ExchangedDocumentContext&gt;
+  &lt;ram:BusinessProcessSpecifiedDocumentContextParameter&gt;
+    &lt;ram:ID&gt;urn:fdc:peppol.eu:2017:poacc:billing:01:1.0&lt;/ram:ID&gt;
+  &lt;/ram:BusinessProcessSpecifiedDocumentContextParameter&gt;
+  &lt;ram:GuidelineSpecifiedDocumentContextParameter&gt;
+    &lt;ram:ID&gt;urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0&lt;/ram:ID&gt;
+  &lt;/ram:GuidelineSpecifiedDocumentContextParameter&gt;
+&lt;/rsm:ExchangedDocumentContext&gt;</code></pre>
+
+          <section class="cta-box">
+            <div>
+              <h3>Verify Peppol &amp; XRechnung Headers Locally</h3>
+              <p>Run FacturCheck in your browser (zero uploads, GDPR-safe) to check BT-23, BT-24, EndpointID schemes (R010/R020), and empty XML tags (R008).</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Validate XML Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+            </div>
+          </section>
+
+          <h2>Related Error Codes</h2>
+          <ul>
+            <li><a href="./br-de-21-specification-identifier-noscenariomatched.html">BR-DE-21: Specification Identifier &amp; noScenarioMatched (BT-24)</a></li>
+            <li><a href="./br-de-15-leitweg-id.html">BR-DE-15: Missing Buyer Reference (BT-10)</a></li>
+            <li><a href="./peppol-en16931-r120-line-net-amount-stripe-proration.html">PEPPOL-EN16931-R120: Line Net Amount &amp; Stripe Proration</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All EN 16931 Error Codes</a> · <a href="../buy.html">Pro API &amp; MCP</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

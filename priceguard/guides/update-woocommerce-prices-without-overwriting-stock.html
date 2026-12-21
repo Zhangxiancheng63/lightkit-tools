@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Update WooCommerce Prices From CSV Without Overwriting Stock</title>
+    <meta
+      name="description"
+      content="Step-by-step guide to bulk updating WooCommerce Regular price and Sale price from a supplier CSV without resetting stock_quantity to zero or overwriting product descriptions."
+    />
+    <link rel="canonical" href="https://lightkittools.site/priceguard/guides/update-woocommerce-prices-without-overwriting-stock.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Update WooCommerce Prices From CSV Without Overwriting Stock" />
+    <meta
+      property="og:description"
+      content="Avoid blank-cell stock wipes, description overwrites, and silent header skips when importing supplier price updates into WooCommerce."
+    />
+    <meta property="og:url" content="https://lightkittools.site/priceguard/guides/update-woocommerce-prices-without-overwriting-stock.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 16px 0; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 16px 18px; margin: 18px 0; font-size: 14.5px; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "How to Update WooCommerce Prices From CSV Without Overwriting Stock",
+        "description": "Step-by-step troubleshooting guide to strip dangerous columns, match SKUs safely, and update WooCommerce prices without zeroing stock or wiping curated descriptions.",
+        "url": "https://lightkittools.site/priceguard/guides/update-woocommerce-prices-without-overwriting-stock.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Guide navigation">
+          <a href="../">PriceGuard App</a>
+          <a href="./">All Guides</a>
+          <a href="../buy.html">Pricing</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">PriceGuard</a> / <a href="./">Guides</a> / <span>Update Prices Without Overwriting Stock</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">WooCommerce CSV Safety · Guide 01</p>
+          <h1>How to Update WooCommerce Prices From CSV Without Overwriting Stock</h1>
+          <div class="legal-meta">Updated 2026-12-21 · Applies to WooCommerce Built-in CSV Importer &amp; WP All Import</div>
+
+          <p>
+            One of the most expensive mistakes in WooCommerce store maintenance happens when an operator exports the full catalog, pastes new supplier prices into a column, and re-imports the spreadsheet with <strong>"Existing products that match by ID or SKU will be updated"</strong> checked. If a <code>Stock</code> cell is blank, stale from an old export, or accidentally mapped, WooCommerce can reset live inventory counts to <code>0</code> or overwrite carefully written product descriptions.
+          </p>
+
+          <h2>Why Stock and Descriptions Get Wiped During Price Imports</h2>
+          <ul>
+            <li><strong>Blank mapped Stock columns:</strong> When a column is mapped to <code>Stock</code> or <code>In stock?</code> during an update import, empty cells or stale export snapshots can force products out of stock while live orders are still placing.</li>
+            <li><strong>Overwriting curated catalog copy:</strong> Leaving <code>Name</code>, <code>Short description</code>, <code>Description</code>, or <code>Images</code> in your update file risks replacing storefront copy with raw vendor shorthand.</li>
+            <li><strong>Silent skips from header trailing spaces:</strong> A trailing space in a CSV header (such as <code>"Regular price "</code>) causes WooCommerce to silently ignore the column while still reporting <em>"Import complete"</em>.</li>
+            <li><strong>Vendor dropped SKUs:</strong> Never enable product deletion on a supplier price sheet import—a supplier discontinuing or omitting a row should be audited first, not deleted from your store.</li>
+          </ul>
+
+          <h2>The Safe Minimal CSV Schema for Price-Only Updates</h2>
+          <p>
+            Before importing into WooCommerce, strip every column you are not intentionally changing. Keep only the identifier(s) and price columns:
+          </p>
+          <pre class="code-block"><code>ID,SKU,Regular price,Sale price
+1042,BLK-TEE-M,29.90,24.90
+1043,BLK-TEE-L,29.90,
+1088,00451,42.50,</code></pre>
+
+          <div class="callout">
+            <strong>Pro tip on Variable Products:</strong> If you update variation prices via CSV, keep <code>ID</code> (the WooCommerce Variation ID) or exact variation <code>SKU</code>. Always clear WooCommerce transients afterward (<em>WooCommerce &rarr; Status &rarr; Tools &rarr; Clear transients</em>) if frontend price ranges cache old sale prices.
+          </div>
+
+          <h2>4-Step Safe Pre-Import Checklist</h2>
+          <ol>
+            <li><strong>Export an untouched rollback baseline:</strong> Under <em>Products &rarr; Export</em>, export <code>ID, Type, SKU, Parent, Regular price, Sale price, Stock</code> and save a read-only copy dated today.</li>
+            <li><strong>Audit supplier price changes offline first:</strong> Compare the supplier sheet against your current catalog to catch negative margins, unit changes, and comma decimals before building the upload file.</li>
+            <li><strong>Build a Stock-free upload CSV:</strong> Omit <code>Stock</code>, <code>Description</code>, <code>Images</code>, and <code>Categories</code> completely—or explicitly set those columns to <em>"Do not import"</em> in WooCommerce's column mapper.</li>
+            <li><strong>Verify the import log row count:</strong> After running the import, check that the count of <em>"Updated"</em> rows matches your minimal CSV line count (not <code>0 updated, 400 skipped</code>).</li>
+          </ol>
+
+          <section class="cta-box">
+            <div>
+              <h3>Auto-Generate a Stock-Free WooCommerce CSV Locally</h3>
+              <p>Upload your store export and supplier XLSX/CSV into PriceGuard. It runs 100% in your browser (zero server uploads), flags margin risks, and exports a clean price-only CSV with Stock stripped.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Try PriceGuard Free (50 SKUs)</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Unlock Unlimited ($49)</a>
+            </div>
+          </section>
+
+          <h2>Related Guides</h2>
+          <ul>
+            <li><a href="./woocommerce-csv-european-comma-decimal-zero-bug.html">Fixing the European Comma-Decimal &amp; $0 Price Bug</a></li>
+            <li><a href="./preserve-leading-zeros-sku-woocommerce-csv.html">Preserving Leading Zeros in WooCommerce SKUs</a></li>
+            <li><a href="./wp-all-import-vs-priceguard-margin-audit.html">WP All Import &amp; Dry-Run Plugins vs. PriceGuard</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All PriceGuard Guides</a> · <a href="../buy.html">Buy License</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

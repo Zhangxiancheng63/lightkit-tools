@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Supplier Excel Case-vs-Each Margin Trap in WooCommerce — How to Catch It</title>
+    <meta
+      name="description"
+      content="How a wholesale supplier changing a row from Each to Case of 12—or applying a blanket 5% markup—creates negative WooCommerce margins, and how to audit cost changes by 90-day unit volume."
+    />
+    <link rel="canonical" href="https://lightkittools.site/priceguard/guides/supplier-excel-case-vs-each-margin-trap.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Catching Supplier Excel Case-vs-Each Margin Traps Before WooCommerce Import" />
+    <meta
+      property="og:description"
+      content="Stop pack-size shifts (box of 6, case of 12) and blanket price hikes from creating silent losses in your WooCommerce catalog."
+    />
+    <meta property="og:url" content="https://lightkittools.site/priceguard/guides/supplier-excel-case-vs-each-margin-trap.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 16px 0; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 16px 18px; margin: 18px 0; font-size: 14.5px; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "Supplier Excel Case-vs-Each Margin Trap in WooCommerce — How to Catch It",
+        "description": "Pre-import margin audit playbook for wholesale distributors and WooCommerce agencies to catch pack-size shifts, negative margins, and volume-weighted cost spikes.",
+        "url": "https://lightkittools.site/priceguard/guides/supplier-excel-case-vs-each-margin-trap.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Guide navigation">
+          <a href="../">PriceGuard App</a>
+          <a href="./">All Guides</a>
+          <a href="../buy.html">Pricing</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">PriceGuard</a> / <a href="./">Guides</a> / <span>Case-vs-Each Margin Trap</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">Wholesale Margin Audit · Guide 03</p>
+          <h1>Catching Supplier Excel Case-vs-Each &amp; Margin Bleed Traps Before Import</h1>
+          <div class="legal-meta">Updated 2026-12-21 · Built for B2B Distributors, Wholesalers &amp; WooCommerce Ops</div>
+
+          <p>
+            When a manufacturer emails a quarterly Excel price list, the costliest failure is rarely a syntax error—it is quietly importing a <strong>Case of 12</strong> cost as an <strong>Each</strong> price (or vice versa), or running a blanket <em>"raise retail prices 5%"</em> rule across a sheet where core SKUs jumped 18%.
+          </p>
+
+          <h2>A Real Case-vs-Each Math Example</h2>
+          <pre class="code-block"><code>SKU        Old Cost  Old UoM   New Cost  New UoM     Woo Sell Price  New Margin
+Wrench-08  $6.50     Each      $74.40    Case of 12  $12.95          -$61.45 (-474% if unadjusted!)
+Bolt-M6    $0.40     Each      $0.47     Each (+17%) $0.85           +44.7% (&lt; 45% floor)</code></pre>
+          <p>
+            Even worse, suppliers often hide pack changes inside text notes such as <em>"MOQ 24 — priced per box of 6"</em> in the product title or description column instead of a structured unit column.
+          </p>
+
+          <h2>4 Margin Rules Every Pre-Import Audit Should Enforce</h2>
+          <ol>
+            <li><strong>Compare Pack Unit (UoM) between old and new sheets:</strong> Flag every SKU where the supplier's unit column changed (<code>EA</code> &rarr; <code>CS</code>, <code>PK6</code> &rarr; <code>BOX12</code>) or where cost jumped/dropped by more than <code>&plusmn;15%</code> or <code>&ge;50%</code>.</li>
+            <li><strong>Compute true margin against live WooCommerce retail price:</strong> Run <code>(Current Sell Price - New Unit Cost) / Current Sell Price</code> in exact integer cents. Block any SKU below your target floor (for example, &lt; 20% margin or negative profit).</li>
+            <li><strong>Prioritize review by 90-day profit impact, not just % change:</strong> A 3% supplier hike on a hero SKU selling 400 units/month destroys more cash than a 20% hike on a SKU that sells twice a year. Sort review queues by <code>|Cost Delta| &times; Units Sold</code>.</li>
+            <li><strong>Require an owner/client sign-off diff before touching WooCommerce:</strong> Export a non-technical summary listing affected SKUs, old vs. new unit cost, margin delta, and recommended sell price for approval.</li>
+          </ol>
+
+          <div class="callout">
+            <strong>Why Excel VLOOKUP formulas fail under pressure:</strong> VLOOKUP breaks silently when a vendor inserts a column, renames a header, splits one line into two pack sizes, or strips leading zeros from part numbers.
+          </div>
+
+          <section class="cta-box">
+            <div>
+              <h3>Audit Margin Impact &amp; Pack Shifts Offline in 60 Seconds</h3>
+              <p>PriceGuard checks every SKU in exact integer cents inside your browser—flagging margin floor breaches, 50%+ typo spikes, and case-vs-each unit changes, plus generating a printable Approval Report.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Run Margin Audit Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Get Agency / Pro License</a>
+            </div>
+          </section>
+
+          <h2>Related Guides</h2>
+          <ul>
+            <li><a href="./update-woocommerce-prices-without-overwriting-stock.html">Update WooCommerce Prices Without Overwriting Stock</a></li>
+            <li><a href="./woocommerce-csv-european-comma-decimal-zero-bug.html">Fixing the European Comma-Decimal &amp; $0 Price Bug</a></li>
+            <li><a href="./wp-all-import-vs-priceguard-margin-audit.html">WP All Import &amp; Dry-Run Plugins vs. PriceGuard</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All PriceGuard Guides</a> · <a href="../buy.html">Buy License</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

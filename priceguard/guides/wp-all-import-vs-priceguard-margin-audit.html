@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WP All Import &amp; CSV Dry-Run Plugins vs. PriceGuard Margin Audit</title>
+    <meta
+      name="description"
+      content="Compare WP All Import ($169/yr), Catalogafe, STS Product CSV Suite, and Cost & Reports ($89/yr) against PriceGuard's offline pre-import margin audit and client approval workflow."
+    />
+    <link rel="canonical" href="https://lightkittools.site/priceguard/guides/wp-all-import-vs-priceguard-margin-audit.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="WP All Import &amp; Dry-Run Plugins vs. PriceGuard: Why Schema Checks Aren't Margin Protection" />
+    <meta
+      property="og:description"
+      content="How WooCommerce agencies pair PriceGuard's zero-upload margin audit and client diff approval report with WP All Import or Woo's built-in CSV importer."
+    />
+    <meta property="og:url" content="https://lightkittools.site/priceguard/guides/wp-all-import-vs-priceguard-margin-audit.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "WP All Import & CSV Dry-Run Plugins vs. PriceGuard Margin Audit",
+        "description": "Objective comparison of WooCommerce import and dry-run plugins versus PriceGuard's offline pre-import margin guardrail and client approval report workflow.",
+        "url": "https://lightkittools.site/priceguard/guides/wp-all-import-vs-priceguard-margin-audit.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Guide navigation">
+          <a href="../">PriceGuard App</a>
+          <a href="./">All Guides</a>
+          <a href="../buy.html">Pricing</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">PriceGuard</a> / <a href="./">Guides</a> / <span>WP All Import vs. PriceGuard</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">Tooling Comparison · Guide 05</p>
+          <h1>WP All Import &amp; CSV Dry-Run Plugins vs. PriceGuard: Why Import Validation Isn't Margin Protection</h1>
+          <div class="legal-meta">Updated 2026-12-21 · Complementary Pre-Import Gatekeeper for Agencies &amp; Store Owners</div>
+
+          <p>
+            Plugins like <strong>WP All Import</strong>, <strong>Catalogafe</strong>, and <strong>STS Product CSV Suite</strong> answer a technical question: <em>"Will these rows parse and map cleanly into WordPress?"</em> They do not answer the business question: <em>"Did the supplier quietly switch a unit from Each to Case of 12, push 40 SKUs into negative margin, or send a price list the client hasn't signed off on?"</em>
+          </p>
+
+          <h2>Side-by-Side Capability Matrix</h2>
+          <div class="table-wrap" style="margin-top:16px;margin-bottom:22px;">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Tool</th>
+                  <th>Pricing Model</th>
+                  <th>What It Does Well</th>
+                  <th>Gap Before Import</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>WP All Import (WooCommerce)</strong></td>
+                  <td>$169/yr (Pro $299/yr)</td>
+                  <td>Flexible drag-and-drop field mapping, cron syncs, single-product preview</td>
+                  <td>No global margin impact audit, no pack-size anomaly flags, no client sign-off diff report; runs inside WP admin</td>
+                </tr>
+                <tr>
+                  <td><strong>Catalogafe / STS CSV Suite</strong></td>
+                  <td>Free WP Plugins</td>
+                  <td>Dry-run row create/update/skip prediction and schema checks</td>
+                  <td>Checks CSV syntax only—no supplier cost vs. sell price margin math or UoM checks</td>
+                </tr>
+                <tr>
+                  <td><strong>Cost &amp; Reports for Woo</strong></td>
+                  <td>$89/yr</td>
+                  <td>Tracks COGS inside WooCommerce and outputs post-order profit reports</td>
+                  <td>Post-sale accounting rather than pre-import gatekeeping on raw vendor spreadsheets</td>
+                </tr>
+                <tr>
+                  <td><strong>PriceGuard for WooCommerce</strong></td>
+                  <td>$0 Free (50 SKUs)<br>$49 / $99 / $199 Once</td>
+                  <td>100% browser-local margin diff, unit-trap flags, Stock-free CSV &amp; white-label approval report</td>
+                  <td>Focused strictly on pre-import audit &amp; clean CSV export—pairs with any importer</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>The Recommended 3-Step Agency Workflow</h2>
+          <ol>
+            <li><strong>Audit locally first (no WP admin login needed):</strong> Drop the client's WooCommerce export and the supplier's raw <code>.xlsx</code>/<code>.csv</code> into PriceGuard in your browser. Nothing is uploaded to third-party servers.</li>
+            <li><strong>Send the Approval Report for sign-off:</strong> Export PriceGuard's printable HTML Executive / Client Approval Report showing exact margin deltas, flagged typos, and unit traps so the client approves before production changes.</li>
+            <li><strong>Import the clean minimal CSV with your favorite tool:</strong> Feed PriceGuard's Stock-free, period-decimal, UTF-8 CSV straight into WooCommerce's built-in importer or an existing WP All Import template.</li>
+          </ol>
+
+          <section class="cta-box">
+            <div>
+              <h3>Put a Financial Gatekeeper Ahead of Your Next Import</h3>
+              <p>Keep using WP All Import or Woo's native importer—just run PriceGuard locally first so bad supplier numbers never reach your live catalog.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Launch Free Local Auditor</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Compare $49 / $99 / $199 Plans</a>
+            </div>
+          </section>
+
+          <h2>Related Guides</h2>
+          <ul>
+            <li><a href="./update-woocommerce-prices-without-overwriting-stock.html">Update WooCommerce Prices Without Overwriting Stock</a></li>
+            <li><a href="./supplier-excel-case-vs-each-margin-trap.html">Catching Supplier Excel Case-vs-Each Margin Traps</a></li>
+            <li><a href="./preserve-leading-zeros-sku-woocommerce-csv.html">Preserving Leading Zeros in WooCommerce SKUs</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All PriceGuard Guides</a> · <a href="../buy.html">Buy License</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

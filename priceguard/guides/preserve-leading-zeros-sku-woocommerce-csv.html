@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Preserve Leading Zeros in WooCommerce SKUs When Exporting CSV</title>
+    <meta
+      name="description"
+      content="Stop Microsoft Excel from stripping leading zeros (00451 to 451) or converting long EAN/SKU codes to scientific notation before WooCommerce CSV product imports."
+    />
+    <link rel="canonical" href="https://lightkittools.site/priceguard/guides/preserve-leading-zeros-sku-woocommerce-csv.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Preserve Leading Zeros in WooCommerce SKUs (CSV &amp; Excel Fix)" />
+    <meta
+      property="og:description"
+      content="Avoid duplicate products and 'invalid or duplicated SKU' errors caused by Excel stripping leading zeros or silent SKU dash drift."
+    />
+    <meta property="og:url" content="https://lightkittools.site/priceguard/guides/preserve-leading-zeros-sku-woocommerce-csv.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 16px 0; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 16px 18px; margin: 18px 0; font-size: 14.5px; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "How to Preserve Leading Zeros in WooCommerce SKUs When Exporting CSV",
+        "description": "How to prevent Microsoft Excel from dropping leading zeros in WooCommerce SKUs, handle hyphen/space SKU drift, and match existing products reliably.",
+        "url": "https://lightkittools.site/priceguard/guides/preserve-leading-zeros-sku-woocommerce-csv.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Guide navigation">
+          <a href="../">PriceGuard App</a>
+          <a href="./">All Guides</a>
+          <a href="../buy.html">Pricing</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">PriceGuard</a> / <a href="./">Guides</a> / <span>Preserve Leading-Zero SKUs</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">SKU Integrity · Guide 04</p>
+          <h1>How to Preserve Leading Zeros in WooCommerce SKUs When Using CSV</h1>
+          <div class="legal-meta">Updated 2026-12-21 · Prevents Duplicate Products &amp; Failed SKU Updates</div>
+
+          <p>
+            If you double-click a WooCommerce or supplier CSV in Microsoft Excel, Excel immediately interprets numeric-looking SKUs as integers. <code>00451</code> silently turns into <code>451</code>, and 13-digit barcodes like <code>4006381333931</code> collapse into <code>4.00638E+12</code>. Once you hit Save, WooCommerce can no longer match existing SKUs—so updates fail, skip, or create broken duplicate products.
+          </p>
+
+          <h2>What Happens in WooCommerce When Leading Zeros Disappear</h2>
+          <pre class="code-block"><code># Original WooCommerce Catalog SKU:
+ID=1088, SKU="00451", Regular price=42.50
+
+# After double-clicking CSV in Excel and saving:
+ID=1088, SKU=451, Regular price=46.00
+# Result: Existing SKU "00451" is missed or triggers "Invalid or duplicated SKU" on variations.</code></pre>
+
+          <h2>How to Open and Save CSVs Without Losing Leading Zeros</h2>
+          <ol>
+            <li><strong>Never double-click a CSV file:</strong> Open a blank workbook in Excel, go to <strong>Data &rarr; From Text/CSV</strong>, choose <code>UTF-8</code> encoding, and click <strong>Transform Data</strong> (Power Query) before loading. Set the <code>SKU</code> and <code>ID</code> columns explicitly to <strong>Text</strong> data type.</li>
+            <li><strong>Use LibreOffice Calc as a safer spreadsheet editor:</strong> When opening a CSV in LibreOffice Calc, click the <code>SKU</code> column header in the import preview dialog and set <em>Column type</em> to <strong>Text</strong>.</li>
+            <li><strong>Keep the WooCommerce numeric <code>ID</code> column intact:</strong> Matching by WooCommerce internal <code>ID</code> alongside text <code>SKU</code> protects existing variations even if a supplier alters hyphen formatting (e.g., <code>NK001</code> vs <code>NK-001</code>).</li>
+            <li><strong>Watch for silent SKU drift:</strong> Suppliers frequently add spaces, dashes, or suffixes between seasons. Run a trimmed, zero-preserved diff before building your import CSV so orphan SKUs are caught early.</li>
+          </ol>
+
+          <div class="callout">
+            <strong>Even better: Skip Excel CSV conversion entirely.</strong> PriceGuard reads raw <code>.xlsx</code> and UTF-8 <code>.csv</code> files directly inside your browser using text-preserving cell extraction, so <code>00451</code> stays <code>"00451"</code> from start to finish.
+          </div>
+
+          <section class="cta-box">
+            <div>
+              <h3>Verify Leading-Zero SKUs &amp; Drift Without Excel</h3>
+              <p>Upload your supplier workbook and WooCommerce export into PriceGuard. It preserves leading zeros, flags unmatched or drifted SKUs, and exports a clean UTF-8 CSV ready for import.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Check Your SKUs Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">One-Time License ($49)</a>
+            </div>
+          </section>
+
+          <h2>Related Guides</h2>
+          <ul>
+            <li><a href="./update-woocommerce-prices-without-overwriting-stock.html">Update WooCommerce Prices Without Overwriting Stock</a></li>
+            <li><a href="./woocommerce-csv-european-comma-decimal-zero-bug.html">Fixing the European Comma-Decimal &amp; $0 Price Bug</a></li>
+            <li><a href="./supplier-excel-case-vs-each-margin-trap.html">Catching Supplier Excel Case-vs-Each Margin Traps</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All PriceGuard Guides</a> · <a href="../buy.html">Buy License</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

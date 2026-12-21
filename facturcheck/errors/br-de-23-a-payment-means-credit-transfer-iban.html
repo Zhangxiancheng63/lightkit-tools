@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-DE-23-a Fix: Credit Transfer Payment Means Requires IBAN (BG-17 / BT-81)</title>
+    <meta
+      name="description"
+      content="Fix XRechnung fatal error BR-DE-23-a (and BR-DE-23-b, BR-DE-30/31) when PaymentMeansCode 30 or 58 lacks BG-17 PayeeFinancialAccount IBAN or mixes Direct Debit nodes."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/errors/br-de-23-a-payment-means-credit-transfer-iban.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Fix BR-DE-23-a: Credit Transfer Payment Means &amp; IBAN (BG-17)" />
+    <meta
+      property="og:description"
+      content="Align BT-81 PaymentMeansCode (30/58 vs 59) with BG-17 PayeeFinancialAccount IBAN in UBL 2.1 and CII."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/errors/br-de-23-a-payment-means-credit-transfer-iban.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "BR-DE-23-a Fix: Credit Transfer Payment Means Requires IBAN (BG-17 / BT-81)",
+        "description": "How to fix XRechnung fatal error BR-DE-23-a by supplying BG-17 PayeeFinancialAccount IBAN for BT-81 codes 30 or 58 without mixing card or direct debit groups.",
+        "url": "https://lightkittools.site/facturcheck/errors/br-de-23-a-payment-means-credit-transfer-iban.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Error guide navigation">
+          <a href="../">FacturCheck Validator</a>
+          <a href="./">All Error Codes</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">FacturCheck</a> / <a href="./">Errors</a> / <span>BR-DE-23-a</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">XRechnung CIUS (KoSIT) · Fatal Error · BG-17 / BT-81</p>
+          <h1>BR-DE-23-a (and BR-DE-30/31): Payment Means vs. Account Group Mismatch</h1>
+          <div class="legal-meta">Rule Text: <code>[BR-DE-23-a] Wenn BT-81 "Payment means type code" einen Schlüssel für Überweisungen enthält (30, 58), muss BG-17 "CREDIT TRANSFER" übermittelt werden.</code></div>
+
+          <h2>Why BR-DE-23-a Triggers</h2>
+          <ul>
+            <li><strong>IBAN placed only in free-text note:</strong> <code>BT-81</code> is set to <code>58</code> (SEPA credit transfer) or <code>30</code>, while the IBAN is written into <code>PaymentTerms/Note</code> instead of <code>BG-17</code>.</li>
+            <li><strong>Wrong CII account element:</strong> Putting the seller's IBAN inside <code>PayerPartyDebtorFinancialAccount</code> instead of <code>PayeePartyCreditorFinancialAccount</code>.</li>
+            <li><strong>Mixing payment groups (<code>BR-DE-23-b</code> / <code>BR-DE-30/31</code>):</strong> Sending card (<code>BG-18</code>) or direct debit mandate nodes (<code>BG-19</code>, which require creditor ID <code>BT-90</code> and debited account <code>BT-91</code> for code <code>59</code>) alongside a credit transfer code.</li>
+          </ul>
+
+          <h2>Minimal XML Fix (UBL 2.1 &amp; CII)</h2>
+          <p><strong>UBL 2.1 (<code>BT-81 = 58</code> with <code>BG-17</code> only):</strong></p>
+          <pre class="code-block"><code>&lt;cac:PaymentMeans&gt;
+  &lt;cbc:PaymentMeansCode&gt;58&lt;/cbc:PaymentMeansCode&gt;
+  &lt;cac:PayeeFinancialAccount&gt;
+    &lt;cbc:ID&gt;DE89370400440532013000&lt;/cbc:ID&gt;
+  &lt;/cac:PayeeFinancialAccount&gt;
+&lt;/cac:PaymentMeans&gt;</code></pre>
+
+          <p><strong>UN/CEFACT CII (<code>TypeCode = 58</code>):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SpecifiedTradeSettlementPaymentMeans&gt;
+  &lt;ram:TypeCode&gt;58&lt;/ram:TypeCode&gt;
+  &lt;ram:PayeePartyCreditorFinancialAccount&gt;
+    &lt;ram:IBANID&gt;DE89370400440532013000&lt;/ram:IBANID&gt;
+  &lt;/ram:PayeePartyCreditorFinancialAccount&gt;
+&lt;/ram:SpecifiedTradeSettlementPaymentMeans&gt;</code></pre>
+
+          <section class="cta-box">
+            <div>
+              <h3>Validate PaymentMeans &amp; IBAN Mod-97 Locally</h3>
+              <p>Drop your UBL or CII XML into FacturCheck inside your browser to run IBAN Mod-97 and BR-DE-23-a checks with zero uploads.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Validate XML Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+            </div>
+          </section>
+
+          <h2>Related Error Codes</h2>
+          <ul>
+            <li><a href="./br-de-1-payment-instructions-missing.html">BR-DE-1: Missing Payment Instructions Group (BG-16)</a></li>
+            <li><a href="./br-de-18-skonto-payment-terms-format.html">BR-DE-18: Skonto Payment Terms Format (BT-20)</a></li>
+            <li><a href="./br-de-2-seller-contact-bg6.html">BR-DE-2: Seller Contact Group Missing (BG-6)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All EN 16931 Error Codes</a> · <a href="../buy.html">Pro API &amp; MCP</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

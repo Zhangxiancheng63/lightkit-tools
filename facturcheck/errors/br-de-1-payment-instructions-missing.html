@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-DE-1 Fix: Payment Instructions (BG-16) Missing in XRechnung</title>
+    <meta
+      name="description"
+      content="Fix XRechnung fatal error BR-DE-1 ('PAYMENT INSTRUCTIONS (BG-16) must be provided') in UBL PaymentMeans and CII SpecifiedTradeSettlementPaymentMeans, even for paid Stripe/card invoices."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/errors/br-de-1-payment-instructions-missing.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Fix BR-DE-1: Missing Payment Instructions (BG-16)" />
+    <meta
+      property="og:description"
+      content="Minimal UBL 2.1 PaymentMeans and UNTDID 4461 PaymentMeansCode (58, 30, 48, 59) snippets to resolve KoSIT BR-DE-1."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/errors/br-de-1-payment-instructions-missing.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 14px 0; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "BR-DE-1 Fix: Payment Instructions (BG-16) Missing in XRechnung",
+        "description": "How to resolve KoSIT XRechnung fatal error BR-DE-1 by providing BG-16 PaymentMeans with a valid BT-81 payment means code.",
+        "url": "https://lightkittools.site/facturcheck/errors/br-de-1-payment-instructions-missing.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Error guide navigation">
+          <a href="../">FacturCheck Validator</a>
+          <a href="./">All Error Codes</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">FacturCheck</a> / <a href="./">Errors</a> / <span>BR-DE-1</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">XRechnung CIUS (KoSIT) · Fatal Error · BG-16</p>
+          <h1>BR-DE-1: Payment Instructions Group Missing (BG-16)</h1>
+          <div class="legal-meta">Rule Text: <code>[BR-DE-1] Eine Rechnung (INVOICE) muss Angaben zu "PAYMENT INSTRUCTIONS" (BG-16) enthalten.</code></div>
+
+          <h2>Why BR-DE-1 Happens</h2>
+          <p>
+            Base EN 16931 treats payment instructions as optional, so SaaS billing exporters omit <code>PaymentMeans</code> on already-settled card or Stripe receipts. XRechnung strictly requires <code>BG-16</code> on every invoice regardless of payment status.
+          </p>
+
+          <h2>Minimal UBL 2.1 &amp; CII Fix</h2>
+          <p>Supply a valid <code>BT-81</code> UNTDID 4461 payment means code (<code>58</code> = SEPA Credit Transfer, <code>30</code> = Credit Transfer, <code>48</code> = Bank Card, <code>59</code> = SEPA Direct Debit, <code>1</code> = Instrument not defined). Note that codes <code>30</code> and <code>58</code> also require <code>BG-17</code> (IBAN) per <code>BR-DE-23-a</code>.</p>
+
+          <p><strong>UBL 2.1 (SEPA Credit Transfer):</strong></p>
+          <pre class="code-block"><code>&lt;cac:PaymentMeans&gt;
+  &lt;cbc:PaymentMeansCode&gt;58&lt;/cbc:PaymentMeansCode&gt;
+  &lt;cac:PayeeFinancialAccount&gt;
+    &lt;cbc:ID&gt;DE89370400440532013000&lt;/cbc:ID&gt;
+  &lt;/cac:PayeeFinancialAccount&gt;
+&lt;/cac:PaymentMeans&gt;</code></pre>
+
+          <p><strong>UN/CEFACT CII (Card Payment Example):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SpecifiedTradeSettlementPaymentMeans&gt;
+  &lt;ram:TypeCode&gt;48&lt;/ram:TypeCode&gt;
+&lt;/ram:SpecifiedTradeSettlementPaymentMeans&gt;</code></pre>
+
+          <section class="cta-box">
+            <div>
+              <h3>Check PaymentMeans &amp; IBAN Mod-97 Locally</h3>
+              <p>FacturCheck validates BG-16, BT-81, BR-DE-23-a, and IBAN Mod-97 checksums inside your browser with zero uploads.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Validate XML Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/mo)</a>
+            </div>
+          </section>
+
+          <h2>Related Error Codes</h2>
+          <ul>
+            <li><a href="./br-de-23-a-payment-means-credit-transfer-iban.html">BR-DE-23-a: Payment Means Code 30/58 Requires IBAN (BG-17)</a></li>
+            <li><a href="./br-de-18-skonto-payment-terms-format.html">BR-DE-18: Skonto Payment Terms Regex (BT-20)</a></li>
+            <li><a href="./br-de-2-seller-contact-bg6.html">BR-DE-2: Seller Contact Group Missing (BG-6)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All EN 16931 Error Codes</a> · <a href="../buy.html">Pro API &amp; MCP</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

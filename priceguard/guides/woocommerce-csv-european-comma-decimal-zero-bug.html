@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WooCommerce CSV European Comma Decimal &amp; $0 Price Bug — How to Fix</title>
+    <meta
+      name="description"
+      content="Why European comma decimals (89,50), thousand separators (1.249,00), and vendor text like TBD make WooCommerce CSV Importer publish products at 0.00—and how to catch them before import."
+    />
+    <link rel="canonical" href="https://lightkittools.site/priceguard/guides/woocommerce-csv-european-comma-decimal-zero-bug.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Fixing the WooCommerce CSV European Comma Decimal &amp; $0 Bug" />
+    <meta
+      property="og:description"
+      content="Prevent comma-formatted supplier prices and text placeholders from turning into free $0 products in WooCommerce."
+    />
+    <meta property="og:url" content="https://lightkittools.site/priceguard/guides/woocommerce-csv-european-comma-decimal-zero-bug.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 16px 0; }
+      .callout { background: var(--danger-soft); border: 1px solid #e4b5b5; border-radius: var(--radius); padding: 16px 18px; margin: 18px 0; font-size: 14.5px; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 52ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "WooCommerce CSV European Comma Decimal & $0 Price Bug — How to Fix",
+        "description": "Technical fix guide for European comma decimals, semicolon CSV delimiters, currency symbols, and non-numeric vendor strings causing zero-price or aborted WooCommerce CSV imports.",
+        "url": "https://lightkittools.site/priceguard/guides/woocommerce-csv-european-comma-decimal-zero-bug.html",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "author": { "@type": "Organization", "name": "LightKit Tools" },
+        "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Guide navigation">
+          <a href="../">PriceGuard App</a>
+          <a href="./">All Guides</a>
+          <a href="../buy.html">Pricing</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Home</a> / <a href="../">PriceGuard</a> / <a href="./">Guides</a> / <span>Comma Decimal $0 Bug</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">Format Hygiene · Guide 02</p>
+          <h1>Fixing the WooCommerce CSV European Comma Decimal &amp; $0 Price Bug</h1>
+          <div class="legal-meta">Updated 2026-12-21 · Prevents Silent Zero-Price Products &amp; Aborted Imports</div>
+
+          <p>
+            European and Latin American wholesale suppliers routinely send price lists formatted with decimal commas (<code>89,50</code>), dot thousand separators (<code>1.249,00</code>), currency prefixes (<code>EUR 45,00</code>), or text placeholders like <code>"TBD"</code>, <code>"Consultar"</code>, or <code>"Call for price"</code>. When fed straight into WooCommerce's CSV importer, a single malformed cell can abort the batch or—worse—coerce the price to <code>0</code> and put items on sale for free.
+          </p>
+
+          <div class="callout">
+            <strong>Danger pattern:</strong> An unquoted <code>89,50</code> in a comma-delimited CSV splits into two separate columns (<code>89</code> and <code>50</code>), shifting every remaining column on that row to the right. Even when quoted (<code>"89,50"</code>), WooCommerce expects period decimals (<code>89.50</code>) matching standard PHP numeric parsing.
+          </div>
+
+          <h2>Broken Supplier CSV vs. WooCommerce-Safe CSV</h2>
+          <p>Look at the three hidden failures in this raw supplier export:</p>
+          <pre class="code-block"><code>SKU;Description;Price
+EU-101;Hydraulic Valve;"1.249,00 €"
+EU-102;Seal Kit;89,50
+EU-103;Custom Bracket;Consultar</code></pre>
+
+          <p>Cleaned, period-decimal, non-numeric-free WooCommerce update CSV:</p>
+          <pre class="code-block"><code>SKU,Regular price
+EU-101,1249.00
+EU-102,89.50
+# EU-103 flagged and quarantined before export (price="Consultar")</code></pre>
+
+          <h2>Step-by-Step Fix Before Importing</h2>
+          <ol>
+            <li><strong>Never blindly run Find &amp; Replace <code>,</code> &rarr; <code>.</code> in Excel:</strong> If a file also uses comma delimiters or contains European thousands dots (<code>1.249,00</code>), replacing commas first creates <code>1.249.00</code>, which fails numeric validation. Remove thousands dots (or spaces) <em>first</em>, then normalize the decimal comma to a dot.</li>
+            <li><strong>Quarantine text placeholders before export:</strong> Scan the price column for any cell matching letters (<code>TBD</code>, <code>N/A</code>, <code>POA</code>, <code>Consultar</code>) or zero/negative values. Never allow a blank or text price row into a live WooCommerce update file.</li>
+            <li><strong>Strip currency symbols and non-breaking spaces:</strong> Suppliers exporting from SAP or PDF tables often leave <code>€</code>, <code>EUR</code>, or non-breaking spaces (<code>\u00A0</code>) inside price cells.</li>
+            <li><strong>Export as UTF-8 Comma-Delimited CSV:</strong> Confirm the importer delimiter setting matches the actual file (if your file uses semicolons <code>;</code>, set WooCommerce's CSV delimiter field under <em>Show advanced options</em> or re-export as standard comma-separated UTF-8).</li>
+          </ol>
+
+          <section class="cta-box">
+            <div>
+              <h3>Scan European CSVs &amp; XLSX Files Locally in Seconds</h3>
+              <p>PriceGuard parses international comma decimals, currency symbols, and multi-sheet supplier XLSX workbooks in browser memory—quarantining text cells before they ever reach WooCommerce.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../">Audit Your Sheet Free</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Unlock Unlimited ($49)</a>
+            </div>
+          </section>
+
+          <h2>Related Guides</h2>
+          <ul>
+            <li><a href="./update-woocommerce-prices-without-overwriting-stock.html">Update WooCommerce Prices Without Overwriting Stock</a></li>
+            <li><a href="./supplier-excel-case-vs-each-margin-trap.html">Catching Supplier Excel Case-vs-Each Margin Traps</a></li>
+            <li><a href="./preserve-leading-zeros-sku-woocommerce-csv.html">Preserving Leading Zeros in WooCommerce SKUs</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span><a href="./">All PriceGuard Guides</a> · <a href="../buy.html">Buy License</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
