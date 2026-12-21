@@ -1,6 +1,6 @@
-// PriceGuard runtime configuration (Production Waffo Pancake checkout URLs)
+// PriceGuard runtime configuration (editable without rebuilding the bundle)
 window.PRICEGUARD_CONFIG = {
-  checkoutBaseUrl: 'https://lightkittools.site/priceguard/buy.html',
+  checkoutBaseUrl: 'https://pancake.waffo.ai/store/lightkit-tools-4la6al85',
   brandUrl: 'lightkittools.site/priceguard',
   freeSkuLimit: 50,
   supportEmail: 'support@lightkittools.site',
@@ -10,7 +10,8 @@ window.PRICEGUARD_CONFIG = {
       name: 'Single Store',
       price: '$49',
       billing: 'One-time payment',
-      checkoutUrl: 'https://pancake.waffo.ai/store/lightkit-tools-4la6al85/product/PROD_3BCxRhLABmQqSFQqUeQIHz?type=onetime&currency=USD',
+      checkoutUrl:
+        'https://pancake.waffo.ai/store/lightkit-tools-4la6al85/product/PROD_3BCxRhLABmQqSFQqUeQIHz?type=onetime&currency=USD',
       tagline: 'For independent WooCommerce merchants auditing vendor catalogs.',
       features: [
         'Unlimited SKUs per audit (removes 50-SKU free cap)',
@@ -25,7 +26,8 @@ window.PRICEGUARD_CONFIG = {
       price: '$99',
       billing: 'One-time payment',
       recommended: true,
-      checkoutUrl: 'https://pancake.waffo.ai/store/lightkit-tools-4la6al85/product/PROD_0uyNyHUHbJtcfEmkQdmwGz?type=onetime&currency=USD',
+      checkoutUrl:
+        'https://pancake.waffo.ai/store/lightkit-tools-4la6al85/product/PROD_0uyNyHUHbJtcfEmkQdmwGz?type=onetime&currency=USD',
       tagline: 'For high-volume catalogs and ops managers handling frequent vendor hikes.',
       features: [
         'Everything in Single Store',
@@ -39,7 +41,8 @@ window.PRICEGUARD_CONFIG = {
       name: 'Agency',
       price: '$199',
       billing: 'One-time payment',
-      checkoutUrl: 'https://pancake.waffo.ai/store/lightkit-tools-4la6al85/product/PROD_0q91dTVhIRyNmoPx7zOCVr?type=onetime&currency=USD',
+      checkoutUrl:
+        'https://pancake.waffo.ai/store/lightkit-tools-4la6al85/product/PROD_0q91dTVhIRyNmoPx7zOCVr?type=onetime&currency=USD',
       tagline: 'For WooCommerce agencies delivering client-ready margin audit sign-offs.',
       features: [
         'Everything in Pro across unlimited client stores',
