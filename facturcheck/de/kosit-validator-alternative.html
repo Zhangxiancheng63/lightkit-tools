@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KoSIT Validator Alternative ohne Java: XRechnung 3.0 &amp; ZUGFeRD 2.3 im Browser, CLI &amp; MCP prüfen | FacturCheck</title>
+    <meta
+      name="description"
+      content="Objektiver Vergleich: Offizieller Java-KoSIT-Validator vs. leichtgewichtiger TypeScript-Pre-Flight-Check ohne JVM im Browser, via npx facturcheck-mcp und Cloudflare Edge REST API."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/kosit-validator-alternative.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="KoSIT Validator Alternative ohne Java: XRechnung 3.0 &amp; ZUGFeRD 2.3 im Browser, CLI &amp; MCP prüfen" />
+    <meta
+      property="og:description"
+      content="Wie Sie KoSIT als formale Referenz sinnvoll ergänzen: Schnelle CI/CD-Vorabprüfung, Zero-Upload-Browser-Check und KI-Agent-Integration via MCP ohne Java-Runtime."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/kosit-validator-alternative.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "KoSIT Validator Alternative ohne Java: XRechnung 3.0 & ZUGFeRD 2.3 im Browser, CLI & MCP prüfen",
+            "description": "Sachlicher Architekturvergleich zwischen der offiziellen Java-basierten KoSIT-Prüfstelle und FacturCheck als schlankem TypeScript-Pre-Flight-Validator im Browser, als MCP-Server und über Cloudflare Edge API.",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/kosit-validator-alternative.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Ersetzt FacturCheck den offiziellen KoSIT-Validator vollständig?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Für die finale rechtliche Abnahme gegenüber öffentlichen Auftraggebern (B2G) oder als Referenzmaßstab bleibt der offizielle Validator der KoSIT die maßgebliche Instanz. FacturCheck ergänzt ihn ideal als schneller, Java-freier Pre-Flight-Check im Browser, in CI/CD-Pipelines und in KI-Entwicklungsumgebungen."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Warum eignet sich FacturCheck besonders für Serverless, CI/CD und Coding-Agenten?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "FacturCheck benötigt keine JVM, keine XSLT-Prozessor-Konfiguration und keine lokalen Schematron-Bundles. Er startet in Millisekunden über npx -y facturcheck-mcp oder läuft direkt am Cloudflare Edge per REST API."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Welche Vorteile hat die Fehlerausgabe gegenüber reinen XPath-Meldungen?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "FacturCheck ordnet Verstöße direkt konkreten EN-16931-Feldern wie BT-10, BT-112 oder BG-16 zu und liefert maschinenlesbare Korrekturhinweise, sodass Entwickler und KI-Agenten XML-Fehler schneller beheben können."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>KoSIT Alternative</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">Architektur-Vergleich · Zero-Java TypeScript · CI/CD &amp; MCP</p>
+          <h1>KoSIT Validator Alternative ohne Java: XRechnung 3.0 &amp; ZUGFeRD 2.3 im Browser, CLI &amp; MCP prüfen</h1>
+          <div class="legal-meta">Einsatzfokus: Schnelle Vorabprüfung (Pre-Flight) in Node.js, Serverless, Browser &amp; AI-Agents</div>
+
+          <p>
+            Der von der <strong>Koordinierungsstelle für IT-Standards (KoSIT)</strong> bereitgestellte Validator ist in Deutschland der offizielle Referenzmaßstab für XRechnung und EN&nbsp;16931. Für die formale Schlussprüfung vor der Einreichung bei Behörden oder im Produktivarchiv ist er unverzichtbar. Im täglichen Entwicklungs-, CI/CD- und Buchhaltungsalltag ist eine vollständige Java-Runtime (JVM) mit XSD- und XSLT/Schematron-Konfigurationspaketen jedoch oft schwerfällig — insbesondere in Serverless-Umgebungen, leichtgewichtigen GitHub Actions oder direkt im Browser.
+          </p>
+
+          <div class="callout">
+            <strong>Kombination statt Entweder-oder:</strong> Nutzen Sie FacturCheck als schnellen, abhängigkeitsfreien Pre-Flight-Check bei jeder Code-Änderung und für DSGVO-sichere Einzelprüfungen im Browser — und behalten Sie die offizielle KoSIT-Prüfstelle für die finale formale Freigabe im B2G-Produktionsprozess bei.
+          </div>
+
+          <h2>Objektiver Vergleich: KoSIT (JVM) vs. FacturCheck (TypeScript / Edge)</h2>
+          <div class="table-wrap" style="margin-top:14px;">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Kriterium</th>
+                  <th>KoSIT Prüftool (Offizielle Referenz)</th>
+                  <th>FacturCheck (Browser, MCP &amp; Edge API)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Laufzeitumgebung</strong></td>
+                  <td>Java (JVM) + XSLT/Schematron-Konfigurations-Repository</td>
+                  <td>Null Abhängigkeiten: Läuft direkt im Browser, Node.js (TypeScript) oder Cloudflare Worker</td>
+                </tr>
+                <tr>
+                  <td><strong>Kaltstart &amp; CI/CD</strong></td>
+                  <td>Container/JVM-Boot und Laden der XSLT-Szenarien nötig</td>
+                  <td>Sofortstart im Millisekundenbereich via CLI/MCP oder REST-Request</td>
+                </tr>
+                <tr>
+                  <td><strong>Rechenpräzision</strong></td>
+                  <td>Vollständige XSD + XSLT-Schematron-Szenarien</td>
+                  <td>36 deterministische Kern- &amp; BR-DE-Regeln mit ganzzahliger <code>BigInt</code>-Cent-Arithmetik</td>
+                </tr>
+                <tr>
+                  <td><strong>Fehlermeldungen</strong></td>
+                  <td>Standardisierte KoSIT-XPath- und Regelberichte</td>
+                  <td>Konkrete <code>BT</code>/<code>BG</code>-Feldnamen, Betragsdifferenzen und direkte XML-Patch-Hinweise</td>
+                </tr>
+                <tr>
+                  <td><strong>Datenschutz (Einzelprüfung)</strong></td>
+                  <td>Lokal installierbar (erfordert lokales Java-Setup)</td>
+                  <td>Sofort im Browser ohne Installation und mit 0&nbsp;Byte Server-Upload</td>
+                </tr>
+                <tr>
+                  <td><strong>KI-Agenten &amp; IDE</strong></td>
+                  <td>Manuelle CLI/Daemon-Anbindung nötig</td>
+                  <td>Natives MCP-Protokoll (<code>npx -y facturcheck-mcp</code> &amp; Hosted HTTP MCP)</td>
+                </tr>
+                <tr>
+                  <td><strong>Typische Rolle</strong></td>
+                  <td>Formale Endabnahme, B2G-Compliance, vollständige XSD-Tiefe</td>
+                  <td>Schneller CI/CD-Vorabcheck, Browser-Schnelltest, Agentic Coding &amp; Edge API</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Einsatz in Entwicklung, CI/CD und KI-Agenten</h2>
+          <p><strong>1. Lokaler stdio-MCP-Server (kostenlos, MIT-Lizenz) für Claude Code, Cursor &amp; Codex:</strong></p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <p><strong>2. Cloudflare Edge REST API für automatisierte Workflows:</strong></p>
+          <pre class="code-block"><code>curl -s -X POST https://api.lightkittools.site/v1/validate \
+  -H "Content-Type: application/json" \
+  -d '{"xml": "&lt;ubl:Invoice ...&gt;...&lt;/ubl:Invoice&gt;"}'</code></pre>
+          <p>
+            Die öffentliche Sandbox verarbeitet Payloads bis 32&nbsp;KB kostenfrei; mit einem Pro- oder Team-API-Schlüssel stehen bis zu 512&nbsp;KB Produktions-Payloads, Hosted Streamable-HTTP-MCP (<code>https://api.lightkittools.site/mcp</code>) und im Team-Tarif zusätzlich die PDF/A-3b-Pipeline für ZUGFeRD zur Verfügung.
+          </p>
+
+          <section class="cta-box" aria-label="Ohne Java testen">
+            <div>
+              <h2>XRechnung 3.0 &amp; ZUGFeRD 2.3 jetzt ohne Java-Setup testen</h2>
+              <p>Starten Sie direkt im Browser ohne Upload — oder integrieren Sie unsere schlanke REST API &amp; Hosted MCP in wenigen Minuten in Ihre CI/CD-Pipeline.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Im Browser kostenlos testen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zur KoSIT-Ergänzung ohne Java</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Ersetzt FacturCheck den offiziellen KoSIT-Validator vollständig?</h3>
+              <p>Nein, und das ist bewusst so: Für die formale Endabnahme im öffentlichen Auftragswesen bleibt KoSIT die offizielle Referenz. FacturCheck deckt die 36 häufigsten EN-16931- und BR-DE-Stolpersteine blitzschnell als Vorabprüfung ab.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Warum brauchen CI/CD-Pipelines und Serverless-Funktionen oft eine Java-freie Lösung?</h3>
+              <p>Edge-Worker, Vercel/Cloudflare-Funktionen und schlanke Node.js-Container bieten keine JVM. Eine reine TypeScript-Engine prüft XML-Struktur, Summen und Pflichtfelder ohne Container-Overhead.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Was kostet die Nutzung im Team?</h3>
+              <p>Browser-Validator und lokaler stdio-MCP-Server sind dauerhaft kostenlos (Open Source, MIT). Für Produktion und Teams kosten Pro API + Hosted MCP 29&nbsp;$/Monat und Team inkl. PDF/A-3b-Pipeline 49&nbsp;$/Monat (14 Tage Geld-zurück-Garantie).</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-de-15.html">BR-DE-15: Leitweg-ID &amp; Käuferreferenz (BT-10) in XRechnung 3.0</a></li>
+            <li><a href="./br-de-1.html">BR-DE-1 &amp; BR-DE-2: Verkäuferkontakt (BG-6) &amp; Zahlungsbedingungen (BG-16)</a></li>
+            <li><a href="./br-co-15.html">BR-CO-15: 1-Cent-Rundungsfehler bei ZUGFeRD 2.3 &amp; XRechnung (BT-112)</a></li>
+            <li><a href="./br-s-08.html">BR-S-08: Umsatzsteuer-Aufschlüsselung 19 % / 7 % (BG-23) prüfen</a></li>
+            <li><a href="./sec-xxe-01.html">SEC-XXE-01: E-Rechnung XML DSGVO-konform &amp; XXE-sicher lokal prüfen</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

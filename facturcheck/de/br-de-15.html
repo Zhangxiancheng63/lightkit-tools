@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-DE-15 Leitweg-ID Fehler in XRechnung 3.0 beheben (BT-10) | FacturCheck</title>
+    <meta
+      name="description"
+      content="XRechnung-Fehler BR-DE-15 (BT-10 Buyer reference / Leitweg-ID fehlt) in UBL 2.1 und UN/CEFACT CII sofort beheben. Richtige XSD-Reihenfolge für B2G und B2B 2027, npx facturcheck-mcp &amp; lokaler Zero-Upload-Validator."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/br-de-15.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="BR-DE-15 Leitweg-ID Fehler in XRechnung 3.0 beheben (BT-10)" />
+    <meta
+      property="og:description"
+      content="Praxisleitfaden für BR-DE-15 in XRechnung 3.0.2 &amp; ZUGFeRD 2.3: Fehlerhafte vs. korrekte UBL- und CII-XML-Snippets, B2B-Käuferreferenz ohne Fake-Leitweg-ID und lokale Prüfung ohne Upload."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/br-de-15.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .callout-danger { background: var(--danger-soft); border: 1px solid #e4b5b5; border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "BR-DE-15 Leitweg-ID Fehler in XRechnung 3.0 beheben (BT-10)",
+            "description": "Ursachen und exakte UBL 2.1 sowie UN/CEFACT CII XML-Korrekturen für die XRechnung-Pflichtregel BR-DE-15 (BT-10 Käuferreferenz / Leitweg-ID).",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/br-de-15.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Brauche ich für BR-DE-15 bei privaten B2B-Kunden eine echte Leitweg-ID?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Nein. Eine offizielle Leitweg-ID existiert nur für öffentliche Auftraggeber (B2G). Im privaten B2B-Geschäft belegen Sie BT-10 (BuyerReference) mit einer eindeutigen Käuferreferenz wie Bestellnummer, Auftragsnummer, Kostenstelle oder Kundennummer, niemals mit einer erfundenen Leitweg-ID."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Warum bricht das UBL-XML trotz ergänztetem BuyerReference-Tag?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Im UBL 2.1 XML-Schema ist die Elementreihenfolge streng vorgegeben. cbc:BuyerReference muss direkt nach cbc:DocumentCurrencyCode und vor cac:AccountingSupplierParty stehen, sonst meldet die XSD-Prüfung einen Strukturfehler."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Gilt BR-DE-15 auch für ZUGFeRD 2.3 im B2B-Umfeld ab 2027?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sobald Sie das Profil XRechnung in ZUGFeRD 2.3 oder eine reine XRechnung 3.0 ausstellen, greift BR-DE-15 zwingend. Auch im reinen EN-16931-Profil von ZUGFeRD empfehlen viele ERP-Eingangsportale eine befüllte BT-10-Referenz zur automatischen Zuordnung."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>BR-DE-15</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">XRechnung 3.0.2 (CIUS DE) · <span class="badge badge-fatal">Fatal</span> · BT-10</p>
+          <h1>BR-DE-15 Leitweg-ID Fehler in XRechnung 3.0 beheben (BT-10)</h1>
+          <div class="legal-meta">Regeltext: <code>[BR-DE-15] Das Element "Buyer reference" (BT-10) muss übermittelt werden.</code></div>
+
+          <p>
+            Mit Blick auf die <strong>E-Rechnungspflicht ab dem 1. Januar 2027</strong> für deutsche B2B-Unternehmen über 800.000&nbsp;&euro; Jahresumsatz gehört <code>BR-DE-15</code> zu den häufigsten Abbruchgründen beim Rechnungsversand. Während die europäische Kernnorm EN&nbsp;16931 das Feld <code>BT-10</code> (Käuferreferenz) optional lässt (<code>0..1</code>), verschärft die deutsche XRechnung-CIUS die Kardinalität auf zwingend <code>1..1</code>.
+          </p>
+
+          <h2>Warum BR-DE-15 in der Praxis auslöst</h2>
+          <ul>
+            <li><strong>Verwechslung zwischen B2G und B2B:</strong> Viele ERP- und SaaS-Exporte schreiben <code>BT-10</code> nur dann ins XML, wenn beim Kunden eine behördliche Leitweg-ID hinterlegt ist. Bei privaten Geschäftskunden fehlt das Element komplett.</li>
+            <li><strong>Leere XML-Tags:</strong> Ein leerer Knoten wie <code>&lt;cbc:BuyerReference/&gt;</code> oder reiner Whitespace erfüllt die Regel nicht und verstößt zusätzlich gegen <code>PEPPOL-EN16931-R008</code>.</li>
+            <li><strong>Profilwechsel ohne Anpassung:</strong> Wird eine bestehende ZUGFeRD-EN-16931-Vorlage auf das XRechnung-3.0-Profil umgestellt, fehlt oft die Zuweisung auf <code>BT-10</code>.</li>
+          </ul>
+
+          <h2>UBL 2.1: Fehlerhaftes vs. korrektes XML</h2>
+          <p><strong>Fehlerhaft (<code>BT-10</code> fehlt vor <code>AccountingSupplierParty</code>):</strong></p>
+          <pre class="code-block"><code>&lt;cbc:DocumentCurrencyCode&gt;EUR&lt;/cbc:DocumentCurrencyCode&gt;
+&lt;!-- FEHLER: cbc:BuyerReference fehlt -&gt; BR-DE-15 --&gt;
+&lt;cac:AccountingSupplierParty&gt;
+  &lt;cac:Party&gt;...&lt;/cac:Party&gt;
+&lt;/cac:AccountingSupplierParty&gt;</code></pre>
+
+          <p><strong>Korrekt für öffentliche Auftraggeber (B2G mit Leitweg-ID):</strong></p>
+          <pre class="code-block"><code>&lt;cbc:DocumentCurrencyCode&gt;EUR&lt;/cbc:DocumentCurrencyCode&gt;
+&lt;cbc:BuyerReference&gt;04011000-1234512345-06&lt;/cbc:BuyerReference&gt;
+&lt;cac:AccountingSupplierParty&gt;
+  &lt;cac:Party&gt;...&lt;/cac:Party&gt;
+&lt;/cac:AccountingSupplierParty&gt;</code></pre>
+
+          <div class="callout">
+            <strong>XSD-Reihenfolge beachten:</strong> Im UBL-2.1-Schema muss <code>&lt;cbc:BuyerReference&gt;</code> exakt nach <code>&lt;cbc:DocumentCurrencyCode&gt;</code> und noch vor <code>&lt;cac:AccountingSupplierParty&gt;</code> stehen. Steht das Tag weiter unten, besteht die Datei zwar Schematron, scheitert aber an der XSD-Validierung.
+          </div>
+
+          <h2>UN/CEFACT CII (XRechnung CII &amp; ZUGFeRD 2.3): Fehlerhaft vs. korrekt</h2>
+          <p><strong>Fehlerhaft (<code>ram:BuyerReference</code> fehlt in <code>ApplicableHeaderTradeAgreement</code>):</strong></p>
+          <pre class="code-block"><code>&lt;rsm:SupplyChainTradeTransaction&gt;
+  &lt;ram:ApplicableHeaderTradeAgreement&gt;
+    &lt;!-- FEHLER: ram:BuyerReference fehlt -&gt; BR-DE-15 --&gt;
+    &lt;ram:SellerTradeParty&gt;...&lt;/ram:SellerTradeParty&gt;
+    &lt;ram:BuyerTradeParty&gt;...&lt;/ram:BuyerTradeParty&gt;
+  &lt;/ram:ApplicableHeaderTradeAgreement&gt;
+&lt;/rsm:SupplyChainTradeTransaction&gt;</code></pre>
+
+          <p><strong>Korrekt für private B2B-Kunden (ohne erfundene Leitweg-ID):</strong></p>
+          <pre class="code-block"><code>&lt;rsm:SupplyChainTradeTransaction&gt;
+  &lt;ram:ApplicableHeaderTradeAgreement&gt;
+    &lt;ram:BuyerReference&gt;BEST-2027-0418&lt;/ram:BuyerReference&gt;
+    &lt;ram:SellerTradeParty&gt;...&lt;/ram:SellerTradeParty&gt;
+    &lt;ram:BuyerTradeParty&gt;...&lt;/ram:BuyerTradeParty&gt;
+  &lt;/ram:ApplicableHeaderTradeAgreement&gt;
+&lt;/rsm:SupplyChainTradeTransaction&gt;</code></pre>
+
+          <div class="callout-danger">
+            <strong>Keine Fake-Leitweg-ID verwenden:</strong> Im privaten B2B-Verkehr gibt es keine Leitweg-ID. Tragen Sie stattdessen die Bestellnummer, Auftragsreferenz, Kostenstelle oder interne Kundenreferenz des Empfängers in <code>BT-10</code> ein.
+          </div>
+
+          <h2>Automatisch prüfen per CLI &amp; MCP</h2>
+          <p>
+            Entwickler und CI/CD-Pipelines können jede UBL- oder CII-Datei ohne Java-Installation lokal mit dem Open-Source-MCP-Server von FacturCheck validieren. Das Tool meldet direkt das fehlende <code>BT-10</code>-Element samt passender Korrektur:
+          </p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <section class="cta-box" aria-label="BR-DE-15 lokal prüfen">
+            <div>
+              <h2>BR-DE-15 &amp; BT-10 jetzt ohne Upload prüfen</h2>
+              <p>Testen Sie Ihre XRechnung 3.0 oder ZUGFeRD-2.3-XML-Datei direkt im Browser auf Ihrem Gerät (100&nbsp;% DSGVO-konform) oder binden Sie die Hosted API in Ihr ERP ein.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Jetzt kostenlos lokal prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu BR-DE-15</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Brauche ich für BR-DE-15 bei privaten B2B-Kunden eine echte Leitweg-ID?</h3>
+              <p>Nein. Eine Leitweg-ID vergeben nur öffentliche Auftraggeber. Im B2B-Bereich übermitteln Sie in <code>BT-10</code> die Bestellnummer, Vertragsnummer oder eine vereinbarte Kostenstelle des Käufers.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Warum scheitert UBL trotz eingefügtem BuyerReference-Tag?</h3>
+              <p>In UBL 2.1 gilt eine feste Reihenfolge im Schema. <code>&lt;cbc:BuyerReference&gt;</code> muss zwingend nach <code>&lt;cbc:DocumentCurrencyCode&gt;</code> und vor <code>&lt;cac:AccountingSupplierParty&gt;</code> stehen.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Gilt BR-DE-15 auch für ZUGFeRD 2.3 ab 2027?</h3>
+              <p>Ja, sobald Sie das Profil XRechnung in ZUGFeRD 2.3 verwenden. Auch im Profil EN&nbsp;16931 empfiehlt sich eine befüllte <code>BT-10</code>-Referenz für automatische Buchungsworkflows.</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-de-1.html">BR-DE-1 &amp; BR-DE-2: Verkäuferkontakt (BG-6) &amp; Zahlungsbedingungen (BG-16)</a></li>
+            <li><a href="./br-co-15.html">BR-CO-15: 1-Cent-Rundungsfehler bei ZUGFeRD 2.3 &amp; XRechnung (BT-112)</a></li>
+            <li><a href="./br-s-08.html">BR-S-08: Umsatzsteuer-Aufschlüsselung 19 % / 7 % (BG-23) prüfen</a></li>
+            <li><a href="./sec-xxe-01.html">SEC-XXE-01: E-Rechnung XML DSGVO-konform &amp; XXE-sicher lokal prüfen</a></li>
+            <li><a href="./kosit-validator-alternative.html">KoSIT Validator Alternative ohne Java: Browser, CLI &amp; MCP</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

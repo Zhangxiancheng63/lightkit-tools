@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>E-Rechnung XML sicher &amp; DSGVO-konform lokal prüfen: XXE-Schutz (SEC-XXE-01) ohne Cloud-Upload | FacturCheck</title>
+    <meta
+      name="description"
+      content="XRechnung &amp; ZUGFeRD XML ohne Cloud-Upload DSGVO-konform prüfen und Eingangsrechnungen vor XXE-Angriffen (SEC-XXE-01, DOCTYPE / ENTITY) schützen. 100 % lokale Browser-Validierung &amp; npx facturcheck-mcp."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/sec-xxe-01.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="E-Rechnung XML sicher &amp; DSGVO-konform lokal prüfen: XXE-Schutz (SEC-XXE-01) ohne Cloud-Upload" />
+    <meta
+      property="og:description"
+      content="Warum der Upload von Eingangsrechnungen in fremde Web-Validatoren DSGVO-Risiken birgt und wie FacturCheck DOCTYPE/ENTITY-XXE-Payloads (SEC-XXE-01) deterministisch blockt."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/sec-xxe-01.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-sec { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .callout-danger { background: var(--danger-soft); border: 1px solid #e4b5b5; border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "E-Rechnung XML sicher & DSGVO-konform lokal prüfen: XXE-Schutz (SEC-XXE-01) ohne Cloud-Upload",
+            "description": "Leitfaden für deutsche Unternehmen zu DSGVO-Datenschutz bei der E-Rechnungsprüfung und zur Abwehr von XML External Entity (XXE) und DTD-Angriffen (SEC-XXE-01) in eingehenden XRechnung- und ZUGFeRD-Dateien.",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/sec-xxe-01.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Warum ist ein Cloud-Upload von XML-Rechnungen DSGVO-kritisch?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Rechnungen enthalten personenbezogene Daten wie Namen, Kontaktdaten, E-Mail-Adressen, IBANs sowie vertrauliche Preise und Vertragsinhalte. Bei einer rein lokalen Browser-Prüfung ohne Server-Upload bleiben sämtliche Daten auf dem eigenen Rechner, sodass keine Auftragsverarbeitung mit Drittanbietern nötig wird."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Was erkennt und blockiert die Sicherheitsregel SEC-XXE-01?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "SEC-XXE-01 lehnt XML-Dokumente ab, die DOCTYPE- oder ENTITY-Deklarationen enthalten. In gültigen EN-16931-, XRechnung- und ZUGFeRD-Rechnungen sind DTDs und externe Entitäten unzulässig und gelten als klassischer XXE- oder Entity-Expansion-Angriffsvektor."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Kann ich SEC-XXE-01 auch automatisiert im eigenen Netz testen?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ja. Mit npx -y facturcheck-mcp läuft die gesamte Prüf-Engine inklusive SEC-XXE-01 lokal per stdio auf Ihrem Entwicklungsrechner oder Build-Server ohne externen Datentransfer."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>SEC-XXE-01</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">DSGVO &amp; XML-Sicherheit · <span class="badge badge-sec">Sicherheit</span> · SEC-XXE-01</p>
+          <h1>E-Rechnung XML sicher &amp; DSGVO-konform lokal prüfen: XXE-Schutz (SEC-XXE-01) ohne Cloud-Upload</h1>
+          <div class="legal-meta">Schutzregel: <code>[SEC-XXE-01] &lt;!DOCTYPE&gt;- und &lt;!ENTITY&gt;-Deklarationen werden vor dem Parsing blockiert.</code></div>
+
+          <p>
+            Seit dem 1. Januar 2025 müssen alle deutschen Unternehmen strukturierte E-Rechnungen empfangen können; ab dem <strong>1. Januar 2027</strong> folgt die Ausstellungspflicht für B2B-Unternehmen über 800.000&nbsp;&euro; Umsatz. Damit rücken zwei oft unterschätzte Risiken in den Fokus von Datenschutzbeauftragten und IT-Sicherheitsteams: <strong>ungeprüfte Cloud-Uploads</strong> vertraulicher Rechnungsdaten und <strong>XML-Angriffe (XXE)</strong> in eingehenden Rechnungen.
+          </p>
+
+          <h2>Risiko 1: DSGVO &amp; Geschäftsgeheimnisse bei Online-Validatoren</h2>
+          <p>
+            Eine echte XRechnung oder ZUGFeRD-XML-Datei enthält Namen und Kontaktdaten von Ansprechpartnern (<code>BG-6</code>), Bankverbindungen (IBAN), USt-IdNr., Einzelpreise, Rabatte und Leistungsbeschreibungen. Lädt die Buchhaltung Test- oder Eingangsrechnungen auf fremde Web-Validatoren hoch, verlassen personenbezogene Daten und Kalkulationsgeheimnisse das Unternehmen.
+          </p>
+          <p>
+            Der Browser-Validator von FacturCheck verfolgt deshalb eine strikte <strong>Zero-Upload-Architektur</strong>: Sämtliche 36 Prüfregeln laufen lokal im Speicher Ihres Browser-Tabs. Im Netzwerk-Tab Ihres Browsers findet beim Validieren kein Upload von Rechnungs-XML statt.
+          </p>
+
+          <h2>Risiko 2: XXE- &amp; Billion-Laughs-Angriffe in Eingangsrechnungen (SEC-XXE-01)</h2>
+          <p>
+            Eingehende E-Rechnungen stammen von externen Absendern per E-Mail oder Portal und sind damit potenziell nicht vertrauenswürdig. Ein unsicher konfigurierter XML-Parser, der Document Type Definitions (<code>&lt;!DOCTYPE&gt;</code>) oder externe Entitäten (<code>&lt;!ENTITY&gt;</code>) auflöst, kann über manipulierte Eingangsrechnungen lokale Konfigurationsdateien auslesen, interne Dienste per SSRF ansprechen oder den Arbeitsspeicher durch verschachtelte Entitäten erschöpfen.
+          </p>
+
+          <p><strong>Gefährliches Eingangs-XML (wird durch <code>SEC-XXE-01</code> sofort gestoppt):</strong></p>
+          <pre class="code-block"><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE Invoice [
+  &lt;!ENTITY xxe SYSTEM "file:///etc/passwd"&gt;
+]&gt;
+&lt;ubl:Invoice xmlns:ubl="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"&gt;
+  &lt;cbc:ID&gt;&amp;xxe;&lt;/cbc:ID&gt;
+&lt;/ubl:Invoice&gt;</code></pre>
+
+          <p><strong>Sauberes, zulässiges E-Rechnungs-XML (ohne DTD oder Entity-Deklarationen):</strong></p>
+          <pre class="code-block"><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;ubl:Invoice xmlns:ubl="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+  xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
+  xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"&gt;
+  &lt;cbc:CustomizationID&gt;urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0&lt;/cbc:CustomizationID&gt;
+  &lt;cbc:ID&gt;RE-2027-001&lt;/cbc:ID&gt;
+&lt;/ubl:Invoice&gt;</code></pre>
+
+          <div class="callout-danger">
+            <strong>Rechtskonforme Regel:</strong> In EN&nbsp;16931, XRechnung 3.0 und ZUGFeRD 2.3 werden weder <code>&lt;!DOCTYPE&gt;</code> noch benutzerdefinierte <code>&lt;!ENTITY&gt;</code>-Definitionen benötigt. FacturCheck weist entsprechende Dokumente über <code>SEC-XXE-01</code> deterministisch zurück, bevor ein XML-Knoten ausgewertet wird.
+          </div>
+
+          <h2>Lokale Einbindung ohne Datenabfluss (CLI &amp; MCP)</h2>
+          <p>
+            Auch in automatisierten Entwicklungs- und Prüfworkflows lassen sich Eingangs- und Ausgangsrechnungen ohne Cloud-Transfer gegen <code>SEC-XXE-01</code> absichern:
+          </p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <div class="callout">
+            <strong>Hinweis für Produktiv-Teams:</strong> Für serverseitige CI/CD-Pipelines und Volume-Verarbeitung steht zusätzlich die Hosted REST API (<code>https://api.lightkittools.site/v1/validate</code>) mit demselben XXE-Schutz bereit.
+          </div>
+
+          <section class="cta-box" aria-label="DSGVO-konform prüfen">
+            <div>
+              <h2>XML jetzt ohne Cloud-Upload im Browser prüfen</h2>
+              <p>0&nbsp;Byte Upload, kein Konto, keine Cookies auf Ihren Rechnungsdaten: Testen Sie Eingangs- und Ausgangsrechnungen sofort auf XXE-Sicherheit und EN-16931-Konformität.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Lokal im Browser prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu DSGVO &amp; SEC-XXE-01</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Warum ist ein Cloud-Upload von XML-Rechnungen DSGVO-kritisch?</h3>
+              <p>Weil Rechnungen Namen, E-Mail-Adressen, IBANs und vertrauliche Preise enthalten. Bei lokaler Browser-Ausführung verlässt keine Information Ihr Endgerät.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Was erkennt und blockiert SEC-XXE-01?</h3>
+              <p>Alle <code>&lt;!DOCTYPE&gt;</code>- und <code>&lt;!ENTITY&gt;</code>-Konstrukte werden als Sicherheitsverstoß abgewiesen, bevor ein XML-Baum aufgebaut wird.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Braucht eine gültige XRechnung 3.0 oder ZUGFeRD 2.3 jemals eine DTD?</h3>
+              <p>Nein. Beide Standards arbeiten ausschließlich mit XML-Namespaces und XSD-/Schematron-Regeln ohne DTD-Deklaration.</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-de-15.html">BR-DE-15: Leitweg-ID &amp; Käuferreferenz (BT-10) in XRechnung 3.0</a></li>
+            <li><a href="./br-de-1.html">BR-DE-1 &amp; BR-DE-2: Verkäuferkontakt (BG-6) &amp; Zahlungsbedingungen (BG-16)</a></li>
+            <li><a href="./br-co-15.html">BR-CO-15: 1-Cent-Rundungsfehler bei ZUGFeRD 2.3 &amp; XRechnung (BT-112)</a></li>
+            <li><a href="./br-s-08.html">BR-S-08: Umsatzsteuer-Aufschlüsselung 19 % / 7 % (BG-23) prüfen</a></li>
+            <li><a href="./kosit-validator-alternative.html">KoSIT Validator Alternative ohne Java: Browser, CLI &amp; MCP</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

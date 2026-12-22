@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-CO-15 Rundungsfehler bei ZUGFeRD 2.3 &amp; XRechnung (BT-112 / BT-109 + BT-110) | FacturCheck</title>
+    <meta
+      name="description"
+      content="1-Cent-Rundungsfehler BR-CO-15 in ZUGFeRD 2.3 und XRechnung 3.0 lösen: Warum IEEE-754-Gleitkommazahlen BT-112 verzerren, wie FacturCheck mit BigInt-Cent-Arithmetik exakt prüft und wie das XML-Fix aussieht."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/br-co-15.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="BR-CO-15 Rundungsfehler bei ZUGFeRD 2.3 &amp; XRechnung (BT-112 / BT-109 + BT-110)" />
+    <meta
+      property="og:description"
+      content="Null-Toleranz-Regel BR-CO-15 verstehen und 0,01-Euro-Abweichungen mit deterministischer BigInt-Cent-Rechnung dauerhaft beseitigen."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/br-co-15.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout-danger { background: var(--danger-soft); border: 1px solid #e4b5b5; border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "BR-CO-15 Rundungsfehler bei ZUGFeRD 2.3 & XRechnung (BT-112 / BT-109 + BT-110)",
+            "description": "Technische Analyse der Null-Toleranz-Regel BR-CO-15 in EN 16931: Warum Gleitkomma-Arithmetik 1-Cent-Fehler erzeugt und wie ganzzahlige Cent-Berechnung mit BigInt sowie UBL/CII-Korrekturen das Problem beheben.",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/br-co-15.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Gibt es bei BR-CO-15 eine Cent-Toleranz wie bei Positionssummen?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Nein. BR-CO-15 hat Null-Toleranz. Schon eine Abweichung von 0,01 Euro zwischen BT-112 (Brutto) und der Summe aus BT-109 (Netto) plus BT-110 (USt) führt zur Ablehnung der Rechnung."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Warum entsteht der 1-Cent-Fehler häufig bei JavaScript-, Python- oder Stripe-Rechnungen?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Binäre IEEE-754-Gleitkommazahlen stellen Dezimalwerte wie 19,99 oder 0,19 nicht exakt dar. Werden Bruttopreise aus Stripe oder einem Shop-System direkt übernommen und Netto plus USt separat gerundet, weicht die Summe oft um exakt einen Cent ab."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Wie verhindert FacturCheck eigene Rundungsfehler bei der Validierung?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "FacturCheck parst Geldbeträge direkt als String in ganze Euro-Cent auf Basis von JavaScript BigInt und vergleicht BT-109 + BT-110 gegen BT-112 ohne jede Gleitkomma-Umwandlung."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>BR-CO-15</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">EN 16931 Rechenregel · <span class="badge badge-fatal">Fatal · Null Toleranz</span> · BT-112</p>
+          <h1>BR-CO-15 Rundungsfehler bei ZUGFeRD 2.3 &amp; XRechnung (BT-112 / BT-109 + BT-110)</h1>
+          <div class="legal-meta">Regeltext: <code>[BR-CO-15] Invoice total amount with VAT (BT-112) = Invoice total amount without VAT (BT-109) + Invoice total VAT amount (BT-110).</code></div>
+
+          <p>
+            Während einzelne Rechnungspositionen in EN&nbsp;16931 geringe Rundungsdifferenzen erlauben, kennt <code>BR-CO-15</code> auf Kopfebene <strong>keinerlei Toleranz</strong>: Weicht der Bruttobetrag <code>BT-112</code> auch nur um <strong>0,01&nbsp;&euro;</strong> von <code>BT-109 + BT-110</code> ab, lehnen KoSIT-Prüfstellen, Peppol Access Points und ERP-Eingangsprüfungen Ihre XRechnung 3.0 oder ZUGFeRD-2.3-Datei sofort ab.
+          </p>
+
+          <h2>Warum binäre Gleitkommazahlen zum 1-Cent-Drift führen</h2>
+          <p>
+            In JavaScript, TypeScript, PHP oder Python arbeitet der Standard-Datentyp <code>number</code> bzw. <code>float</code> mit binären IEEE-754-Gleitkommazahlen. Dezimalbrüche wie <code>0.19</code> oder <code>19.99</code> lassen sich binär nicht exakt abbilden:
+          </p>
+          <ul>
+            <li><strong>IEEE-754-Artefakte:</strong> <code>100.05 * 1.19</code> ergibt binär <code>119.05949999999999</code>; je nach Rundung (<code>Math.round</code> vs. kaufmännische Rundung „Half-Up“) kippt der letzte Cent.</li>
+            <li><strong>Mischung aus Brutto- und Netto-Quelle:</strong> Typisch bei Shopify, Stripe oder WooCommerce: Der Generator übernimmt das bezahlte Brutto-Total direkt aus dem Payment-Webhook in <code>BT-112</code>, berechnet Netto (<code>BT-109</code>) und USt (<code>BT-110</code>) aber rückwärts oder pro Position neu. Das Resultat ist ein 1-Cent-Widerspruch.</li>
+            <li><strong>Fremdwährungs-Falle:</strong> Wird in <code>BT-111</code> (USt in Buchhaltungswährung) versehentlich der Wert von <code>BT-110</code> überschrieben, bricht <code>BR-CO-15</code> sofort.</li>
+          </ul>
+
+          <div class="callout-danger">
+            <strong>Warum FacturCheck mit BigInt in ganzen Cent rechnet:</strong> Statt Beträge in <code>float</code> umzuwandeln, parst FacturCheck die XML-Dezimalstrings direkt in ganze Euro-Cent als <code>BigInt</code> (z.&nbsp;B. <code>"119.00" &rarr; 11900n</code>). So werden <code>BR-CO-10</code>, <code>BR-CO-13</code>, <code>BR-CO-14</code>, <code>BR-CO-15</code> und <code>BR-CO-16</code> deterministisch und frei von Gleitkomma-Rauschen geprüft.
+          </div>
+
+          <h2>Fehlerhaftes vs. korrektes XML (UBL 2.1 &amp; CII)</h2>
+          <p><strong>Fehlerhaftes UBL 2.1 (1 Cent Abweichung in <code>TaxInclusiveAmount</code>):</strong></p>
+          <pre class="code-block"><code>&lt;cac:TaxTotal&gt;
+  &lt;cbc:TaxAmount currencyID="EUR"&gt;19.00&lt;/cbc:TaxAmount&gt;
+&lt;/cac:TaxTotal&gt;
+&lt;cac:LegalMonetaryTotal&gt;
+  &lt;cbc:LineExtensionAmount currencyID="EUR"&gt;100.00&lt;/cbc:LineExtensionAmount&gt;
+  &lt;cbc:TaxExclusiveAmount currencyID="EUR"&gt;100.00&lt;/cbc:TaxExclusiveAmount&gt;
+  &lt;!-- FEHLER: 100.00 + 19.00 != 118.99 -&gt; BR-CO-15 --&gt;
+  &lt;cbc:TaxInclusiveAmount currencyID="EUR"&gt;118.99&lt;/cbc:TaxInclusiveAmount&gt;
+  &lt;cbc:PayableAmount currencyID="EUR"&gt;118.99&lt;/cbc:PayableAmount&gt;
+&lt;/cac:LegalMonetaryTotal&gt;</code></pre>
+
+          <p><strong>Korrektes UBL 2.1 (<code>BT-112</code> strikt aus gerundetem Netto + gerundeter USt):</strong></p>
+          <pre class="code-block"><code>&lt;cac:TaxTotal&gt;
+  &lt;cbc:TaxAmount currencyID="EUR"&gt;19.00&lt;/cbc:TaxAmount&gt;
+&lt;/cac:TaxTotal&gt;
+&lt;cac:LegalMonetaryTotal&gt;
+  &lt;cbc:LineExtensionAmount currencyID="EUR"&gt;100.00&lt;/cbc:LineExtensionAmount&gt;
+  &lt;cbc:TaxExclusiveAmount currencyID="EUR"&gt;100.00&lt;/cbc:TaxExclusiveAmount&gt;
+  &lt;cbc:TaxInclusiveAmount currencyID="EUR"&gt;119.00&lt;/cbc:TaxInclusiveAmount&gt;
+  &lt;cbc:PayableAmount currencyID="EUR"&gt;119.00&lt;/cbc:PayableAmount&gt;
+&lt;/cac:LegalMonetaryTotal&gt;</code></pre>
+
+          <p><strong>Korrektes UN/CEFACT CII (ZUGFeRD 2.3 / XRechnung CII):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;
+  &lt;ram:LineTotalAmount&gt;100.00&lt;/ram:LineTotalAmount&gt;
+  &lt;ram:TaxBasisTotalAmount&gt;100.00&lt;/ram:TaxBasisTotalAmount&gt;
+  &lt;ram:TaxTotalAmount currencyID="EUR"&gt;19.00&lt;/ram:TaxTotalAmount&gt;
+  &lt;ram:GrandTotalAmount&gt;119.00&lt;/ram:GrandTotalAmount&gt;
+  &lt;ram:DuePayableAmount&gt;119.00&lt;/ram:DuePayableAmount&gt;
+&lt;/ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;</code></pre>
+
+          <h2>Best-Practice für ERP- &amp; SaaS-Entwickler</h2>
+          <p>
+            Rechnen Sie vor dem XML-Export in ganzen Cent (<code>BigInt</code> oder <code>Decimal</code>), runden Sie <code>BT-109</code> (Nettosumme) und <code>BT-110</code> (Summe der <code>BG-23</code>-Steuergruppen) kaufmännisch auf zwei Nachkommastellen und bilden Sie <code>BT-112</code> anschließend zwingend als <code>BT-109 + BT-110</code>. Prüfen Sie Ihre Pipeline danach per CLI/MCP:
+          </p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <section class="cta-box" aria-label="Cent-genaue Prüfung starten">
+            <div>
+              <h2>BR-CO-15 mit BigInt-Cent-Genauigkeit lokal testen</h2>
+              <p>FacturCheck prüft sämtliche Summenregeln (BR-CO-10 bis BR-CO-16) 100&nbsp;% lokal im Browser — ohne Upload Ihrer Umsatz- und Kundendaten.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Jetzt XML kostenlos prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu BR-CO-15</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Gibt es bei BR-CO-15 eine Cent-Toleranz wie bei Positionssummen?</h3>
+              <p>Nein. Für <code>BT-112 = BT-109 + BT-110</code> gilt Null-Toleranz. Selbst 0,01&nbsp;&euro; Abweichung bricht die Validierung.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Was mache ich, wenn ein Shop-System (z. B. Stripe) einen Bruttobetrag mit 1 Cent Differenz liefert?</h3>
+              <p>Passen Sie eine Position oder einen Dokumentrabatt/Zuschlag (<code>BG-20</code> / <code>BG-21</code>) sauber an, sodass <code>BT-109 + BT-110</code> exakt dem gezahlten Bruttobetrag entspricht, oder weisen Sie eine Rundungsdifferenz explizit als Rundungsbetrag (<code>BT-114</code>) aus.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Wie rechnet FacturCheck intern?</h3>
+              <p>FacturCheck wandelt numerische XML-Felder verlustfrei in ganze Cent (<code>BigInt</code>) um, bevor die Rechenregeln ausgewertet werden.</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-de-15.html">BR-DE-15: Leitweg-ID &amp; Käuferreferenz (BT-10) in XRechnung 3.0</a></li>
+            <li><a href="./br-de-1.html">BR-DE-1 &amp; BR-DE-2: Verkäuferkontakt (BG-6) &amp; Zahlungsbedingungen (BG-16)</a></li>
+            <li><a href="./br-s-08.html">BR-S-08: Umsatzsteuer-Aufschlüsselung 19 % / 7 % (BG-23) prüfen</a></li>
+            <li><a href="./sec-xxe-01.html">SEC-XXE-01: E-Rechnung XML DSGVO-konform &amp; XXE-sicher lokal prüfen</a></li>
+            <li><a href="./kosit-validator-alternative.html">KoSIT Validator Alternative ohne Java: Browser, CLI &amp; MCP</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

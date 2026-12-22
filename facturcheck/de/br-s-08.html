@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-S-08 Umsatzsteuer-Aufschlüsselung (BG-23) in EN 16931 &amp; XRechnung prüfen | FacturCheck</title>
+    <meta
+      name="description"
+      content="EN 16931 Fehler BR-S-08 (BT-116 Steuerbemessungsgrundlage in BG-23) bei 19 % und 7 % Umsatzsteuer lösen: Gruppierung nach Steuersatz, Dokumentrabatte richtig zuordnen, UBL 2.1 &amp; CII XML-Beispiele."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/br-s-08.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="BR-S-08 Umsatzsteuer-Aufschlüsselung (BG-23) in EN 16931 &amp; XRechnung prüfen" />
+    <meta
+      property="og:description"
+      content="Mehrere USt-Sätze (19 % und 7 %) fehlerfrei in BG-23 gruppieren und BR-S-08 sowie BR-CO-14 in XRechnung 3.0 und ZUGFeRD 2.3 vermeiden."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/br-s-08.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "BR-S-08 Umsatzsteuer-Aufschlüsselung (BG-23) in EN 16931 & XRechnung prüfen",
+            "description": "Wie Sie gemischte 19 % und 7 % Steuersätze sowie Dokument-Zu- und Abschläge korrekt in BG-23 summieren und BR-S-08 in XRechnung 3.0 und ZUGFeRD 2.3 beheben.",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/br-s-08.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Was prüft die EN-16931-Regel BR-S-08 genau?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Für jeden Steuersatz der Kategorie S (Standard-USt, z. B. 19 % und 7 %) muss die Steuerbemessungsgrundlage BT-116 in BG-23 exakt der Summe aller Positions-Nettobeträge (BT-131) plus Dokumentzuschläge (BT-99) minus Dokumentabschläge (BT-92) dieses Steuersatzes entsprechen."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Warum schlägt BR-S-08 bei gemischten Rechnungen mit 19 % und 7 % so oft fehl?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Häufig wird ein Dokumentrabatt (AllowanceCharge) nur pauschal ohne Aufteilung auf die beiden Steuersätze abgezogen, oder Positionen werden nachträglich von 19 % auf 7 % geändert, ohne den entsprechenden TaxSubtotal- bzw. ApplicableTradeTax-Block in BG-23 neu zu berechnen."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Darf man mehrere 19-%-Positionen in BG-23 getrennt aufführen?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Nein. Innerhalb der Kategorie S muss pro eindeutigem Steuersatz BT-119 genau eine summierte BG-23-Gruppe (TaxSubtotal bzw. ApplicableTradeTax) existieren."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>BR-S-08</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">EN 16931 Kernregel · <span class="badge badge-fatal">Fatal</span> · BG-23 / BT-116</p>
+          <h1>BR-S-08 Umsatzsteuer-Aufschlüsselung (BG-23) in EN 16931 &amp; XRechnung prüfen</h1>
+          <div class="legal-meta">Formel pro Steuersatz (Kategorie <code>S</code>): <code>BT-116 = &Sigma; BT-131 + &Sigma; BT-99 &minus; &Sigma; BT-92</code></div>
+
+          <p>
+            Enthält eine deutsche B2B-Rechnung sowohl Positionen zum Regelsteuersatz (<strong>19&nbsp;%</strong>) als auch zum ermäßigten Steuersatz (<strong>7&nbsp;%</strong>) — etwa bei Büchern, Lebensmitteln, Druckerzeugnissen oder Mischpaketen — müssen diese in der Umsatzsteuer-Aufschlüsselung <code>BG-23</code> sauber nach <code>(Steuerkategorie, Steuersatz)</code> gruppiert werden. Stimmt die Steuerbemessungsgrundlage <code>BT-116</code> nicht mit der Summe der zugehörigen Positionen und Dokumentzuschläge/-abschläge überein, bricht <code>BR-S-08</code> die Validierung ab.
+          </p>
+
+          <h2>Typische Fallen bei 19-%- und 7-%-Gruppierung</h2>
+          <ul>
+            <li><strong>Einzelner Pauschalblock statt zwei Steuergruppen:</strong> Beide Steuersätze werden irrtümlich in einem gemeinsamen <code>TaxSubtotal</code> zusammengefasst oder jede Position erhält ein eigenes <code>TaxSubtotal</code> mit demselben Steuersatz (beides ungültig).</li>
+            <li><strong>Dokumentrabatt ohne Steuerkategorie:</strong> Ein pauschaler Rabatt auf Rechnungsebene (<code>AllowanceCharge</code>) wird nicht anteilig auf 19&nbsp;% (<code>BT-96 = 19.00</code>) und 7&nbsp;% (<code>BT-96 = 7.00</code>) aufgeteilt.</li>
+            <li><strong>Positions-USt nachträglich geändert:</strong> Wird in einer Position die Steuer auf 7&nbsp;% umgestellt, die Kopf-Zusammenfassung <code>BG-23</code> aber nicht neu summiert, schlägt <code>BR-S-08</code> für beide Sätze an.</li>
+            <li><strong>Veraltete XPath-<code>xs:double</code>-Engines:</strong> Sehr alte CEN/KoSIT-Stylesheets (&lt;&nbsp;1.3.5) summierten Werte als Gleitkommazahlen und meldeten falsche Abweichungen (z.&nbsp;B. <code>200.0499999999999 &ne; 200.05</code>).</li>
+          </ul>
+
+          <h2>UBL 2.1: Fehlerhaftes vs. korrektes Multi-Steuersatz-XML</h2>
+          <p>Angenommen, eine Rechnung hat eine Position mit <code>100.00&nbsp;&euro;</code> netto zu <strong>19&nbsp;%</strong> und eine zweite Position mit <code>100.00&nbsp;&euro;</code> netto zu <strong>7&nbsp;%</strong>:</p>
+
+          <p><strong>Fehlerhaft (<code>TaxSubtotal</code> für 7&nbsp;% fehlt, gesamtes Netto unter 19&nbsp;% summiert):</strong></p>
+          <pre class="code-block"><code>&lt;cac:TaxTotal&gt;
+  &lt;cbc:TaxAmount currencyID="EUR"&gt;26.00&lt;/cbc:TaxAmount&gt;
+  &lt;cac:TaxSubtotal&gt;
+    &lt;!-- FEHLER: 200.00 passt nicht zu 19%-Positionssumme 100.00 -&gt; BR-S-08 --&gt;
+    &lt;cbc:TaxableAmount currencyID="EUR"&gt;200.00&lt;/cbc:TaxableAmount&gt;
+    &lt;cbc:TaxAmount currencyID="EUR"&gt;26.00&lt;/cbc:TaxAmount&gt;
+    &lt;cac:TaxCategory&gt;
+      &lt;cbc:ID&gt;S&lt;/cbc:ID&gt;
+      &lt;cbc:Percent&gt;19.00&lt;/cbc:Percent&gt;
+      &lt;cac:TaxScheme&gt;&lt;cbc:ID&gt;VAT&lt;/cbc:ID&gt;&lt;/cac:TaxScheme&gt;
+    &lt;/cac:TaxCategory&gt;
+  &lt;/cac:TaxSubtotal&gt;
+&lt;/cac:TaxTotal&gt;</code></pre>
+
+          <p><strong>Korrektes UBL 2.1 (getrennte <code>TaxSubtotal</code>-Gruppen für 19&nbsp;% und 7&nbsp;%):</strong></p>
+          <pre class="code-block"><code>&lt;cac:TaxTotal&gt;
+  &lt;cbc:TaxAmount currencyID="EUR"&gt;26.00&lt;/cbc:TaxAmount&gt;
+  &lt;cac:TaxSubtotal&gt;
+    &lt;cbc:TaxableAmount currencyID="EUR"&gt;100.00&lt;/cbc:TaxableAmount&gt;
+    &lt;cbc:TaxAmount currencyID="EUR"&gt;19.00&lt;/cbc:TaxAmount&gt;
+    &lt;cac:TaxCategory&gt;
+      &lt;cbc:ID&gt;S&lt;/cbc:ID&gt;
+      &lt;cbc:Percent&gt;19.00&lt;/cbc:Percent&gt;
+      &lt;cac:TaxScheme&gt;&lt;cbc:ID&gt;VAT&lt;/cbc:ID&gt;&lt;/cac:TaxScheme&gt;
+    &lt;/cac:TaxCategory&gt;
+  &lt;/cac:TaxSubtotal&gt;
+  &lt;cac:TaxSubtotal&gt;
+    &lt;cbc:TaxableAmount currencyID="EUR"&gt;100.00&lt;/cbc:TaxableAmount&gt;
+    &lt;cbc:TaxAmount currencyID="EUR"&gt;7.00&lt;/cbc:TaxAmount&gt;
+    &lt;cac:TaxCategory&gt;
+      &lt;cbc:ID&gt;S&lt;/cbc:ID&gt;
+      &lt;cbc:Percent&gt;7.00&lt;/cbc:Percent&gt;
+      &lt;cac:TaxScheme&gt;&lt;cbc:ID&gt;VAT&lt;/cbc:ID&gt;&lt;/cac:TaxScheme&gt;
+    &lt;/cac:TaxCategory&gt;
+  &lt;/cac:TaxSubtotal&gt;
+&lt;/cac:TaxTotal&gt;</code></pre>
+
+          <h2>Korrektes UN/CEFACT CII (ZUGFeRD 2.3 / XRechnung CII)</h2>
+          <pre class="code-block"><code>&lt;ram:ApplicableHeaderTradeSettlement&gt;
+  &lt;ram:ApplicableTradeTax&gt;
+    &lt;ram:CalculatedAmount&gt;19.00&lt;/ram:CalculatedAmount&gt;
+    &lt;ram:TypeCode&gt;VAT&lt;/ram:TypeCode&gt;
+    &lt;ram:BasisAmount&gt;100.00&lt;/ram:BasisAmount&gt;
+    &lt;ram:CategoryCode&gt;S&lt;/ram:CategoryCode&gt;
+    &lt;ram:RateApplicablePercent&gt;19.00&lt;/ram:RateApplicablePercent&gt;
+  &lt;/ram:ApplicableTradeTax&gt;
+  &lt;ram:ApplicableTradeTax&gt;
+    &lt;ram:CalculatedAmount&gt;7.00&lt;/ram:CalculatedAmount&gt;
+    &lt;ram:TypeCode&gt;VAT&lt;/ram:TypeCode&gt;
+    &lt;ram:BasisAmount&gt;100.00&lt;/ram:BasisAmount&gt;
+    &lt;ram:CategoryCode&gt;S&lt;/ram:CategoryCode&gt;
+    &lt;ram:RateApplicablePercent&gt;7.00&lt;/ram:RateApplicablePercent&gt;
+  &lt;/ram:ApplicableTradeTax&gt;
+&lt;/ram:ApplicableHeaderTradeSettlement&gt;</code></pre>
+
+          <div class="callout">
+            <strong>Zusammenspiel mit BR-CO-14:</strong> Die Summe aller <code>TaxAmount</code>-Werte aus den <code>BG-23</code>-Gruppen (hier <code>19.00 + 7.00 = 26.00</code>) muss exakt dem Gesamtwert in <code>BT-110</code> entsprechen. Runden Sie Umsatzsteuer daher niemals pro Einzelposition, sondern immer erst auf Gruppenebene in <code>BG-23</code>.
+          </div>
+
+          <h2>Automatische Prüfung per MCP &amp; CLI</h2>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <section class="cta-box" aria-label="Steuergruppen prüfen">
+            <div>
+              <h2>19 % &amp; 7 % Steuergruppen lokal abgleichen</h2>
+              <p>FacturCheck gleicht jede <code>BG-23</code>-Gruppe gegen alle Positionen und Dokumentrabatte exakt in ganzen Cent ab — ohne Server-Upload.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Jetzt kostenlos prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu BR-S-08</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Was prüft die EN-16931-Regel BR-S-08 genau?</h3>
+              <p>Sie vergleicht für jeden Standard-Steuersatz die Bemessungsgrundlage <code>BT-116</code> mit der Summe der passenden Positions-Nettobeträge plus Zuschläge minus Abschläge.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Darf man mehrere 19-%-Positionen jeweils als eigenes TaxSubtotal ausgeben?</h3>
+              <p>Nein. Alle Positionen derselben Steuerkategorie und desselben Steuersatzes müssen in genau einer <code>BG-23</code>-Gruppe zusammengefasst werden.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Wie gehe ich mit steuerfreien Positionen (0 %) um?</h3>
+              <p>Für steuerfreie oder Reverse-Charge-Positionen gelten eigene Kategorien wie <code>E</code>, <code>AE</code> oder <code>Z</code> mit Angabe eines Steuerbefreiungsgrunds (<code>BT-120</code> / <code>BT-121</code>).</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-de-15.html">BR-DE-15: Leitweg-ID &amp; Käuferreferenz (BT-10) in XRechnung 3.0</a></li>
+            <li><a href="./br-de-1.html">BR-DE-1 &amp; BR-DE-2: Verkäuferkontakt (BG-6) &amp; Zahlungsbedingungen (BG-16)</a></li>
+            <li><a href="./br-co-15.html">BR-CO-15: 1-Cent-Rundungsfehler bei ZUGFeRD 2.3 &amp; XRechnung (BT-112)</a></li>
+            <li><a href="./sec-xxe-01.html">SEC-XXE-01: E-Rechnung XML DSGVO-konform &amp; XXE-sicher lokal prüfen</a></li>
+            <li><a href="./kosit-validator-alternative.html">KoSIT Validator Alternative ohne Java: Browser, CLI &amp; MCP</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

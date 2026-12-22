@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-DE-1 &amp; BR-DE-2 XRechnung Pflichtfelder: Verkäuferkontakt (BG-6) &amp; Zahlungsbedingungen | FacturCheck</title>
+    <meta
+      name="description"
+      content="XRechnung-Fehler BR-DE-1 (BG-16 Zahlungsanweisungen) und BR-DE-2 / BR-DE-5 / BR-DE-6 / BR-DE-7 / BR-DE-27 / BR-DE-28 (BG-6 Verkäuferkontakt) sowie Skonto BT-20 mit echten UBL- &amp; CII-XML-Beispielen beheben."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/br-de-1.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="BR-DE-1 &amp; BR-DE-2 XRechnung Pflichtfelder: Verkäuferkontakt (BG-6) &amp; Zahlungsbedingungen" />
+    <meta
+      property="og:description"
+      content="Warum Stripe-, Kreditkarten- und ERP-Exporte an BR-DE-1 und BR-DE-2 scheitern — inkl. UBL 2.1 / CII XML-Fix für BG-16, BG-6 und Skonto-Format BT-20."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/br-de-1.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "BR-DE-1 & BR-DE-2 XRechnung Pflichtfelder: Verkäuferkontakt (BG-6) & Zahlungsbedingungen",
+            "description": "Vollständige Lösung für die XRechnung-Pflichtregeln BR-DE-1 (BG-16 Zahlungsanweisungen), BR-DE-2 bis BR-DE-28 (BG-6 Verkäuferkontakt) und BT-20 Zahlungsbedingungen in UBL 2.1 und UN/CEFACT CII.",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/br-de-1.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Muss BG-16 (BR-DE-1) auch bei bereits bezahlten Kreditkarten- oder Stripe-Rechnungen angegeben werden?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ja. XRechnung fordert BG-16 (PaymentMeans) auf jeder Rechnung unabhängig vom Zahlungsstatus. Bei Kartenzahlung verwenden Sie BT-81 Code 48 ohne Überweisungs-IBAN; bei SEPA-Überweisung nutzen Sie Code 58 zusammen mit der IBAN in BG-17 (BR-DE-23-a)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Welche Felder gehören in den Verkäuferkontakt BG-6 (BR-DE-2)?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "BG-6 verlangt zwingend alle drei Unterfelder: BT-41 Kontaktname (BR-DE-5), BT-42 Telefonnummer mit mindestens drei Ziffern (BR-DE-6 und BR-DE-27) sowie BT-43 gültige E-Mail-Adresse (BR-DE-7 und BR-DE-28)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Wie werden Skonto-Zahlungsbedingungen in BT-20 ohne BR-DE-18-Fehler formatiert?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sobald der Text in BT-20 Skonto-Angaben enthält, erwartet XRechnung die exakte Syntax #SKONTO#TAGE=14#PROZENT=2.00# mit Punkt als Dezimaltrennzeichen und ohne Prozentzeichen."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>BR-DE-1 &amp; BR-DE-2</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">XRechnung 3.0.2 (CIUS DE) · <span class="badge badge-fatal">Fatal</span> · BG-16 &amp; BG-6</p>
+          <h1>BR-DE-1 &amp; BR-DE-2 XRechnung Pflichtfelder: Verkäuferkontakt (BG-6) &amp; Zahlungsbedingungen</h1>
+          <div class="legal-meta">
+            <code>[BR-DE-1]</code> Zahlungsanweisungen (<code>BG-16</code>) erforderlich · <code>[BR-DE-2]</code> Verkäuferkontakt (<code>BG-6</code>) erforderlich
+          </div>
+
+          <p>
+            Viele internationale SaaS-Abrechnungssysteme (z.&nbsp;B. Stripe, Chargebee oder US-ERPs) erzeugen technisch gültige EN-16931-Dateien, scheitern aber in Deutschland an zwei strengen CIUS-Regeln: <strong>BR-DE-1</strong> (fehlende Zahlungsanweisungen) und <strong>BR-DE-2</strong> (fehlender oder unvollständiger Verkäuferkontakt). Spätestens zur B2B-E-Rechnungspflicht am <strong>1. Januar 2027</strong> müssen diese Gruppen in jeder XRechnung vollständig vorhanden sein.
+          </p>
+
+          <h2>1. BR-DE-1: Zahlungsanweisungen (BG-16) &amp; Zahlungsbedingungen (BT-20)</h2>
+          <p>
+            In der Grundnorm EN&nbsp;16931 ist die Gruppe <code>BG-16</code> optional, weshalb bezahlte Kreditkarten- oder Lastschriftbelege den Block häufig weglassen. XRechnung verlangt <code>BG-16</code> jedoch ausnahmslos auf jeder Rechnung mit einem gültigen Code nach UNTDID&nbsp;4461 (<code>BT-81</code>):
+          </p>
+          <ul>
+            <li><code>58</code> = SEPA-Überweisung (erfordert nach <code>BR-DE-23-a</code> zwingend eine IBAN in <code>BG-17</code>)</li>
+            <li><code>30</code> = Überweisung allgemein (ebenfalls IBAN in <code>BG-17</code> erforderlich)</li>
+            <li><code>59</code> = SEPA-Lastschrift (erfordert Mandats- und Kontodaten in <code>BG-19</code>)</li>
+            <li><code>48</code> = Kartenzahlung (Kreditkarte / Debitkarte, z.&nbsp;B. Stripe Checkout)</li>
+          </ul>
+
+          <p><strong>Fehlerhaftes UBL 2.1 (<code>PaymentMeans</code> fehlt bei bezahlter Rechnung):</strong></p>
+          <pre class="code-block"><code>&lt;!-- FEHLER: Kein cac:PaymentMeans vorhanden -&gt; BR-DE-1 --&gt;
+&lt;cac:PaymentTerms&gt;
+  &lt;cbc:Note&gt;2% Skonto innerhalb von 14 Tagen&lt;/cbc:Note&gt; &lt;!-- FEHLER: bricht BR-DE-18 --&gt;
+&lt;/cac:PaymentTerms&gt;</code></pre>
+
+          <p><strong>Korrektes UBL 2.1 (SEPA-Überweisung inkl. IBAN &amp; konformem Skonto in <code>BT-20</code>):</strong></p>
+          <pre class="code-block"><code>&lt;cac:PaymentMeans&gt;
+  &lt;cbc:PaymentMeansCode&gt;58&lt;/cbc:PaymentMeansCode&gt;
+  &lt;cac:PayeeFinancialAccount&gt;
+    &lt;cbc:ID&gt;DE89370400440532013000&lt;/cbc:ID&gt;
+  &lt;/cac:PayeeFinancialAccount&gt;
+&lt;/cac:PaymentMeans&gt;
+&lt;cac:PaymentTerms&gt;
+  &lt;cbc:Note&gt;#SKONTO#TAGE=14#PROZENT=2.00#&lt;/cbc:Note&gt;
+&lt;/cac:PaymentTerms&gt;</code></pre>
+
+          <p><strong>Korrektes UN/CEFACT CII (z.&nbsp;B. Kartenzahlung <code>TypeCode = 48</code>):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SpecifiedTradeSettlementPaymentMeans&gt;
+  &lt;ram:TypeCode&gt;48&lt;/ram:TypeCode&gt;
+&lt;/ram:SpecifiedTradeSettlementPaymentMeans&gt;
+&lt;ram:SpecifiedTradePaymentTerms&gt;
+  &lt;ram:Description&gt;Bereits per Kreditkarte beglichen.&lt;/ram:Description&gt;
+&lt;/ram:SpecifiedTradePaymentTerms&gt;</code></pre>
+
+          <div class="callout">
+            <strong>Achtung bei Skonto (BR-DE-18):</strong> Sobald das Wort „Skonto“ oder eine entsprechende Formulierung in <code>BT-20</code> auftaucht, prüft XRechnung auf das exakte Format <code>#SKONTO#TAGE=14#PROZENT=2.00#</code> (Punkt statt Komma, kein <code>%</code>-Zeichen). Ohne Skonto reicht eine reguläre Angabe wie <code>Zahlbar innerhalb von 30 Tagen netto</code>.
+          </div>
+
+          <h2>2. BR-DE-2: Verkäuferkontakt (BG-6) vollständig ausfüllen</h2>
+          <p>
+            Neben <code>BR-DE-2</code> (Gruppe <code>BG-6</code> vorhanden) prüfen fünf Begleitregeln jedes Detail des Kontakts:
+          </p>
+          <ul>
+            <li><code>BT-41</code> Kontaktname / Abteilung (fehlt &rarr; <code>BR-DE-5</code>)</li>
+            <li><code>BT-42</code> Telefonnummer (fehlt &rarr; <code>BR-DE-6</code>; Platzhalter wie <code>"-"</code> mit weniger als 3 Ziffern &rarr; <code>BR-DE-27</code>)</li>
+            <li><code>BT-43</code> E-Mail-Adresse (fehlt &rarr; <code>BR-DE-7</code>; ungültiges Format ohne <code>@</code>/Domain &rarr; <code>BR-DE-28</code>)</li>
+          </ul>
+
+          <p><strong>Fehlerhaftes XML (Platzhalter verletzen BR-DE-27 / BR-DE-28):</strong></p>
+          <pre class="code-block"><code>&lt;cac:Contact&gt;
+  &lt;cbc:Name&gt;Support&lt;/cbc:Name&gt;
+  &lt;cbc:Telephone&gt;-&lt;/cbc:Telephone&gt; &lt;!-- FEHLER: weniger als 3 Ziffern (BR-DE-27) --&gt;
+  &lt;!-- FEHLER: cbc:ElectronicMail fehlt (BR-DE-7) --&gt;
+&lt;/cac:Contact&gt;</code></pre>
+
+          <p><strong>Korrektes UBL 2.1 (innerhalb <code>cac:AccountingSupplierParty/cac:Party</code>):</strong></p>
+          <pre class="code-block"><code>&lt;cac:Contact&gt;
+  &lt;cbc:Name&gt;Debitorenbuchhaltung&lt;/cbc:Name&gt;
+  &lt;cbc:Telephone&gt;+49 30 1234567&lt;/cbc:Telephone&gt;
+  &lt;cbc:ElectronicMail&gt;rechnung@beispiel-gmbh.de&lt;/cbc:ElectronicMail&gt;
+&lt;/cac:Contact&gt;</code></pre>
+
+          <p><strong>Korrektes UN/CEFACT CII (innerhalb <code>ram:SellerTradeParty</code>):</strong></p>
+          <pre class="code-block"><code>&lt;ram:DefinedTradeContact&gt;
+  &lt;ram:PersonName&gt;Debitorenbuchhaltung&lt;/ram:PersonName&gt;
+  &lt;ram:TelephoneUniversalCommunication&gt;
+    &lt;ram:CompleteNumber&gt;+49 30 1234567&lt;/ram:CompleteNumber&gt;
+  &lt;/ram:TelephoneUniversalCommunication&gt;
+  &lt;ram:EmailURIUniversalCommunication&gt;
+    &lt;ram:URIID&gt;rechnung@beispiel-gmbh.de&lt;/ram:URIID&gt;
+  &lt;/ram:EmailURIUniversalCommunication&gt;
+&lt;/ram:DefinedTradeContact&gt;</code></pre>
+
+          <h2>Per CLI &amp; MCP vorab absichern</h2>
+          <p>
+            FacturCheck prüft <code>BR-DE-1</code>, <code>BR-DE-2</code>, <code>BR-DE-5/6/7/27/28</code>, <code>BR-DE-18</code>, <code>BR-DE-23-a</code> sowie die IBAN-Prüfziffer (Mod-97) in einem Durchlauf — lokal via MCP oder direkt im Browser:
+          </p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <section class="cta-box" aria-label="Pflichtfelder prüfen">
+            <div>
+              <h2>BG-6, BG-16 &amp; IBAN jetzt kostenlos im Browser prüfen</h2>
+              <p>Kein Upload, keine Anmeldung: XML einfügen und sofort sehen, ob BR-DE-1, BR-DE-2 und alle 36 deterministischen Regeln erfüllt sind.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Im Validator prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu BR-DE-1 &amp; BR-DE-2</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Muss BG-16 auch bei bereits bezahlten Kreditkarten- oder Stripe-Rechnungen angegeben werden?</h3>
+              <p>Ja. XRechnung fordert <code>BG-16</code> unabhängig vom Zahlungsstatus. Nutzen Sie für Kartenzahlungen den Code <code>48</code>, für SEPA-Überweisungen Code <code>58</code> mit IBAN.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Reicht im Verkäuferkontakt (BG-6) eine allgemeine Sammeladresse?</h3>
+              <p>Ja. Als <code>BT-41</code> eignet sich z.&nbsp;B. „Buchhaltung“ oder „Rechnungsstelle“, kombiniert mit einer erreichbaren Durchwahl (mind. 3 Ziffern) und einer gültigen E-Mail-Adresse.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Was prüft FacturCheck zusätzlich bei Zahlungsanweisungen?</h3>
+              <p>Bei Code <code>30</code> oder <code>58</code> verifiziert FacturCheck zusätzlich nach <code>BR-DE-23-a</code>, ob die IBAN vorhanden ist und die mathematische Mod-97-Prüfziffer stimmt.</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-de-15.html">BR-DE-15: Leitweg-ID &amp; Käuferreferenz (BT-10) in XRechnung 3.0</a></li>
+            <li><a href="./br-co-15.html">BR-CO-15: 1-Cent-Rundungsfehler bei ZUGFeRD 2.3 &amp; XRechnung (BT-112)</a></li>
+            <li><a href="./br-s-08.html">BR-S-08: Umsatzsteuer-Aufschlüsselung 19 % / 7 % (BG-23) prüfen</a></li>
+            <li><a href="./sec-xxe-01.html">SEC-XXE-01: E-Rechnung XML DSGVO-konform &amp; XXE-sicher lokal prüfen</a></li>
+            <li><a href="./kosit-validator-alternative.html">KoSIT Validator Alternative ohne Java: Browser, CLI &amp; MCP</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

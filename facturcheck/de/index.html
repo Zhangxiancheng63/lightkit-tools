@@ -249,42 +249,49 @@
                   <td><span class="badge badge-fatal">Fatal</span></td>
                   <td><code>BT-10</code></td>
                   <td>Fehlende Käuferreferenz oder ungültige <strong>Leitweg-ID</strong> (z.&nbsp;B. bei öffentlichen Auftraggebern oder B2B-Routing)</td>
-                  <td><a href="../errors/br-de-15-leitweg-id.html">Leitweg-ID BR-DE-15 prüfen &amp; beheben</a></td>
+                  <td><a href="./br-de-15.html">Leitweg-ID BR-DE-15 prüfen &amp; beheben</a></td>
                 </tr>
                 <tr>
                   <td><code>BR-CO-15</code></td>
                   <td><span class="badge badge-fatal">Fatal</span></td>
                   <td><code>BT-112</code></td>
                   <td>Bruttobetrag weicht um 0,01&nbsp;&euro; von Netto + USt ab (Gleitkomma-Drift in Stripe, ERP oder JS/Python)</td>
-                  <td><a href="../errors/br-co-15-tax-inclusive-amount-rounding.html">BR-CO-15 Rundungsfehler lösen</a></td>
+                  <td><a href="./br-co-15.html">BR-CO-15 Rundungsfehler lösen</a></td>
                 </tr>
                 <tr>
                   <td><code>BR-S-08</code></td>
                   <td><span class="badge badge-fatal">Fatal</span></td>
                   <td><code>BG-23 / BT-116</code></td>
                   <td>Summe der Positionen mit Standard-USt stimmt nicht mit der Steuerbemessungsgrundlage überein</td>
-                  <td><a href="../errors/br-s-08-vat-category-taxable-amount.html">BR-S-08 Steuerbasis korrigieren</a></td>
+                  <td><a href="./br-s-08.html">BR-S-08 Steuerbasis korrigieren</a></td>
                 </tr>
                 <tr>
-                  <td><code>BR-DE-1</code></td>
+                  <td><code>BR-DE-1 &amp; BR-DE-2</code></td>
                   <td><span class="badge badge-fatal">Fatal</span></td>
-                  <td><code>BG-16</code></td>
-                  <td>Fehlende Zahlungsanweisungen (<code>PaymentMeans</code>), oft bei bereits bezahlten Kreditkarten- oder Stripe-Belegen</td>
-                  <td><a href="../errors/br-de-1-payment-instructions-missing.html">BR-DE-1 PaymentMeans ergänzen</a></td>
+                  <td><code>BG-16 / BG-6</code></td>
+                  <td>Fehlende Zahlungsanweisungen (<code>PaymentMeans</code>) oder unvollständiger Verkäuferkontakt (<code>BT-41/42/43</code>)</td>
+                  <td><a href="./br-de-1.html">BR-DE-1 &amp; BR-DE-2 Pflichtfelder beheben</a></td>
                 </tr>
                 <tr>
                   <td><code>SEC-XXE-01</code></td>
                   <td><span class="badge badge-sec">Sicherheit</span></td>
                   <td><code>XML DOCTYPE</code></td>
-                  <td>Unsichere <code>&lt;!DOCTYPE&gt;</code>- oder <code>&lt;!ENTITY&gt;</code>-Deklarationen (XXE-Angriffsvektor in Eingangsrechnungen)</td>
-                  <td><a href="../index.html">Im XXE-gehärteten Prüftool testen</a></td>
+                  <td>Unsichere <code>&lt;!DOCTYPE&gt;</code>- oder <code>&lt;!ENTITY&gt;</code>-Deklarationen (XXE-Angriffsvektor &amp; DSGVO-Prüfung)</td>
+                  <td><a href="./sec-xxe-01.html">DSGVO &amp; XXE-Schutz (SEC-XXE-01)</a></td>
+                </tr>
+                <tr>
+                  <td><code>KoSIT vs. JS</code></td>
+                  <td><span class="badge" style="background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent);">Architektur</span></td>
+                  <td><code>CI/CD &amp; MCP</code></td>
+                  <td>Leichtgewichtige Vorabprüfung ohne Java-JVM für Node.js, Browser, Edge API und Coding-Agenten</td>
+                  <td><a href="./kosit-validator-alternative.html">KoSIT Validator Alternative ohne Java</a></td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <p style="margin-top:16px;font-size:14.5px;color:var(--ink-muted);">
-            Alle 15 häufigsten EN 16931 &amp; XRechnung-Fehlercodes (inkl. <code>BR-DE-21</code> <code>noScenarioMatched</code>, <code>BR-DE-18</code> Skonto-Syntax und <code>BR-DE-23-a</code> IBAN) finden Sie im <a href="../errors/">EN 16931 Fehler-Referenzcenter</a>.
+            Alle 15 häufigsten EN 16931 &amp; XRechnung-Fehlercodes (inkl. <code>BR-DE-21</code> <code>noScenarioMatched</code>, <code>BR-DE-18</code> Skonto-Syntax und <code>BR-DE-23-a</code> IBAN) finden Sie im <a href="../errors/">EN 16931 Fehler-Referenzcenter (EN)</a>.
           </p>
         </div>
       </section>
