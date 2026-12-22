@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-DE-23-a Zahlungsanweisung &amp; SEPA-IBAN Fehler beheben (BG-16/BG-17) | FacturCheck</title>
+    <meta
+      name="description"
+      content="XRechnung-Fehler BR-DE-23-a, BR-DE-23-b und BR-DE-30/31 beheben: PaymentMeansCode 58 / 30 mit IBAN (BT-84) in BG-17 (UBL PayeeFinancialAccount und CII PayeePartyCreditorFinancialAccount)."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/br-de-23-a.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="BR-DE-23-a Zahlungsanweisung &amp; SEPA-IBAN Fehler beheben (BG-16/BG-17)" />
+    <meta
+      property="og:description"
+      content="Code 58 SEPA-Überweisung und IBAN BT-84 in UBL 2.1 und CII richtig zuordnen, ohne Lastschrift- oder Kartengruppen zu vermischen."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/br-de-23-a.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "BR-DE-23-a Zahlungsanweisung & SEPA-IBAN Fehler beheben (BG-16/BG-17)",
+            "description": "Wie Sie XRechnung-Fehler BR-DE-23-a, BR-DE-23-b und BR-DE-30/31 bei SEPA-Überweisungen (Code 58 / 30) und IBAN-Angabe (BT-84) in UBL 2.1 und CII beheben.",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/br-de-23-a.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Welchen PaymentMeansCode (BT-81) sollte man für SEPA-Überweisungen in Deutschland nutzen?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Für SEPA-Überweisungen innerhalb des SEPA-Raums ist Code 58 (SEPA credit transfer) vorgesehen; Code 30 steht für Überweisungen allgemein. Beide Codes lösen BR-DE-23-a aus, sobald BG-17 (PayeeFinancialAccount bzw. PayeePartyCreditorFinancialAccount) mit der IBAN in BT-84 fehlt."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Warum schlägt CII XML trotz vorhandener IBAN bei BR-DE-23-a fehl?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ein häufiger Mapping-Fehler im CII-Export ist das Verwechseln von PayerPartyDebtorFinancialAccount (Käuferkonto für Lastschrift) mit PayeePartyCreditorFinancialAccount (Empfängerkonto des Verkäufers). Bei Code 58 gehört die Verkäufer-IBAN zwingend in PayeePartyCreditorFinancialAccount/ram:IBANID."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Was prüft BR-DE-23-b und BR-DE-30/31 zusätzlich?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Bei Überweisungscodes (30/58) dürfen keine Lastschrift- oder Kartenzahlungsblöcke (BG-18/BG-19) in derselben Zahlungsanweisung gemischt werden. Umgekehrt verlangt Code 59 (SEPA-Lastschrift) zwingend BG-19 mit Gläubiger-ID (BT-90) und Zahler-IBAN (BT-91)."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>BR-DE-23-a</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">XRechnung 3.0.2 (CIUS DE) · <span class="badge badge-fatal">Fatal</span> · BG-16 / BG-17 / BT-84</p>
+          <h1>BR-DE-23-a Zahlungsanweisung &amp; SEPA-IBAN Fehler beheben (BG-16/17)</h1>
+          <div class="legal-meta">Regeltext: <code>[BR-DE-23-a] Wenn BT-81 "Payment means type code" einen Schlüssel für Überweisungen enthält (30, 58), muss BG-17 "CREDIT TRANSFER" übermittelt werden.</code></div>
+
+          <p>
+            Viele ERP-Vorlagen tragen zwar <code>PaymentMeansCode</code> <code>58</code> (SEPA-Überweisung) oder <code>30</code> (Überweisung) ein, schreiben die Bankverbindung aber nur als Text in die Fußzeile des PDFs oder in <code>BT-20</code> (Zahlungsbedingungen). In einer strukturierten XRechnung verlangt <code>BR-DE-23-a</code> zwingend die strukturierte Kontogruppe <code>BG-17</code> samt IBAN in <code>BT-84</code>.
+          </p>
+
+          <h2>Typische Ursachen in UBL und CII</h2>
+          <ul>
+            <li><strong>IBAN nur im Freitext:</strong> <code>PayeeFinancialAccount</code> fehlt unter <code>PaymentMeans</code> komplett.</li>
+            <li><strong>Falsches CII-Kontoelement:</strong> Die Verkäufer-IBAN landet versehentlich in <code>PayerPartyDebtorFinancialAccount</code> (Käuferkonto für Lastschrift) statt in <code>PayeePartyCreditorFinancialAccount</code>.</li>
+            <li><strong>Vermischte Zahlungsgruppen (<code>BR-DE-23-b</code> / <code>BR-DE-30</code> / <code>BR-DE-31</code>):</strong> Bei Code <code>58</code> dürfen keine Karten- (<code>BG-18</code>) oder Lastschriftknoten (<code>BG-19</code>) mitgesendet werden; umgekehrt benötigt Code <code>59</code> (SEPA-Lastschrift) zwingend <code>BG-19</code>.</li>
+            <li><strong>Leerzeichen in der IBAN:</strong> Schreiben Sie die IBAN elektronisch ohne Leerzeichen (<code>DE89370400440532013000</code>), um Mod-97- und Portalprüfungen sauber zu bestehen.</li>
+          </ul>
+
+          <h2>UBL 2.1: Fehlerhaftes vs. korrektes XML</h2>
+          <p><strong>Fehlerhaft (Code <code>58</code> ohne <code>PayeeFinancialAccount</code>):</strong></p>
+          <pre class="code-block"><code>&lt;cac:PaymentMeans&gt;
+  &lt;cbc:PaymentMeansCode&gt;58&lt;/cbc:PaymentMeansCode&gt;
+  &lt;!-- FEHLER: cac:PayeeFinancialAccount (BG-17) fehlt -&gt; BR-DE-23-a --&gt;
+&lt;/cac:PaymentMeans&gt;</code></pre>
+
+          <p><strong>Korrektes UBL 2.1 (SEPA-Überweisung Code <code>58</code> inkl. <code>BT-84</code> IBAN):</strong></p>
+          <pre class="code-block"><code>&lt;cac:PaymentMeans&gt;
+  &lt;cbc:PaymentMeansCode&gt;58&lt;/cbc:PaymentMeansCode&gt;
+  &lt;cac:PayeeFinancialAccount&gt;
+    &lt;cbc:ID&gt;DE89370400440532013000&lt;/cbc:ID&gt;
+    &lt;cbc:Name&gt;Muster GmbH&lt;/cbc:Name&gt;
+    &lt;cac:FinancialInstitutionBranch&gt;
+      &lt;cbc:ID&gt;COBADEFFXXX&lt;/cbc:ID&gt;
+    &lt;/cac:FinancialInstitutionBranch&gt;
+  &lt;/cac:PayeeFinancialAccount&gt;
+&lt;/cac:PaymentMeans&gt;</code></pre>
+
+          <h2>UN/CEFACT CII (XRechnung CII &amp; ZUGFeRD 2.3): Fehlerhaft vs. korrekt</h2>
+          <p><strong>Fehlerhaft (Verkäufer-IBAN im falschen Konto-Knoten):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SpecifiedTradeSettlementPaymentMeans&gt;
+  &lt;ram:TypeCode&gt;58&lt;/ram:TypeCode&gt;
+  &lt;ram:PayerPartyDebtorFinancialAccount&gt; &lt;!-- FEHLER: Käufer- statt Empfängerkonto --&gt;
+    &lt;ram:IBANID&gt;DE89370400440532013000&lt;/ram:IBANID&gt;
+  &lt;/ram:PayerPartyDebtorFinancialAccount&gt;
+&lt;/ram:SpecifiedTradeSettlementPaymentMeans&gt;</code></pre>
+
+          <p><strong>Korrektes UN/CEFACT CII (<code>PayeePartyCreditorFinancialAccount</code>):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SpecifiedTradeSettlementPaymentMeans&gt;
+  &lt;ram:TypeCode&gt;58&lt;/ram:TypeCode&gt;
+  &lt;ram:PayeePartyCreditorFinancialAccount&gt;
+    &lt;ram:IBANID&gt;DE89370400440532013000&lt;/ram:IBANID&gt;
+    &lt;ram:AccountName&gt;Muster GmbH&lt;/ram:AccountName&gt;
+  &lt;/ram:PayeePartyCreditorFinancialAccount&gt;
+&lt;/ram:SpecifiedTradeSettlementPaymentMeans&gt;</code></pre>
+
+          <div class="callout">
+            <strong>Kreditkarte oder bereits bezahlt?</strong> Bei Kartenzahlung (z.&nbsp;B. Stripe) nutzen Sie Code <code>48</code> ohne Überweisungs-IBAN in <code>BG-17</code>, damit <code>BR-DE-1</code> erfüllt ist und <code>BR-DE-23-a</code> gar nicht erst ausgelöst wird.
+          </div>
+
+          <h2>Automatisch prüfen per CLI &amp; MCP</h2>
+          <p>FacturCheck prüft neben <code>BR-DE-23-a</code> direkt auch die mathematische IBAN-Mod-97-Prüfziffer:</p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <section class="cta-box" aria-label="BR-DE-23-a lokal prüfen">
+            <div>
+              <h2>BG-17 &amp; IBAN Mod-97 jetzt ohne Upload prüfen</h2>
+              <p>Validieren Sie Ihre XRechnung 3.0 oder ZUGFeRD-XML lokal im Browser (100&nbsp;% DSGVO-konform, kein Server-Transfer von Kontodaten).</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Jetzt kostenlos lokal prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu BR-DE-23-a</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Welchen PaymentMeansCode sollte man für SEPA-Überweisungen nutzen?</h3>
+              <p>Nutzen Sie Code <code>58</code> für SEPA-Überweisungen oder <code>30</code> für allgemeine Überweisungen, jeweils zusammen mit der Empfänger-IBAN in <code>BG-17</code>.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Warum schlägt CII XML trotz vorhandener IBAN fehl?</h3>
+              <p>Oft wurde <code>PayerPartyDebtorFinancialAccount</code> statt <code>PayeePartyCreditorFinancialAccount</code> befüllt. Bei Überweisungen muss immer das Empfängerkonto verwendet werden.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Was gilt bei Lastschrift (Code 59)?</h3>
+              <p>Code <code>59</code> erfordert die Lastschriftgruppe <code>BG-19</code> (<code>DirectDebitMandate</code>) samt Gläubiger-Identifikationsnummer (<code>BT-90</code>) und Zahler-IBAN (<code>BT-91</code>).</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-de-1.html">BR-DE-1: Zahlungsanweisungen (BG-16) Pflichtgruppe</a></li>
+            <li><a href="./br-de-18.html">BR-DE-18: Skonto-Syntax in BT-20</a></li>
+            <li><a href="./br-co-25.html">BR-CO-25: Fälligkeitsdatum (BT-9) oder Zahlungsbedingungen (BT-20)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

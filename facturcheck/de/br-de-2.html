@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-DE-2 Verkäuferkontakt Fehler in XRechnung 3.0 beheben (BG-6) | FacturCheck</title>
+    <meta
+      name="description"
+      content="XRechnung-Fehler BR-DE-2 sowie BR-DE-5, BR-DE-6, BR-DE-7, BR-DE-27 und BR-DE-28 (BG-6 Verkäuferkontakt: BT-41 Name, BT-42 Telefon, BT-43 E-Mail) mit UBL 2.1 und CII XML sofort beheben."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/br-de-2.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="BR-DE-2 Verkäuferkontakt Fehler in XRechnung 3.0 beheben (BG-6)" />
+    <meta
+      property="og:description"
+      content="Pflichtgruppe BG-6 (BT-41, BT-42, BT-43) in XRechnung 3.0.2 &amp; ZUGFeRD 2.3 richtig befüllen — inkl. UBL/CII XML-Beispiele und Zero-Upload-Browserprüfung."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/br-de-2.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "BR-DE-2 Verkäuferkontakt Fehler in XRechnung 3.0 beheben (BG-6)",
+            "description": "Lösung für die XRechnung-Regel BR-DE-2 und Begleitregeln BR-DE-5, BR-DE-6, BR-DE-7, BR-DE-27 und BR-DE-28 (BG-6 Verkäuferkontakt) in UBL 2.1 und UN/CEFACT CII.",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/br-de-2.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Welche drei Pflichtfelder verlangt BR-DE-2 im Verkäuferkontakt BG-6?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "BG-6 verlangt zwingend den Kontaktpunkt bzw. Ansprechpartner (BT-41, Regel BR-DE-5), eine Telefonnummer mit mindestens drei Ziffern (BT-42, Regeln BR-DE-6 und BR-DE-27) sowie eine syntaktisch gültige E-Mail-Adresse (BT-43, Regeln BR-DE-7 und BR-DE-28)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Warum reicht ein Bindestrich '-' als Platzhalter in BT-42 nicht aus?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Die XRechnung-Regel BR-DE-27 prüft BT-42 per regulärem Ausdruck auf mindestens drei Ziffern. Platzhalter wie '-', 'k.A.' oder 'n/a' lösen daher eine Validierungswarnung oder Portalablehnung aus."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Muss in BT-41 eine konkrete Person genannt werden?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Nein. In der Praxis und aus Datenschutzgründen genügt eine Funktionsbezeichnung wie 'Debitorenbuchhaltung', 'Rechnungsstelle' oder 'Billing Team', kombiniert mit Sammelrufnummer und Funktionspostfach."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>BR-DE-2</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">XRechnung 3.0.2 (CIUS DE) · <span class="badge badge-fatal">Fatal</span> · BG-6 (BT-41/42/43)</p>
+          <h1>BR-DE-2 Verkäuferkontakt Fehler in XRechnung 3.0 beheben (BG-6)</h1>
+          <div class="legal-meta">Regeltext: <code>[BR-DE-2] Die Gruppe "SELLER CONTACT" (BG-6) muss übermittelt werden.</code></div>
+
+          <p>
+            Während EN&nbsp;16931 und Peppol BIS 3.0 die Gruppe <code>BG-6</code> (Verkäuferkontakt) optional halten, erzwingt XRechnung 3.0.2 für jede Rechnung einen vollständigen Kontaktblock beim Rechnungssteller. Sobald <code>cac:Contact</code> (UBL) oder <code>ram:DefinedTradeContact</code> (CII) fehlt oder unvollständig belegt ist, bricht die KoSIT-Prüfung mit <code>BR-DE-2</code> und seinen fünf Begleitregeln ab.
+          </p>
+
+          <h2>Die 6 zusammengehörigen Regeln rund um BG-6</h2>
+          <ul>
+            <li><code>BR-DE-2</code> (Fatal): Die Gruppe <code>BG-6</code> („SELLER CONTACT“) muss vorhanden sein.</li>
+            <li><code>BR-DE-5</code> (Fatal): <code>BT-41</code> Kontaktname oder Abteilung muss übermittelt werden.</li>
+            <li><code>BR-DE-6</code> (Fatal): <code>BT-42</code> Telefonnummer darf nicht fehlen.</li>
+            <li><code>BR-DE-7</code> (Fatal): <code>BT-43</code> E-Mail-Adresse darf nicht fehlen.</li>
+            <li><code>BR-DE-27</code> (Warnung): <code>BT-42</code> muss mindestens drei Ziffern enthalten (Platzhalter wie <code>-</code> oder <code>n/a</code> schlagen fehl).</li>
+            <li><code>BR-DE-28</code> (Warnung): <code>BT-43</code> muss eine formal gültige E-Mail-Syntax mit <code>@</code> und Domain besitzen.</li>
+          </ul>
+
+          <h2>UBL 2.1: Fehlerhaftes vs. korrektes XML</h2>
+          <p><strong>Fehlerhaft (Platzhalter-Telefonnummer und fehlende E-Mail-Adresse):</strong></p>
+          <pre class="code-block"><code>&lt;cac:AccountingSupplierParty&gt;
+  &lt;cac:Party&gt;
+    ...
+    &lt;cac:Contact&gt;
+      &lt;cbc:Name&gt;Buchhaltung&lt;/cbc:Name&gt;
+      &lt;cbc:Telephone&gt;-&lt;/cbc:Telephone&gt; &lt;!-- FEHLER: weniger als 3 Ziffern (BR-DE-27) --&gt;
+      &lt;!-- FEHLER: cbc:ElectronicMail fehlt (BR-DE-7) --&gt;
+    &lt;/cac:Contact&gt;
+  &lt;/cac:Party&gt;
+&lt;/cac:AccountingSupplierParty&gt;</code></pre>
+
+          <p><strong>Korrektes UBL 2.1 (alle drei Unterfelder in <code>BG-6</code> gültig befüllt):</strong></p>
+          <pre class="code-block"><code>&lt;cac:AccountingSupplierParty&gt;
+  &lt;cac:Party&gt;
+    ...
+    &lt;cac:Contact&gt;
+      &lt;cbc:Name&gt;Debitorenbuchhaltung&lt;/cbc:Name&gt;
+      &lt;cbc:Telephone&gt;+49 30 1234567&lt;/cbc:Telephone&gt;
+      &lt;cbc:ElectronicMail&gt;rechnung@muster-gmbh.de&lt;/cbc:ElectronicMail&gt;
+    &lt;/cac:Contact&gt;
+  &lt;/cac:Party&gt;
+&lt;/cac:AccountingSupplierParty&gt;</code></pre>
+
+          <h2>UN/CEFACT CII (XRechnung CII &amp; ZUGFeRD 2.3): Fehlerhaft vs. korrekt</h2>
+          <p><strong>Fehlerhaft (<code>ram:DefinedTradeContact</code> fehlt in <code>SellerTradeParty</code>):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SellerTradeParty&gt;
+  &lt;ram:Name&gt;Muster GmbH&lt;/ram:Name&gt;
+  &lt;!-- FEHLER: ram:DefinedTradeContact (BG-6) fehlt -&gt; BR-DE-2 --&gt;
+  &lt;ram:PostalTradeAddress&gt;...&lt;/ram:PostalTradeAddress&gt;
+&lt;/ram:SellerTradeParty&gt;</code></pre>
+
+          <p><strong>Korrektes UN/CEFACT CII (<code>DefinedTradeContact</code> vor <code>PostalTradeAddress</code>):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SellerTradeParty&gt;
+  &lt;ram:Name&gt;Muster GmbH&lt;/ram:Name&gt;
+  &lt;ram:DefinedTradeContact&gt;
+    &lt;ram:PersonName&gt;Debitorenbuchhaltung&lt;/ram:PersonName&gt;
+    &lt;ram:TelephoneUniversalCommunication&gt;
+      &lt;ram:CompleteNumber&gt;+49 30 1234567&lt;/ram:CompleteNumber&gt;
+    &lt;/ram:TelephoneUniversalCommunication&gt;
+    &lt;ram:EmailURIUniversalCommunication&gt;
+      &lt;ram:URIID&gt;rechnung@muster-gmbh.de&lt;/ram:URIID&gt;
+    &lt;/ram:EmailURIUniversalCommunication&gt;
+  &lt;/ram:DefinedTradeContact&gt;
+  &lt;ram:PostalTradeAddress&gt;...&lt;/ram:PostalTradeAddress&gt;
+&lt;/ram:SellerTradeParty&gt;</code></pre>
+
+          <div class="callout">
+            <strong>CII-Reihenfolge beachten:</strong> Im CII-Schema steht <code>ram:DefinedTradeContact</code> innerhalb von <code>ram:SellerTradeParty</code> noch vor <code>ram:PostalTradeAddress</code> und <code>ram:URIUniversalCommunication</code>. Eine vertauschte Reihenfolge führt zu XSD-Fehlern.
+          </div>
+
+          <h2>Automatisch prüfen per CLI &amp; MCP</h2>
+          <p>Prüfen Sie alle <code>BG-6</code>-Felder inklusive Telefon- und E-Mail-Muster lokal in CI/CD oder im Editor:</p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <section class="cta-box" aria-label="BR-DE-2 lokal prüfen">
+            <div>
+              <h2>BG-6 Verkäuferkontakt jetzt ohne Upload prüfen</h2>
+              <p>Validieren Sie Ihre XRechnung 3.0 oder ZUGFeRD-2.3-Datei direkt im Browser (100&nbsp;% lokal, DSGVO-konform) oder binden Sie die Hosted API an.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Jetzt kostenlos lokal prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu BR-DE-2</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Welche drei Pflichtfelder verlangt BR-DE-2 im Verkäuferkontakt BG-6?</h3>
+              <p>Erforderlich sind Kontaktname bzw. Abteilung (<code>BT-41</code>), eine Telefonnummer mit mindestens drei Ziffern (<code>BT-42</code>) und eine gültige E-Mail-Adresse (<code>BT-43</code>).</p>
+            </div>
+            <div class="faq-box">
+              <h3>Warum reicht ein Bindestrich „-“ als Platzhalter in BT-42 nicht aus?</h3>
+              <p>Die Begleitregel <code>BR-DE-27</code> verlangt mindestens drei Ziffern im Telefonfeld. Ein Bindestrich oder Text ohne Ziffern schlägt bei der KoSIT-Prüfung fehl.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Muss in BT-41 eine konkrete Einzelperson stehen?</h3>
+              <p>Nein. Eine allgemeine Funktionsbezeichnung wie „Debitorenbuchhaltung“ oder „Rechnungsabteilung“ ist zulässig und in der Praxis datenschutzfreundlicher.</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-de-1.html">BR-DE-1: Zahlungsanweisungen (BG-16) &amp; Skonto</a></li>
+            <li><a href="./br-de-15.html">BR-DE-15: Leitweg-ID &amp; Käuferreferenz (BT-10)</a></li>
+            <li><a href="./br-de-23-a.html">BR-DE-23-a: SEPA-Überweisung &amp; IBAN (BG-17)</a></li>
+            <li><a href="./br-01-bis-16.html">BR-01 bis BR-16: EN 16931 Pflichtfelder-Checkliste</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

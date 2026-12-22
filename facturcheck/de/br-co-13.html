@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-CO-13 Steuerbasis / TaxExclusiveAmount Fehler beheben (BT-109) | FacturCheck</title>
+    <meta
+      name="description"
+      content="EN 16931 Fehler BR-CO-13 in XRechnung 3.0 &amp; ZUGFeRD 2.3 beheben: BT-109 = BT-106 - BT-107 (Nachlässe) + BT-108 (Zuschläge) in UBL 2.1 und UN/CEFACT CII."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/br-co-13.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="BR-CO-13 Steuerbasis / TaxExclusiveAmount Fehler beheben (BT-109)" />
+    <meta
+      property="og:description"
+      content="Dokumentenrabatte (BT-107) und Versandzuschläge (BT-108) korrekt mit BT-109 in UBL 2.1 und CII abstimmen."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/br-co-13.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "BR-CO-13 Steuerbasis / TaxExclusiveAmount Fehler beheben (BT-109)",
+            "description": "Lösung für EN 16931 BR-CO-13 (BT-109 = BT-106 - BT-107 + BT-108) bei Nachlässen und Zuschlägen auf Dokumentenebene in UBL 2.1 und CII.",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/br-co-13.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Wie lautet die Formel hinter BR-CO-13?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "BR-CO-13 prüft mit Null-Toleranz: Gesamtbetrag ohne USt (BT-109) = Summe der Positions-Nettobeträge (BT-106) minus Summe der Nachlässe auf Dokumentenebene (BT-107) plus Summe der Zuschläge auf Dokumentenebene (BT-108)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Warum schlägt BR-CO-13 bei Gutscheincodes oder Versandkosten häufig fehl?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Viele Shopsysteme schreiben zwar einen cac:AllowanceCharge-Block auf Kopfebene in das XML, vergessen aber die Summenfelder AllowanceTotalAmount (BT-107) oder ChargeTotalAmount (BT-108) in LegalMonetaryTotal oder setzen BT-109 fälschlich gleich BT-106."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Welche Begleitregeln greifen bei Nachlässen und Zuschlägen zusätzlich?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Die Summe der einzelnen Dokument-Nachlässe (BG-20) muss BT-107 entsprechen (BR-CO-11), die Summe der Dokument-Zuschläge (BG-21) BT-108 (BR-CO-12), und der Nettobetrag muss zusätzlich in BG-23 Steueraufschlüsselung (BT-116, z. B. BR-S-08) einfließen."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>BR-CO-13</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">EN 16931 Kernregel · <span class="badge badge-fatal">Fatal (Null-Toleranz)</span> · BT-109</p>
+          <h1>BR-CO-13 Steuerbasis / <code>TaxExclusiveAmount</code> Fehler beheben (BT-109)</h1>
+          <div class="legal-meta">Formel: <code>BT-109 = BT-106 - BT-107 (Nachlässe) + BT-108 (Zuschläge)</code></div>
+
+          <p>
+            Sobald eine Rechnung einen Gesamtrabatt auf Auftragsebene (<code>BG-20</code>, z.&nbsp;B. Neukunden-Gutschein) oder einen Zuschlag (<code>BG-21</code>, z.&nbsp;B. Fracht- oder Verpackungspauschale) enthält, müssen diese Summen im Rechnungskopf sauber über <code>BT-107</code> und <code>BT-108</code> auf <code>BT-109</code> (Gesamtbetrag netto ohne USt) übergeleitet werden. Fehlt diese Verknüpfung, bricht <code>BR-CO-13</code> mit Null-Toleranz ab.
+          </p>
+
+          <h2>UBL 2.1: Fehlerhaftes vs. korrektes XML</h2>
+          <p><strong>Fehlerhaft (<code>AllowanceTotalAmount</code> <code>BT-107</code> fehlt in <code>LegalMonetaryTotal</code>):</strong></p>
+          <pre class="code-block"><code>&lt;cac:AllowanceCharge&gt;
+  &lt;cbc:ChargeIndicator&gt;false&lt;/cbc:ChargeIndicator&gt;
+  &lt;cbc:AllowanceChargeReason&gt;Auftragsrabatt&lt;/cbc:AllowanceChargeReason&gt;
+  &lt;cbc:Amount currencyID="EUR"&gt;10.00&lt;/cbc:Amount&gt;
+  &lt;cac:TaxCategory&gt;&lt;cbc:ID&gt;S&lt;/cbc:ID&gt;&lt;cbc:Percent&gt;19.00&lt;/cbc:Percent&gt;&lt;cac:TaxScheme&gt;&lt;cbc:ID&gt;VAT&lt;/cbc:ID&gt;&lt;/cac:TaxScheme&gt;&lt;/cac:TaxCategory&gt;
+&lt;/cac:AllowanceCharge&gt;
+&lt;cac:LegalMonetaryTotal&gt;
+  &lt;cbc:LineExtensionAmount currencyID="EUR"&gt;100.00&lt;/cbc:LineExtensionAmount&gt;
+  &lt;cbc:TaxExclusiveAmount currencyID="EUR"&gt;90.00&lt;/cbc:TaxExclusiveAmount&gt;
+  &lt;!-- FEHLER: cbc:AllowanceTotalAmount (10.00) fehlt -&gt; BR-CO-13 &amp; BR-CO-11 --&gt;
+&lt;/cac:LegalMonetaryTotal&gt;</code></pre>
+
+          <p><strong>Korrektes UBL 2.1 (<code>BT-106 = 100.00</code>, <code>BT-107 = 10.00</code>, <code>BT-109 = 90.00</code>):</strong></p>
+          <pre class="code-block"><code>&lt;cac:LegalMonetaryTotal&gt;
+  &lt;cbc:LineExtensionAmount currencyID="EUR"&gt;100.00&lt;/cbc:LineExtensionAmount&gt;
+  &lt;cbc:TaxExclusiveAmount currencyID="EUR"&gt;90.00&lt;/cbc:TaxExclusiveAmount&gt;
+  &lt;cbc:TaxInclusiveAmount currencyID="EUR"&gt;107.10&lt;/cbc:TaxInclusiveAmount&gt;
+  &lt;cbc:AllowanceTotalAmount currencyID="EUR"&gt;10.00&lt;/cbc:AllowanceTotalAmount&gt;
+  &lt;cbc:PayableAmount currencyID="EUR"&gt;107.10&lt;/cbc:PayableAmount&gt;
+&lt;/cac:LegalMonetaryTotal&gt;</code></pre>
+
+          <h2>UN/CEFACT CII (XRechnung CII &amp; ZUGFeRD 2.3): Fehlerhaft vs. korrekt</h2>
+          <p><strong>Fehlerhaft (Frachtzuschlag <code>15.00</code> nicht in <code>ChargeTotalAmount</code> / <code>TaxBasisTotalAmount</code> erfasst):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;
+  &lt;ram:LineTotalAmount&gt;100.00&lt;/ram:LineTotalAmount&gt;
+  &lt;ram:TaxBasisTotalAmount&gt;100.00&lt;/ram:TaxBasisTotalAmount&gt; &lt;!-- FEHLER: 15.00 Zuschlag fehlt -&gt; BR-CO-13 --&gt;
+&lt;/ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;</code></pre>
+
+          <p><strong>Korrektes UN/CEFACT CII (mit Zuschlag <code>15.00</code> und Rabatt <code>10.00</code>):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;
+  &lt;ram:LineTotalAmount&gt;100.00&lt;/ram:LineTotalAmount&gt;
+  &lt;ram:ChargeTotalAmount&gt;15.00&lt;/ram:ChargeTotalAmount&gt;
+  &lt;ram:AllowanceTotalAmount&gt;10.00&lt;/ram:AllowanceTotalAmount&gt;
+  &lt;ram:TaxBasisTotalAmount&gt;105.00&lt;/ram:TaxBasisTotalAmount&gt;
+  &lt;ram:TaxTotalAmount currencyID="EUR"&gt;19.95&lt;/ram:TaxTotalAmount&gt;
+  &lt;ram:GrandTotalAmount&gt;124.95&lt;/ram:GrandTotalAmount&gt;
+  &lt;ram:DuePayableAmount&gt;124.95&lt;/ram:DuePayableAmount&gt;
+&lt;/ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;</code></pre>
+
+          <div class="callout">
+            <strong>Denken Sie auch an BG-23:</strong> Dokumentenrabatte und -zuschläge müssen immer einer Steuerkategorie (<code>S</code>, <code>Z</code>, <code>E</code> etc.) zugeordnet werden und in <code>BT-116</code> (Bemessungsgrundlage) einfließen, sonst folgt unmittelbar <code>BR-S-08</code>.
+          </div>
+
+          <h2>Automatisch prüfen per CLI &amp; MCP</h2>
+          <p>FacturCheck prüft Nachlässe, Zuschläge und alle abhängigen USt-Basen in ganzen Cent:</p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <section class="cta-box" aria-label="BR-CO-13 lokal prüfen">
+            <div>
+              <h2>Rabatte, Zuschläge &amp; Steuerbasis lokal prüfen</h2>
+              <p>Testen Sie Ihre E-Rechnung mit Gutscheinen oder Versandkosten lokal im Browser — 100&nbsp;% ohne Upload.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Jetzt kostenlos lokal prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu BR-CO-13</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Wie lautet die Formel hinter BR-CO-13?</h3>
+              <p><code>BT-109 = BT-106 - BT-107 + BT-108</code> (Positions-Nettosumme minus Dokument-Nachlässe plus Dokument-Zuschläge).</p>
+            </div>
+            <div class="faq-box">
+              <h3>Zählen Positionsrabatte in BT-107?</h3>
+              <p>Nein. Rabatte auf Zeilenebene mindern direkt den Positions-Nettobetrag <code>BT-131</code>. Nur Rabatte auf Dokumentenebene (<code>BG-20</code>) gehören in <code>BT-107</code>.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Muss ein leeres AllowanceTotalAmount 0.00 geschrieben werden?</h3>
+              <p>Wenn es keine Dokumentenrabatte gibt, können Sie <code>AllowanceTotalAmount</code> komplett weglassen (die Regel behandelt fehlende Werte als <code>0</code>).</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-co-10.html">BR-CO-10: Summe der Positions-Nettobeträge (BT-106)</a></li>
+            <li><a href="./br-s-08.html">BR-S-08: Umsatzsteuer-Aufschlüsselung 19 % / 7 % (BG-23)</a></li>
+            <li><a href="./br-co-14.html">BR-CO-14: Umsatzsteuer-Gesamtbetrag (BT-110)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

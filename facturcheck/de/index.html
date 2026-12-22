@@ -291,8 +291,52 @@
           </div>
 
           <p style="margin-top:16px;font-size:14.5px;color:var(--ink-muted);">
-            Alle 15 häufigsten EN 16931 &amp; XRechnung-Fehlercodes (inkl. <code>BR-DE-21</code> <code>noScenarioMatched</code>, <code>BR-DE-18</code> Skonto-Syntax und <code>BR-DE-23-a</code> IBAN) finden Sie im <a href="../errors/">EN 16931 Fehler-Referenzcenter (EN)</a>.
+            Alle 20 deutschen XRechnung-, ZUGFeRD- &amp; Peppol-Leitfäden sowie den neuen <a href="../peppol-3-1-migration/">Peppol BIS 3.1.0 Migration-Check (22.02.2027)</a> finden Sie im Verzeichnis direkt unterhalb &mdash; oder englischsprachig im <a href="../errors/">EN 16931 Fehler-Referenzcenter</a>.
           </p>
+
+          <div class="two-col" style="margin-top:22px;">
+            <article class="card">
+              <div class="card-kicker">XRechnung 3.0.2 CIUS (DE)</div>
+              <h3>Deutsche Pflichtregeln (<code>BR-DE-*</code>)</h3>
+              <ul class="feature-list">
+                <li><a href="./br-de-1.html"><code>BR-DE-1</code>: Zahlungsanweisungen (BG-16)</a></li>
+                <li><a href="./br-de-2.html"><code>BR-DE-2</code>: Verkäuferkontakt (BG-6: BT-41/42/43)</a></li>
+                <li><a href="./br-de-15.html"><code>BR-DE-15</code>: Leitweg-ID &amp; Käuferreferenz (BT-10)</a></li>
+                <li><a href="./br-de-17.html"><code>BR-DE-17</code>: Rechnungsart-Code Subset (BT-3)</a></li>
+                <li><a href="./br-de-18.html"><code>BR-DE-18</code>: Skonto-Syntax Format (BT-20)</a></li>
+                <li><a href="./br-de-21.html"><code>BR-DE-21</code>: Specification Identifier / noScenarioMatched (BT-24)</a></li>
+                <li><a href="./br-de-23-a.html"><code>BR-DE-23-a</code>: SEPA-Überweisung &amp; IBAN (BG-17 / BT-84)</a></li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-kicker">EN 16931 Summen, USt &amp; Pflichtfelder</div>
+              <h3>Rechen- &amp; Basisregeln (<code>BR-CO-*</code> / <code>BR-*</code>)</h3>
+              <ul class="feature-list">
+                <li><a href="./br-01-bis-16.html"><code>BR-01 bis BR-16</code>: EN 16931 Pflichtfelder-Checkliste</a></li>
+                <li><a href="./br-co-10.html"><code>BR-CO-10</code>: Summe Positions-Nettobeträge (BT-106)</a></li>
+                <li><a href="./br-co-13.html"><code>BR-CO-13</code>: Steuerbasis / TaxExclusiveAmount (BT-109)</a></li>
+                <li><a href="./br-co-14.html"><code>BR-CO-14</code>: Umsatzsteuer-Gesamtbetrag (BT-110)</a></li>
+                <li><a href="./br-co-15.html"><code>BR-CO-15</code>: Bruttobetrag 1-Cent-Rundung (BT-112)</a></li>
+                <li><a href="./br-co-16.html"><code>BR-CO-16</code>: Zahlbetrag &amp; Anzahlung (BT-115 / BT-113)</a></li>
+                <li><a href="./br-co-25.html"><code>BR-CO-25</code>: Fälligkeitsdatum (BT-9) / Bedingungen (BT-20)</a></li>
+                <li><a href="./br-s-08.html"><code>BR-S-08</code>: Umsatzsteuer-Aufschlüsselung 19 % / 7 % (BG-23)</a></li>
+              </ul>
+            </article>
+          </div>
+
+          <article class="card" style="margin-top:20px;">
+            <div class="card-kicker">Peppol BIS, ZUGFeRD 2.3 &amp; Infrastruktur</div>
+            <h3>Peppol-Regeln, ZUGFeRD-Profile, Sicherheit &amp; Migration 2027</h3>
+            <ul class="feature-list">
+              <li><a href="./peppol-en16931-r001.html"><code>PEPPOL-EN16931-R001</code>: Geschäftsprozess ProfileID fehlt (BT-23)</a></li>
+              <li><a href="./peppol-en16931-r120.html"><code>PEPPOL-EN16931-R120</code>: Zeilen-Nettobetrag &amp; Stripe-Proration (BT-131)</a></li>
+              <li><a href="./zugferd-2-3-xml-pruefen.html"><code>ZUGFeRD 2.3</code>: Factur-X 1.07 XML lokal prüfen ohne Upload</a></li>
+              <li><a href="./sec-xxe-01.html"><code>SEC-XXE-01</code>: DSGVO-sicher &amp; XXE-gehärtet lokal prüfen</a></li>
+              <li><a href="./kosit-validator-alternative.html"><code>KoSIT Alternative</code>: XRechnung ohne Java via Browser, CLI &amp; MCP prüfen</a></li>
+              <li><a href="../peppol-3-1-migration/"><strong>Peppol BIS 3.1.0 Regression-Check (Stichtag 22.02.2027)</strong></a> &mdash; Templates finden, die unter 3.0 bestehen, aber unter 3.1.0 brechen</li>
+            </ul>
+          </article>
         </div>
       </section>
 

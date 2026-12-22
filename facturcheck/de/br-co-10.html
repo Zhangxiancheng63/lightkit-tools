@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-CO-10 Summe der Positions-Nettobeträge Fehler beheben (BT-106 = Summe BT-131) | FacturCheck</title>
+    <meta
+      name="description"
+      content="EN 16931 Fehler BR-CO-10 in XRechnung 3.0 &amp; ZUGFeRD 2.3 beheben: Null-Toleranz-Abweichung zwischen LineExtensionAmount (BT-106) und der Summe aller Positions-Nettobeträge (BT-131)."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/br-co-10.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="BR-CO-10 Summe der Positions-Nettobeträge Fehler beheben (BT-106)" />
+    <meta
+      property="og:description"
+      content="Warum 1-Cent-Abweichungen bei 3-stelligen Einzelpreisen BR-CO-10 auslösen — mit UBL 2.1 und CII XML-Korrektur."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/br-co-10.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout-danger { background: var(--danger-soft); border: 1px solid #e4b5b5; border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "BR-CO-10 Summe der Positions-Nettobeträge Fehler beheben (BT-106 = Summe BT-131)",
+            "description": "Ursachen und deterministische Cent-Lösung für EN-16931-Regel BR-CO-10 in UBL 2.1 und UN/CEFACT CII.",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/br-co-10.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Hat BR-CO-10 eine Rundungstoleranz von 0,01 oder 0,02 Euro?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Nein. BR-CO-10 prüft mit Null-Toleranz. BT-106 (Summe der Positions-Nettobeträge) muss exakt auf den Cent mit der Summe der im XML serialisierten BT-131-Zeilenbeträge übereinstimmen."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Warum entsteht der 1-Cent-Versatz bei Stunden- oder Verbrauchsabrechnungen?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Viele ERPs summieren zuerst die ungerundeten Zeilenwerte (z. B. 10,006 + 10,006 = 20,012 -> 20,01) für den Rechnungskopf, während jede einzelne Zeile gemäß BR-DEC-23 auf zwei Nachkommastellen gerundet wird (10,01 + 10,01 = 20,02)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Wie vermeidet man BR-CO-10 in JavaScript, Python oder Java?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Runden Sie jede Rechnungsposition BT-131 zuerst auf ganze Euro-Cent (Integer-Cent oder Decimal mit 2 Stellen) und bilden Sie BT-106 ausschließlich als Summe dieser bereits gerundeten Zeilenwerte."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>BR-CO-10</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">EN 16931 Kernregel · <span class="badge badge-fatal">Fatal (Null-Toleranz)</span> · BT-106</p>
+          <h1>BR-CO-10 Summe der Positions-Nettobeträge Fehler beheben (BT-106)</h1>
+          <div class="legal-meta">Regeltext: <code>[BR-CO-10]-Sum of Invoice line net amount (BT-106) = &Sigma; Invoice line net amount (BT-131).</code></div>
+
+          <p>
+            <code>BR-CO-10</code> erzwingt exakte Gleichheit zwischen der Summe aller Positions-Nettobeträge im Rechnungskopf (<code>BT-106</code>) und der Summe der einzelnen Positions-Nettobeträge (<code>BT-131</code>). Anders als auf Zeilenebene (<code>PEPPOL-EN16931-R120</code> mit &plusmn;0,02 Toleranz) kennt <code>BR-CO-10</code> keinerlei Rundungsspielraum: Schon <code>0,01&nbsp;&euro;</code> Differenz führt zur Ablehnung.
+          </p>
+
+          <div class="callout-danger">
+            <strong>Klassisches Rechenbeispiel:</strong> Position&nbsp;1 berechnet intern <code>10,006</code> &rarr; serialisiert als <code>10.01</code>. Position&nbsp;2 berechnet <code>10,006</code> &rarr; serialisiert als <code>10.01</code>. Addiert das ERP ungerundet (<code>20,012 &rarr; 20.01</code>) für <code>BT-106</code>, prüft Schematron <code>10.01 + 10.01 = 20.02 &ne; 20.01</code> &rarr; <strong>Fatal BR-CO-10</strong>.
+          </div>
+
+          <h2>UBL 2.1: Fehlerhaftes vs. korrektes XML</h2>
+          <p><strong>Fehlerhaft (<code>LineExtensionAmount</code> summiert ungerundete Werte):</strong></p>
+          <pre class="code-block"><code>&lt;cac:LegalMonetaryTotal&gt;
+  &lt;cbc:LineExtensionAmount currencyID="EUR"&gt;20.01&lt;/cbc:LineExtensionAmount&gt; &lt;!-- FEHLER: 10.01 + 10.01 = 20.02 --&gt;
+  &lt;cbc:TaxExclusiveAmount currencyID="EUR"&gt;20.01&lt;/cbc:TaxExclusiveAmount&gt;
+  ...
+&lt;/cac:LegalMonetaryTotal&gt;</code></pre>
+
+          <p><strong>Korrektes UBL 2.1 (<code>BT-106</code> als exakte Summe der gerundeten <code>BT-131</code>-Zeilen):</strong></p>
+          <pre class="code-block"><code>&lt;cac:LegalMonetaryTotal&gt;
+  &lt;cbc:LineExtensionAmount currencyID="EUR"&gt;20.02&lt;/cbc:LineExtensionAmount&gt;
+  &lt;cbc:TaxExclusiveAmount currencyID="EUR"&gt;20.02&lt;/cbc:TaxExclusiveAmount&gt;
+  &lt;cbc:TaxInclusiveAmount currencyID="EUR"&gt;23.82&lt;/cbc:TaxInclusiveAmount&gt;
+  &lt;cbc:PayableAmount currencyID="EUR"&gt;23.82&lt;/cbc:PayableAmount&gt;
+&lt;/cac:LegalMonetaryTotal&gt;</code></pre>
+
+          <h2>UN/CEFACT CII (XRechnung CII &amp; ZUGFeRD 2.3): Fehlerhaft vs. korrekt</h2>
+          <p><strong>Fehlerhaft (Kopfsumme <code>LineTotalAmount</code> weicht von Zeilensumme ab):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;
+  &lt;ram:LineTotalAmount&gt;20.01&lt;/ram:LineTotalAmount&gt; &lt;!-- FEHLER: BR-CO-10 --&gt;
+  &lt;ram:TaxBasisTotalAmount&gt;20.01&lt;/ram:TaxBasisTotalAmount&gt;
+&lt;/ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;</code></pre>
+
+          <p><strong>Korrektes UN/CEFACT CII (Summe der gerundeten Zeilen-<code>LineTotalAmount</code>):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;
+  &lt;ram:LineTotalAmount&gt;20.02&lt;/ram:LineTotalAmount&gt;
+  &lt;ram:TaxBasisTotalAmount&gt;20.02&lt;/ram:TaxBasisTotalAmount&gt;
+  &lt;ram:TaxTotalAmount currencyID="EUR"&gt;3.80&lt;/ram:TaxTotalAmount&gt;
+  &lt;ram:GrandTotalAmount&gt;23.82&lt;/ram:GrandTotalAmount&gt;
+  &lt;ram:DuePayableAmount&gt;23.82&lt;/ram:DuePayableAmount&gt;
+&lt;/ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;</code></pre>
+
+          <h2>Automatisch prüfen per CLI &amp; MCP</h2>
+          <p>FacturCheck rechnet <code>BT-131</code>, <code>BT-106</code>, <code>BT-109</code>, <code>BT-112</code> und <code>BT-115</code> in exakten ganzen Euro-Cent:</p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <section class="cta-box" aria-label="BR-CO-10 lokal prüfen">
+            <div>
+              <h2>Zeilen- &amp; Kopfsummen Cent-genau lokal prüfen</h2>
+              <p>Finden Sie 0,01-&euro;-Rundungsfehler in XRechnung und ZUGFeRD sofort im Browser ohne Datei-Upload.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Jetzt kostenlos lokal prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu BR-CO-10</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Hat BR-CO-10 eine Rundungstoleranz?</h3>
+              <p>Nein. <code>BT-106</code> muss auf den Cent genau mit der Summe der serialisierten <code>BT-131</code>-Beträge übereinstimmen.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Warum tritt BR-CO-10 oft bei Nachkommastellen im Einzelpreis auf?</h3>
+              <p>Wenn Einzelpreise drei oder vier Dezimalstellen haben (z.&nbsp;B. Strom-, Gas- oder SaaS-Nutzungspreise), weicht die Summe der gerundeten Zeilen von der gerundeten ungerundeten Gesamtsumme ab.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Wie löst man BR-CO-10 sauber im Code?</h3>
+              <p>Berechnen und runden Sie jede Zeile <code>BT-131</code> zuerst auf 2 Nachkommastellen (Integer-Cent) und addieren Sie anschließend ausschließlich die bereits gerundeten Zeilenbeträge.</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./peppol-en16931-r120.html">PEPPOL-EN16931-R120: Zeilen-Nettobetrag &amp; Stripe Proration</a></li>
+            <li><a href="./br-co-13.html">BR-CO-13: Steuerbasis / TaxExclusiveAmount (BT-109)</a></li>
+            <li><a href="./br-co-15.html">BR-CO-15: Bruttobetrag 1-Cent-Rundung (BT-112)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

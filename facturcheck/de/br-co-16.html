@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-CO-16 Zahlbetrag / PayableAmount Fehler beheben (BT-115 &amp; BT-113 Anzahlung) | FacturCheck</title>
+    <meta
+      name="description"
+      content="EN 16931 Fehler BR-CO-16 in XRechnung 3.0 &amp; ZUGFeRD 2.3 beheben: BT-115 = BT-112 - BT-113 (Anzahlung/PrepaidAmount) + BT-114 (Rundungsbetrag) in UBL 2.1 und CII."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/br-co-16.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="BR-CO-16 Zahlbetrag / PayableAmount Fehler beheben (BT-115)" />
+    <meta
+      property="og:description"
+      content="Geleistete Anzahlungen über BT-113 PrepaidAmount richtig abziehen und BR-CO-16 in Schlussrechnungen ohne Ablehnung lösen."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/br-co-16.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "BR-CO-16 Zahlbetrag / PayableAmount Fehler beheben (BT-115 & BT-113 Anzahlung)",
+            "description": "Wie der Fehler BR-CO-16 bei Anzahlungen (BT-113 PrepaidAmount) und Endrechnungen in UBL 2.1 und UN/CEFACT CII exakt behoben wird.",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/br-co-16.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Wie lautet die exakte Formel für den Zahlbetrag BT-115 (BR-CO-16)?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "BT-115 (Fälliger Zahlbetrag / PayableAmount) = Gesamtbetrag mit USt (BT-112) minus bereits geleisteter Betrag / Anzahlung (BT-113) plus Rundungsbetrag (BT-114)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Warum schlägt BR-CO-16 bei bereits bezahlten Rechnungen oder Anzahlungen fehl?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Wenn bereits eine Anzahlung von z. B. 50,00 EUR geleistet wurde oder die Rechnung per Kreditkarte schon bezahlt ist, schreiben viele ERPs einfach 69,00 EUR oder 0,00 EUR in PayableAmount (BT-115), ohne den abgezogenen Betrag in PrepaidAmount (BT-113) auszuweisen."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Was passiert bei BT-115 = 0.00 in Verbindung mit BR-CO-25?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ist der Zahlbetrag BT-115 gleich 0.00 (weil BT-113 = BT-112 bereits vollständig bezahlt wurde), greift die Pflicht für Fälligkeitsdatum oder Zahlungsbedingungen aus BR-CO-25 nicht, weil BT-115 nicht größer als 0 ist."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>BR-CO-16</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">EN 16931 Kernregel · <span class="badge badge-fatal">Fatal (Null-Toleranz)</span> · BT-115</p>
+          <h1>BR-CO-16 Zahlbetrag / <code>PayableAmount</code> Fehler beheben (BT-115)</h1>
+          <div class="legal-meta">Formel: <code>BT-115 = BT-112 - BT-113 (bereits gezahlt) + BT-114 (Rundung)</code></div>
+
+          <p>
+            <code>BR-CO-16</code> überwacht mit Null-Toleranz den Restzahlbetrag einer E-Rechnung (<code>BT-115</code>). Häufig tritt der Fehler bei Schlussrechnungen mit abgezogenen Anzahlungen oder bei bereits online bezahlten Rechnungen auf, wenn der Generator <code>PrepaidAmount</code> (<code>BT-113</code>) vergisst oder <code>PayableAmount</code> hart auf <code>0.00</code> setzt.
+          </p>
+
+          <h2>Zwei häufige Fehlerquellen</h2>
+          <ol>
+            <li><strong>Anzahlung abgezogen, aber <code>BT-113</code> weggelassen:</strong> Bruttobetrag ist <code>119.00</code>, Anzahlung war <code>50.00</code>, Zahlbetrag wird als <code>69.00</code> ausgegeben &mdash; ohne <code>&lt;cbc:PrepaidAmount&gt;50.00&lt;/cbc:PrepaidAmount&gt;</code> scheitert <code>BR-CO-16</code>. (Auch das BMF-Schreiben zur E-Rechnung hebt <code>BT-113</code> für Endrechnungen ausdrücklich hervor.)</li>
+            <li><strong>PayableAmount bei Kartenzahlung auf <code>0.00</code> gesetzt ohne <code>BT-113</code>:</strong> Ist eine Rechnung von <code>119.00</code> bereits bezahlt, muss entweder <code>PrepaidAmount = 119.00</code> neben <code>PayableAmount = 0.00</code> stehen, oder <code>PayableAmount = 119.00</code> bleiben.</li>
+          </ol>
+
+          <h2>UBL 2.1: Fehlerhaftes vs. korrektes XML</h2>
+          <p><strong>Fehlerhaft (Anzahlung von <code>50.00</code> abgezogen ohne <code>PrepaidAmount</code>):</strong></p>
+          <pre class="code-block"><code>&lt;cac:LegalMonetaryTotal&gt;
+  &lt;cbc:LineExtensionAmount currencyID="EUR"&gt;100.00&lt;/cbc:LineExtensionAmount&gt;
+  &lt;cbc:TaxExclusiveAmount currencyID="EUR"&gt;100.00&lt;/cbc:TaxExclusiveAmount&gt;
+  &lt;cbc:TaxInclusiveAmount currencyID="EUR"&gt;119.00&lt;/cbc:TaxInclusiveAmount&gt;
+  &lt;!-- FEHLER: cbc:PrepaidAmount fehlt -&gt; 119.00 != 69.00 (BR-CO-16) --&gt;
+  &lt;cbc:PayableAmount currencyID="EUR"&gt;69.00&lt;/cbc:PayableAmount&gt;
+&lt;/cac:LegalMonetaryTotal&gt;</code></pre>
+
+          <p><strong>Korrektes UBL 2.1 (<code>BT-113 = 50.00</code> explizit gesetzt):</strong></p>
+          <pre class="code-block"><code>&lt;cac:LegalMonetaryTotal&gt;
+  &lt;cbc:LineExtensionAmount currencyID="EUR"&gt;100.00&lt;/cbc:LineExtensionAmount&gt;
+  &lt;cbc:TaxExclusiveAmount currencyID="EUR"&gt;100.00&lt;/cbc:TaxExclusiveAmount&gt;
+  &lt;cbc:TaxInclusiveAmount currencyID="EUR"&gt;119.00&lt;/cbc:TaxInclusiveAmount&gt;
+  &lt;cbc:PrepaidAmount currencyID="EUR"&gt;50.00&lt;/cbc:PrepaidAmount&gt;
+  &lt;cbc:PayableAmount currencyID="EUR"&gt;69.00&lt;/cbc:PayableAmount&gt;
+&lt;/cac:LegalMonetaryTotal&gt;</code></pre>
+
+          <h2>UN/CEFACT CII (XRechnung CII &amp; ZUGFeRD 2.3): Fehlerhaft vs. korrekt</h2>
+          <p><strong>Fehlerhaft (<code>TotalPrepaidAmount</code> fehlt bei Teilzahlung):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;
+  &lt;ram:LineTotalAmount&gt;100.00&lt;/ram:LineTotalAmount&gt;
+  &lt;ram:TaxBasisTotalAmount&gt;100.00&lt;/ram:TaxBasisTotalAmount&gt;
+  &lt;ram:TaxTotalAmount currencyID="EUR"&gt;19.00&lt;/ram:TaxTotalAmount&gt;
+  &lt;ram:GrandTotalAmount&gt;119.00&lt;/ram:GrandTotalAmount&gt;
+  &lt;ram:DuePayableAmount&gt;69.00&lt;/ram:DuePayableAmount&gt; &lt;!-- FEHLER: BR-CO-16 --&gt;
+&lt;/ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;</code></pre>
+
+          <p><strong>Korrektes UN/CEFACT CII (<code>TotalPrepaidAmount</code> vor <code>DuePayableAmount</code>):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;
+  &lt;ram:LineTotalAmount&gt;100.00&lt;/ram:LineTotalAmount&gt;
+  &lt;ram:TaxBasisTotalAmount&gt;100.00&lt;/ram:TaxBasisTotalAmount&gt;
+  &lt;ram:TaxTotalAmount currencyID="EUR"&gt;19.00&lt;/ram:TaxTotalAmount&gt;
+  &lt;ram:GrandTotalAmount&gt;119.00&lt;/ram:GrandTotalAmount&gt;
+  &lt;ram:TotalPrepaidAmount&gt;50.00&lt;/ram:TotalPrepaidAmount&gt;
+  &lt;ram:DuePayableAmount&gt;69.00&lt;/ram:DuePayableAmount&gt;
+&lt;/ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;</code></pre>
+
+          <div class="callout">
+            <strong>Kassenrundung in BT-114:</strong> In Ländern mit 5-Cent-Barzahlungsrundung wird die Differenz in <code>PayableRoundingAmount</code> (<code>BT-114</code>, CII <code>RoundingAmount</code>) abgebildet, sodass die Identität <code>BT-115 = BT-112 - BT-113 + BT-114</code> exakt aufgeht.
+          </div>
+
+          <h2>Automatisch prüfen per CLI &amp; MCP</h2>
+          <p>FacturCheck verifiziert alle Summengleichungen von <code>BT-106</code> bis <code>BT-115</code> in ganzen Euro-Cent:</p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <section class="cta-box" aria-label="BR-CO-16 lokal prüfen">
+            <div>
+              <h2>Schlussrechnungen &amp; Anzahlungen lokal prüfen</h2>
+              <p>Testen Sie <code>BT-112</code>, <code>BT-113</code> und <code>BT-115</code> direkt im Browser ohne Upload (100&nbsp;% DSGVO-konform).</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Jetzt kostenlos lokal prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu BR-CO-16</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Wie lautet die Formel für BR-CO-16?</h3>
+              <p><code>BT-115 = BT-112 - BT-113 + BT-114</code> (Bruttogesamtbetrag minus bereits gezahlter Betrag plus Rundungsbetrag).</p>
+            </div>
+            <div class="faq-box">
+              <h3>Wie bilde ich eine bereits per Stripe oder PayPal bezahlte Rechnung ab?</h3>
+              <p>Setzen Sie <code>BT-113 = BT-112</code> und <code>BT-115 = 0.00</code>, oder übermitteln Sie den vollen Zahlbetrag in <code>BT-115</code> mit Hinweis in <code>BT-20</code> und <code>PaymentMeansCode = 48</code>.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Gilt BR-CO-16 auch für Gutschriften (Code 381)?</h3>
+              <p>Ja. Auch bei einer Gutschrift müssen die Beträge in <code>LegalMonetaryTotal</code> bzw. <code>SpecifiedTradeSettlementHeaderMonetarySummation</code> dieser Gleichung ohne Toleranz genügen.</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-co-15.html">BR-CO-15: Bruttobetrag 1-Cent-Rundung (BT-112)</a></li>
+            <li><a href="./br-co-25.html">BR-CO-25: Fälligkeitsdatum (BT-9) oder Zahlungsbedingungen (BT-20)</a></li>
+            <li><a href="./br-de-1.html">BR-DE-1: Zahlungsanweisungen (BG-16)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

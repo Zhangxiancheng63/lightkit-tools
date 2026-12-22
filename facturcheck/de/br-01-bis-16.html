@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EN 16931 Pflichtfelder BR-01 bis BR-16 Checkliste (E-Rechnung 2027) | FacturCheck</title>
+    <meta
+      name="description"
+      content="Alle 16 EN-16931-Grundregeln BR-01 bis BR-16 auf einen Blick: Pflichtfelder für XRechnung 3.0 &amp; ZUGFeRD 2.3 (E-Rechnung 2027 B2B Pflicht) mit UBL 2.1 und CII XML-Gerüst."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/br-01-bis-16.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="EN 16931 Pflichtfelder BR-01 bis BR-16 Schnell-Checkliste (E-Rechnung 2027)" />
+    <meta
+      property="og:description"
+      content="Komplette Übersicht von BR-01 bis BR-16 mit BT/BG-Feldnummern, UBL 2.1 &amp; CII Mapping und kostenlosem Browser-Validator ohne Upload."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/br-01-bis-16.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "EN 16931 Pflichtfelder BR-01 bis BR-16 Schnell-Checkliste für E-Rechnung 2027",
+            "description": "Referenztabelle aller 16 zentralen Strukturregeln BR-01 bis BR-16 der EN 16931 samt BT/BG-Codes sowie fehlerhaften und korrekten UBL/CII XML-Beispielen.",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/br-01-bis-16.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Gelten BR-01 bis BR-16 für XRechnung und ZUGFeRD gleichermaßen?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ja. BR-01 bis BR-16 sind die verbindlichen Basisregeln der europäischen Kernnorm EN 16931. Sie gelten ausnahmslos für XRechnung 3.0, ZUGFeRD 2.3 (ab Profil EN 16931), Factur-X 1.07 und Peppol BIS Billing 3.0."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Welche XRechnung-Regeln kommen in Deutschland zusätzlich zu BR-01 bis BR-16 hinzu?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "XRechnung verschärft die Basisnorm um die BR-DE-* Regeln, insbesondere BT-10 Käuferreferenz / Leitweg-ID (BR-DE-15), BG-6 Verkäuferkontakt (BR-DE-2) und BG-16 Zahlungsanweisungen (BR-DE-1)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Was passiert, wenn bei Adressen nur der Ländercode (BR-09 / BR-11) fehlt?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Selbst wenn Straße und Ort eingetragen sind, bricht der Validator ohne ISO-3166-1-Alpha-2-Ländercode (z. B. DE) in BT-40 (Verkäufer) oder BT-55 (Käufer) mit BR-09 bzw. BR-11 fatal ab."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>BR-01 bis BR-16</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">EN 16931 Basisnorm · <span class="badge badge-fatal">Fatal</span> · E-Rechnung 2027</p>
+          <h1>EN 16931 Pflichtfelder <code>BR-01</code> bis <code>BR-16</code> Schnell-Checkliste</h1>
+          <div class="legal-meta">Gilt für alle EN-16931-Rechnungen: XRechnung 3.0, ZUGFeRD 2.3 (ab EN 16931), Factur-X 1.07, Peppol BIS 3.0</div>
+
+          <p>
+            Bevor länderspezifische CIUS-Regeln wie <code>BR-DE-15</code> greifen, muss jede elektronische Rechnung für die <strong>E-Rechnungspflicht 2027</strong> die 16 fundamentalen Anwesenheitsregeln (<code>BR-01</code> bis <code>BR-16</code>) der EN&nbsp;16931 erfüllen. Fehlt eines dieser Elemente, lehnt jeder Validator die Datei sofort als fatal fehlerhaft ab.
+          </p>
+
+          <div class="table-wrap" style="margin-top:16px;">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Regel</th>
+                  <th>BT / BG Feld</th>
+                  <th>Pflichtinhalt</th>
+                  <th>UBL 2.1 / CII Element</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>BR-01</code></td><td><code>BT-24</code></td><td>Spezifikationskennung</td><td><code>cbc:CustomizationID</code> / <code>GuidelineSpecifiedDocumentContextParameter/ID</code></td></tr>
+                <tr><td><code>BR-02</code></td><td><code>BT-1</code></td><td>Rechnungsnummer</td><td><code>cbc:ID</code> / <code>ExchangedDocument/ID</code></td></tr>
+                <tr><td><code>BR-03</code></td><td><code>BT-2</code></td><td>Ausstellungsdatum</td><td><code>cbc:IssueDate</code> / <code>IssueDateTime</code></td></tr>
+                <tr><td><code>BR-04</code></td><td><code>BT-3</code></td><td>Rechnungsart-Code (z.&nbsp;B. <code>380</code>)</td><td><code>cbc:InvoiceTypeCode</code> / <code>ExchangedDocument/TypeCode</code></td></tr>
+                <tr><td><code>BR-05</code></td><td><code>BT-5</code></td><td>Rechnungswährung (z.&nbsp;B. <code>EUR</code>)</td><td><code>cbc:DocumentCurrencyCode</code> / <code>InvoiceCurrencyCode</code></td></tr>
+                <tr><td><code>BR-06</code></td><td><code>BT-27</code></td><td>Name des Verkäufers</td><td><code>AccountingSupplierParty/.../RegistrationName</code> / <code>SellerTradeParty/Name</code></td></tr>
+                <tr><td><code>BR-07</code></td><td><code>BT-44</code></td><td>Name des Käufers</td><td><code>AccountingCustomerParty/.../RegistrationName</code> / <code>BuyerTradeParty/Name</code></td></tr>
+                <tr><td><code>BR-08</code></td><td><code>BG-5</code></td><td>Postanschrift des Verkäufers</td><td><code>AccountingSupplierParty/.../PostalAddress</code> / <code>PostalTradeAddress</code></td></tr>
+                <tr><td><code>BR-09</code></td><td><code>BT-40</code></td><td>Ländercode Verkäufer (ISO 2-stellig)</td><td><code>Country/IdentificationCode</code> / <code>CountryID</code></td></tr>
+                <tr><td><code>BR-10</code></td><td><code>BG-8</code></td><td>Postanschrift des Käufers</td><td><code>AccountingCustomerParty/.../PostalAddress</code> / <code>PostalTradeAddress</code></td></tr>
+                <tr><td><code>BR-11</code></td><td><code>BT-55</code></td><td>Ländercode Käufer (ISO 2-stellig)</td><td><code>Country/IdentificationCode</code> / <code>CountryID</code></td></tr>
+                <tr><td><code>BR-12</code></td><td><code>BG-22</code></td><td>Summe der Gesamtsummen (Kopf)</td><td><code>cac:LegalMonetaryTotal</code> / <code>SpecifiedTradeSettlementHeaderMonetarySummation</code></td></tr>
+                <tr><td><code>BR-13</code></td><td><code>BT-106</code></td><td>Summe der Positions-Nettobeträge</td><td><code>LineExtensionAmount</code> / <code>LineTotalAmount</code></td></tr>
+                <tr><td><code>BR-14</code></td><td><code>BT-109</code></td><td>Gesamtbetrag ohne USt</td><td><code>TaxExclusiveAmount</code> / <code>TaxBasisTotalAmount</code></td></tr>
+                <tr><td><code>BR-15</code></td><td><code>BT-112</code></td><td>Gesamtbetrag mit USt</td><td><code>TaxInclusiveAmount</code> / <code>GrandTotalAmount</code></td></tr>
+                <tr><td><code>BR-16</code></td><td><code>BG-25</code></td><td>Mindestens eine Rechnungsposition</td><td><code>cac:InvoiceLine</code> / <code>ram:IncludedSupplyChainTradeLineItem</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>UBL 2.1: Fehlerhaftes vs. korrektes Minimal-Gerüst (Ländercode &amp; Summen)</h2>
+          <p><strong>Fehlerhaft (Ländercode <code>BT-40</code> / <code>BT-55</code> fehlt -&gt; <code>BR-09</code> / <code>BR-11</code>):</strong></p>
+          <pre class="code-block"><code>&lt;cac:PostalAddress&gt;
+  &lt;cbc:StreetName&gt;Friedrichstr. 10&lt;/cbc:StreetName&gt;
+  &lt;cbc:CityName&gt;Berlin&lt;/cbc:CityName&gt;
+  &lt;cbc:PostalZone&gt;10117&lt;/cbc:PostalZone&gt;
+  &lt;!-- FEHLER: cac:Country/cbc:IdentificationCode fehlt -&gt; BR-09 / BR-11 --&gt;
+&lt;/cac:PostalAddress&gt;</code></pre>
+
+          <p><strong>Korrektes UBL 2.1 (vollständiges <code>BG-5</code>/<code>BG-8</code> mit ISO-Ländercode):</strong></p>
+          <pre class="code-block"><code>&lt;cac:PostalAddress&gt;
+  &lt;cbc:StreetName&gt;Friedrichstr. 10&lt;/cbc:StreetName&gt;
+  &lt;cbc:CityName&gt;Berlin&lt;/cbc:CityName&gt;
+  &lt;cbc:PostalZone&gt;10117&lt;/cbc:PostalZone&gt;
+  &lt;cac:Country&gt;
+    &lt;cbc:IdentificationCode&gt;DE&lt;/cbc:IdentificationCode&gt;
+  &lt;/cac:Country&gt;
+&lt;/cac:PostalAddress&gt;</code></pre>
+
+          <h2>UN/CEFACT CII (ZUGFeRD 2.3 &amp; XRechnung CII): Fehlerhaft vs. korrekt</h2>
+          <p><strong>Fehlerhaft (keine Position <code>BG-25</code> vorhanden -&gt; <code>BR-16</code>):</strong></p>
+          <pre class="code-block"><code>&lt;rsm:SupplyChainTradeTransaction&gt;
+  &lt;!-- FEHLER: Mindestens ein ram:IncludedSupplyChainTradeLineItem fehlt -&gt; BR-16 --&gt;
+  &lt;ram:ApplicableHeaderTradeAgreement&gt;...&lt;/ram:ApplicableHeaderTradeAgreement&gt;
+  &lt;ram:ApplicableHeaderTradeDelivery/&gt;
+  &lt;ram:ApplicableHeaderTradeSettlement&gt;...&lt;/ram:ApplicableHeaderTradeSettlement&gt;
+&lt;/rsm:SupplyChainTradeTransaction&gt;</code></pre>
+
+          <p><strong>Korrektes UN/CEFACT CII (inklusive Position <code>BG-25</code> und Ländercode):</strong></p>
+          <pre class="code-block"><code>&lt;rsm:SupplyChainTradeTransaction&gt;
+  &lt;ram:IncludedSupplyChainTradeLineItem&gt;
+    &lt;ram:AssociatedDocumentLineDocument&gt;&lt;ram:LineID&gt;1&lt;/ram:LineID&gt;&lt;/ram:AssociatedDocumentLineDocument&gt;
+    &lt;ram:SpecifiedTradeProduct&gt;&lt;ram:Name&gt;Beratungsleistung&lt;/ram:Name&gt;&lt;/ram:SpecifiedTradeProduct&gt;
+    &lt;ram:SpecifiedLineTradeAgreement&gt;...&lt;/ram:SpecifiedLineTradeAgreement&gt;
+    &lt;ram:SpecifiedLineTradeDelivery&gt;&lt;ram:BilledQuantity unitCode="HUR"&gt;10&lt;/ram:BilledQuantity&gt;&lt;/ram:SpecifiedLineTradeDelivery&gt;
+    &lt;ram:SpecifiedLineTradeSettlement&gt;...&lt;/ram:SpecifiedLineTradeSettlement&gt;
+  &lt;/ram:IncludedSupplyChainTradeLineItem&gt;
+  &lt;ram:ApplicableHeaderTradeAgreement&gt;...&lt;/ram:ApplicableHeaderTradeAgreement&gt;
+  &lt;ram:ApplicableHeaderTradeDelivery/&gt;
+  &lt;ram:ApplicableHeaderTradeSettlement&gt;...&lt;/ram:ApplicableHeaderTradeSettlement&gt;
+&lt;/rsm:SupplyChainTradeTransaction&gt;</code></pre>
+
+          <div class="callout">
+            <strong>Wichtig:</strong> In Deutschland genügen <code>BR-01</code> bis <code>BR-16</code> allein für XRechnung noch nicht &mdash; ergänzen Sie zusätzlich <code>BT-10</code> (<code>BR-DE-15</code>), <code>BG-16</code> (<code>BR-DE-1</code>) und <code>BG-6</code> (<code>BR-DE-2</code>).
+          </div>
+
+          <h2>Automatisch prüfen per CLI &amp; MCP</h2>
+          <p>FacturCheck prüft alle Pflichtfelder <code>BR-01</code> bis <code>BR-16</code> plus deutsche <code>BR-DE-*</code> Regeln in einem Durchlauf:</p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <section class="cta-box" aria-label="Pflichtfelder lokal prüfen">
+            <div>
+              <h2>Alle EN-16931-Pflichtfelder jetzt kostenlos prüfen</h2>
+              <p>Laden Sie Ihre XML-Datei direkt im Browser (0&nbsp;Byte Upload) oder nutzen Sie Pro API &amp; Hosted MCP für automatische Vorabchecks.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Jetzt kostenlos lokal prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu BR-01 bis BR-16</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Gelten BR-01 bis BR-16 für XRechnung und ZUGFeRD gleichermaßen?</h3>
+              <p>Ja. Alle EN-16931-Profile bauen zwingend auf diesen 16 Basisregeln auf.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Welche zusätzlichen deutschen Pflichtregeln greifen bei XRechnung?</h3>
+              <p>Vor allem <code>BR-DE-15</code> (<code>BT-10</code> Käuferreferenz), <code>BR-DE-1</code> (<code>BG-16</code> Zahlungsanweisungen) und <code>BR-DE-2</code> (<code>BG-6</code> Verkäuferkontakt).</p>
+            </div>
+            <div class="faq-box">
+              <h3>Warum scheitert ZUGFeRD Minimum oder Basic WL an der E-Rechnungspflicht 2027?</h3>
+              <p>Die Profile Minimum und Basic WL bilden nicht den vollen EN-16931-Datenumfang inklusive Positionsdaten (<code>BR-16</code>) ab. Nutzen Sie mindestens das Profil EN&nbsp;16931 oder XRechnung.</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-de-15.html">BR-DE-15: Leitweg-ID &amp; Käuferreferenz (BT-10)</a></li>
+            <li><a href="./br-de-2.html">BR-DE-2: Verkäuferkontakt (BG-6)</a></li>
+            <li><a href="./zugferd-2-3-xml-pruefen.html">ZUGFeRD 2.3 &amp; Factur-X 1.07 XML lokal prüfen</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

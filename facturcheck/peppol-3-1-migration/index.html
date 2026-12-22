@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Peppol BIS Billing 3.1.0 (2027-02-22) Breaking-Change Regression Check | FacturCheck</title>
+    <meta
+      name="description"
+      content="Pre-Feb 22, 2027 OpenPeppol BIS Billing 3.1.0 breaking-change regression check for EU ERP integrators and agencies. Find invoice templates that pass Peppol 3.0 today but FAIL 3.1.0 (PEPPOL-COMMON-R043, R052/R053, CL008, BR-CL-23)."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/peppol-3-1-migration/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:title" content="Peppol BIS Billing 3.1.0 Breaking-Change Regression Check (Feb 22, 2027)" />
+    <meta
+      property="og:description"
+      content="Find which invoice XML templates pass Peppol 3.0 today but break on Feb 22, 2027 under Peppol BIS Billing 3.1.0. Zero-upload browser quick checker + $29/$79 template batch audit."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/peppol-3-1-migration/" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .badge-pass { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+      .badge-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+      .code-block { background: #141816; color: #f6f5f0; padding: 14px 16px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5; margin: 10px 0; }
+      .callout-warn { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; }
+      .checker-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-top: 22px; }
+      .checker-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+      .checker-textarea { width: 100%; min-height: 220px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.45; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: #fbfaf7; color: var(--ink); resize: vertical; }
+      .diff-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 14px; }
+      .diff-table th, .diff-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+      .diff-table th { background: var(--surface-alt); font-family: var(--font-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
+      .summary-strip { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; font-family: var(--font-mono); font-size: 13px; }
+      .summary-pill { padding: 6px 12px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; color: var(--ink-muted); }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "OpenPeppol BIS Billing 3.1.0 (2027-02-22) Breaking-Change Regression Check",
+            "description": "Find which EU e-invoice XML templates pass Peppol BIS 3.0 today but will fail on February 22, 2027 under Peppol BIS Billing 3.1.0 (PEPPOL-COMMON-R043, R052/R053, PEPPOL-EN16931-R003, CL008/R010, BR-CL-23).",
+            "inLanguage": "en",
+            "url": "https://lightkittools.site/facturcheck/peppol-3-1-migration/",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "When does OpenPeppol BIS Billing 3.1.0 become mandatory?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "OpenPeppol BIS Billing 3.1.0 (published November 2026) becomes mandatory on February 22, 2027. Access Points and receiving portals enforcing 3.1.0 artifacts will reject invoices that previously passed 3.0."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why can a Belgian 0208 enterprise number pass Peppol 3.0 Mod-97 and still fail 3.1.0?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Under PEPPOL-COMMON-R043 in BIS 3.1.0, a Belgian 0208 KBO/BCE identifier must not only pass the Mod-97 checksum on 10 digits, it must also start with 0 or 1. Synthetic or legacy IDs such as 2000000042 pass the old Mod-97 formula (97 - (20000000 mod 97) = 42) but fail the leading 0/1 rule in 3.1.0."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does the browser quick checker upload our client XML templates?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. The browser widget on this page parses and checks your XML 100% locally in memory using your browser's DOMParser with zero server uploads. For the paid batch audit ($29 or $79 one-time), you can send anonymized XML templates with dummy party names and amounts."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Peppol 3.1.0 Migration Navigation">
+          <a href="../index.html">EN 16931 Validator</a>
+          <a href="./" aria-current="page">Peppol 3.1.0 Check</a>
+          <a href="../errors/">Error Codes</a>
+          <a href="../de/">DE Guides</a>
+          <a href="../buy.html#peppol-3-1">Batch Audit ($29 / $79)</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <p class="eyebrow">OpenPeppol BIS Billing 3.1.0 · Mandatory Feb 22, 2027 · EU ERP &amp; Agency Pre-Flight</p>
+            <h1>Find Which Invoice Templates Pass Peppol 3.0 Today — But Will BREAK on Feb 22, 2027</h1>
+            <p class="hero-lead">
+              A dedicated <strong>Pre-Feb 22, 2027 OpenPeppol BIS Billing 3.1.0 Breaking-Change Regression Check</strong> for EU ERP integrators, SaaS billing teams, and accounting agencies. Catch fatal <code>3.0 &rarr; 3.1.0</code> regressions before live Access Points start rejecting client invoices.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#quick-checker">Run 3.0 vs. 3.1.0 Quick Check (Local)</a>
+              <a class="btn btn-secondary" href="#pricing">Get Full Template Batch Audit ($29 One-Time)</a>
+            </div>
+            <p class="hero-note">0 Byte Upload in Browser · One-Time Buyout ($29 / $79) · No Subscription · 24h XML Diff &amp; Fix Report</p>
+          </div>
+
+          <aside class="spec-ledger" aria-label="Peppol 3.1.0 Mandate Specs">
+            <h2 class="spec-ledger-title">3.1.0 Migration Snapshot</h2>
+            <ul class="spec-list">
+              <li><span class="spec-label">Mandatory Cutover</span><span class="spec-val">2027-02-22</span></li>
+              <li><span class="spec-label">Artifact Baseline</span><span class="spec-val">BIS 3.1.0 / EN 16931 1.3.17</span></li>
+              <li><span class="spec-label">BE 0208 Rule</span><span class="spec-val">PEPPOL-COMMON-R043 (^[01])</span></li>
+              <li><span class="spec-label">DK 0096 / 0198</span><span class="spec-val">R052 &amp; R053 &rarr; Fatal</span></li>
+              <li><span class="spec-label">Unit Codes</span><span class="spec-val">BR-CL-23 Fatal in Peppol</span></li>
+              <li><span class="spec-label">Audit Pricing</span><span class="spec-val">$29 / $79 One-Time</span></li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-num">01 / Verified Breaking-Change Sample Report</span>
+              <h2>Side-by-Side 3.0 Pass vs. 3.1.0 Fail Regression Diff</h2>
+            </div>
+            <p class="section-sub">
+              Passing an old 2025/2026 Peppol 3.0 test suite no longer guarantees delivery after <strong>February 22, 2027</strong>. Below is the exact kind of silent break our regression diff isolates.
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Rule &amp; Scope</th>
+                  <th>Synthetic XML Input (Valid in 3.0)</th>
+                  <th>Peppol BIS 3.0</th>
+                  <th>Peppol BIS 3.1.0 (2027-02-22)</th>
+                  <th>Minimal XML Patch</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>PEPPOL-COMMON-R043</code><br><small>BE <code>0208</code> KBO / BCE</small></td>
+                  <td><code>&lt;cbc:EndpointID schemeID="0208"&gt;2000000042&lt;/cbc:EndpointID&gt;</code><br><small>Valid Mod-97 (<code>97 - 20000000%97 = 42</code>), starts with <code>2</code></small></td>
+                  <td><span class="badge badge-pass">PASS</span><br><small>Old 10-digit Mod-97 rule</small></td>
+                  <td><span class="badge badge-fatal">FAIL (Fatal)</span><br><small>Requires 10 digits starting with <code>0</code> or <code>1</code> + Mod-97</small></td>
+                  <td>Use real 10-digit <code>0...</code>/<code>1...</code> KBO (e.g. <code>0200000043</code>) or <code>9925</code> for BE VAT</td>
+                </tr>
+                <tr>
+                  <td><code>PEPPOL-COMMON-R052</code><br><code>PEPPOL-COMMON-R053</code><br><small>DK <code>0096</code> / <code>0198</code></small></td>
+                  <td><code>&lt;cbc:EndpointID schemeID="0198"&gt;12345678&lt;/cbc:EndpointID&gt;</code><br><small>Missing <code>DK</code> prefix on ERSTORG SE ID</small></td>
+                  <td><span class="badge badge-warn">WARN</span><br><small>Previously non-blocking warning</small></td>
+                  <td><span class="badge badge-fatal">FAIL (Fatal)</span><br><small>Promoted to fatal; <code>0198</code> requires <code>DK########</code>, <code>0096</code> strict format</small></td>
+                  <td>Prefix <code>DK</code> for <code>0198</code> (<code>DK12345678</code>); validate 10-digit <code>0096</code> P-number</td>
+                </tr>
+                <tr>
+                  <td><code>PEPPOL-EN16931-R003</code><br><small><code>BT-10</code> / <code>BT-13</code></small></td>
+                  <td>Invoice omits both <code>cbc:BuyerReference</code> and <code>cac:OrderReference/cbc:ID</code></td>
+                  <td><span class="badge badge-fatal">FAIL</span><br><small>Often missed in XRechnung-only ERP configs</small></td>
+                  <td><span class="badge badge-fatal">FAIL (Fatal)</span><br><small>Strict enforcement across all EU Peppol APs</small></td>
+                  <td>Always emit <code>&lt;cbc:BuyerReference&gt;</code> (<code>BT-10</code>) or <code>&lt;cac:OrderReference&gt;</code> (<code>BT-13</code>)</td>
+                </tr>
+                <tr>
+                  <td><code>PEPPOL-EN16931-CL008</code><br><code>PEPPOL-EN16931-R010</code><br><small><code>BT-49</code> EAS vs Email</small></td>
+                  <td><code>&lt;cbc:EndpointID schemeID="0208"&gt;ap@buyer.be&lt;/cbc:EndpointID&gt;</code></td>
+                  <td><span class="badge badge-fatal">FAIL</span><br><small>Legacy ERP dumps email into non-<code>EM</code> scheme</small></td>
+                  <td><span class="badge badge-fatal">FAIL (Fatal)</span><br><small>Updated ICD/EAS code list enforcement</small></td>
+                  <td>Use <code>schemeID="EM"</code> for emails or numeric KBO <code>0208</code> without <code>@</code></td>
+                </tr>
+                <tr>
+                  <td><code>BR-CL-23</code><br><small><code>BT-130</code> / <code>BT-150</code> Unit Codes</small></td>
+                  <td><code>&lt;cbc:InvoicedQuantity unitCode="PCS"&gt;5&lt;/cbc:InvoicedQuantity&gt;</code><br><small>ERP exports <code>PCS</code> / <code>STK</code> / <code>EA</code></small></td>
+                  <td><span class="badge badge-warn">XRechnung Warn</span> / <span class="badge badge-fatal">Peppol Fatal</span></td>
+                  <td><span class="badge badge-fatal">FAIL (Fatal)</span><br><small>Strict UN/ECE Rec 20 code list in Peppol 3.1.0</small></td>
+                  <td>Map <code>PCS</code>/<code>STK</code>/<code>EA</code> &rarr; <code>H87</code> (piece) or <code>C62</code> (unit)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="quick-checker">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-num">02 / Zero-Upload Browser Widget</span>
+              <h2>Peppol 3.0 vs. 3.1.0 Quick-Checker (100% Local in Browser)</h2>
+            </div>
+            <p class="section-sub">
+              Paste a UBL 2.1 invoice XML or load our synthetic 3.0-pass / 3.1.0-fail sample to test breaking rules immediately in memory.
+            </p>
+          </div>
+
+          <div class="checker-panel">
+            <div class="callout-warn" style="margin-top:0;">
+              <strong>Beta preview scope:</strong> This instant browser widget checks high-impact 3.1.0 breaking rules locally (<code>PEPPOL-COMMON-R043</code> Belgian <code>0208</code> leading <code>0/1</code> + Mod-97, <code>PEPPOL-COMMON-R052/R053</code> Danish IDs, <code>BT-49</code>/<code>BT-34</code> email-in-EAS, <code>BT-10</code>/<code>BT-13</code> presence, and <code>BR-CL-23</code> common bad unit codes). The <a href="#pricing">Full Template Batch Audit ($29 / $79 one-time)</a> covers complete OpenPeppol 3.1.0 Schematron + EN 16931 1.3.17 verification.
+            </div>
+
+            <div class="checker-controls">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-load-sample">Load Synthetic 3.0-Pass / 3.1-Fail Sample</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-run-check">Run 3.0 vs. 3.1.0 Regression Check</button>
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                Load Local XML File
+                <input type="file" id="file-xml-input" accept=".xml,text/xml,application/xml" style="display:none;" />
+              </label>
+            </div>
+
+            <label for="xml-input" style="display:block;font-family:var(--font-mono);font-size:12px;color:var(--ink-muted);margin-bottom:6px;">
+              UBL 2.1 Invoice / CreditNote XML (never uploaded — processed locally via DOMParser):
+            </label>
+            <textarea id="xml-input" class="checker-textarea" spellcheck="false" placeholder="Paste your UBL 2.1 XML here, or click 'Load Synthetic 3.0-Pass / 3.1-Fail Sample'..."></textarea>
+
+            <div id="checker-results" aria-live="polite" style="margin-top:16px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="pricing">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-num">03 / One-Time Buyout Packs (No Subscription)</span>
+              <h2>Audit All Client Templates Before February 22, 2027</h2>
+            </div>
+            <p class="section-sub">
+              One-time fee per migration pack. Send anonymized XML templates (dummy party names &amp; totals are fine) and receive a full 3.0 vs. 3.1.0 breaking-change diff + XML patch report within 24 hours.
+            </p>
+          </div>
+
+          <div class="pricing-grid">
+            <article class="price-card">
+              <div class="price-tier">Browser Quick Check</div>
+              <div class="price-amount">$0</div>
+              <div class="price-cadence">Free · 100% local in browser</div>
+              <p class="price-desc">Instant single-invoice check right on this page for the highest-impact 3.1.0 breaking patterns (<code>R043</code>, <code>R052/R053</code>, <code>CL008/R010</code>, <code>R003</code>, <code>BR-CL-23</code>).</p>
+              <ul class="feature-list">
+                <li>Zero server upload (DOMParser in browser)</li>
+                <li>Side-by-side 3.0 vs. 3.1.0 diff output</li>
+                <li>Includes synthetic BE <code>0208</code> test sample</li>
+              </ul>
+              <div class="price-cta">
+                <a class="btn btn-secondary" href="#quick-checker">Use Quick Checker Above</a>
+                <p class="cta-sub">No signup required</p>
+              </div>
+            </article>
+
+            <article class="price-card featured">
+              <div class="price-tier">Single Company 3.1.0 Migration Check</div>
+              <div class="price-amount">$29</div>
+              <div class="price-cadence">One-time buyout · Up to 10 templates</div>
+              <p class="price-desc">Full OpenPeppol BIS Billing 3.1.0 Schematron + EN 16931 1.3.17 regression audit across up to 10 invoice / credit-note XML templates.</p>
+              <ul class="feature-list">
+                <li>Up to 10 UBL / CII XML templates audited</li>
+                <li>Full 3.0 Pass vs. 3.1.0 Fail breaking-change diff</li>
+                <li>Exact BT/BG &amp; XPath XML patch report within 24h</li>
+                <li>14-day money-back guarantee</li>
+              </ul>
+              <div class="price-cta">
+                <a class="btn btn-primary" href="../buy.html#peppol-3-1" data-track="peppol_31_single_click">Book Single Company Audit ($29)</a>
+                <p class="cta-sub">One-time · Delivered in 24h</p>
+              </div>
+            </article>
+
+            <article class="price-card">
+              <div class="price-tier">ERP Agency Multi-Client Pack</div>
+              <div class="price-amount">$79</div>
+              <div class="price-cadence">One-time buyout · Up to 5 client template sets</div>
+              <p class="price-desc">Built for ERP integrators, billing SaaS vendors, and accounting firms migrating multiple BE, DK, DE, or pan-EU customers to 3.1.0.</p>
+              <ul class="feature-list">
+                <li>Up to 5 separate client template sets</li>
+                <li>White-label 3.1.0 regression report for client sign-off</li>
+                <li>Prioritized XML fix snippets per client ERP</li>
+                <li>14-day money-back guarantee</li>
+              </ul>
+              <div class="price-cta">
+                <a class="btn btn-primary" href="../buy.html#peppol-3-1" data-track="peppol_31_agency_click">Book ERP Agency Pack ($79)</a>
+                <p class="cta-sub">One-time · White-label report included</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="callout-warn" style="margin-top:24px;">
+            <strong>Want to verify anonymized sample XML first?</strong> Email up to 2 anonymized sample templates directly to <a href="mailto:support@lightkittools.site?subject=Peppol%203.1.0%20Sample%20Migration%20Check" data-track="peppol_31_mailto_click">support@lightkittools.site</a> (Subject: <code>Peppol 3.1.0 Sample Migration Check</code>) and we will confirm which pack fits your template set before billing.
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-num">04 / Migration FAQ</span>
+              <h2>Frequently Asked Questions About Peppol 3.1.0</h2>
+            </div>
+          </div>
+
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Why does an invoice that passes Peppol 3.0 today fail on February 22, 2027?</h3>
+              <p>OpenPeppol BIS Billing 3.1.0 tightens validation artifacts (including EN 16931 v1.3.17) and promotes multiple regional checks from warnings to fatal errors, including Belgian <code>0208</code> leading-digit enforcement (<code>PEPPOL-COMMON-R043</code>), Danish <code>0096</code>/<code>0198</code> format rules (<code>R052</code>/<code>R053</code>), and strict code-list rules.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Do we need to send real customer PII or financial figures for the $29/$79 batch audit?</h3>
+              <p>No. You can replace customer names, IBANs, and line prices with dummy values while preserving your exact <code>CustomizationID</code>, <code>ProfileID</code>, <code>EndpointID</code> scheme patterns, <code>unitCode</code> values, and tax category structure.</p>
+            </div>
+            <div class="faq-box">
+              <h3>How does this relate to German XRechnung 3.0 and French Factur-X 1.07?</h3>
+              <p>XRechnung 3.0+ shares core <code>PEPPOL-EN16931-*</code> rules with Peppol BIS, and EU-wide Peppol routing often rejects unit codes like <code>PCS</code> (<code>BR-CL-23</code>) that XRechnung only flagged as warnings. See our <a href="../errors/">EN 16931 Error Reference</a> and <a href="../de/">German XRechnung Guides</a>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="../index.html">EN 16931 Validator</a> ·
+            <a href="../errors/">Error Codes</a> ·
+            <a href="../de/">DE Guides</a> ·
+            <a href="../buy.html">Pricing</a> ·
+            <a href="../../privacy.html">Privacy</a> ·
+            <a href="../../refund.html">Refunds</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <script>
+      (function () {
+        var SAMPLE_XML = [
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"',
+          '         xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"',
+          '         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">',
+          '  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0</cbc:CustomizationID>',
+          '  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>',
+          '  <cbc:ID>SYNTH-2026-0042</cbc:ID>',
+          '  <cbc:IssueDate>2026-12-22</cbc:IssueDate>',
+          '  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>',
+          '  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>',
+          '  <!-- Missing BT-10 BuyerReference and BT-13 OrderReference -> triggers PEPPOL-EN16931-R003 -->',
+          '  <cac:AccountingSupplierParty>',
+          '    <cac:Party>',
+          '      <cbc:EndpointID schemeID="0208">2000000042</cbc:EndpointID>',
+          '      <cac:PartyLegalEntity>',
+          '        <cbc:RegistrationName>Synthetic Belgian Supplier NV</cbc:RegistrationName>',
+          '        <cbc:CompanyID schemeID="0208">2000000042</cbc:CompanyID>',
+          '      </cac:PartyLegalEntity>',
+          '    </cac:Party>',
+          '  </cac:AccountingSupplierParty>',
+          '  <cac:AccountingCustomerParty>',
+          '    <cac:Party>',
+          '      <cbc:EndpointID schemeID="0208">ap-invoices@buyer-example.be</cbc:EndpointID>',
+          '      <cac:PartyLegalEntity>',
+          '        <cbc:RegistrationName>Synthetic Customer BV</cbc:RegistrationName>',
+          '      </cac:PartyLegalEntity>',
+          '    </cac:Party>',
+          '  </cac:AccountingCustomerParty>',
+          '  <cac:InvoiceLine>',
+          '    <cbc:ID>1</cbc:ID>',
+          '    <cbc:InvoicedQuantity unitCode="PCS">2</cbc:InvoicedQuantity>',
+          '    <cbc:LineExtensionAmount currencyID="EUR">200.00</cbc:LineExtensionAmount>',
+          '    <cac:Item><cbc:Name>ERP Connector License</cbc:Name></cac:Item>',
+          '    <cac:Price><cbc:PriceAmount currencyID="EUR">100.00</cbc:PriceAmount></cac:Price>',
+          '  </cac:InvoiceLine>',
+          '</Invoice>'
+        ].join('\n');
+
+        var UNIT_MAP = {
+          PCS: 'H87 (Piece) or C62 (Unit)',
+          STK: 'H87 (Piece) or C62 (Unit)',
+          EA: 'H87 (Piece) or C62 (Unit)',
+          ST: 'H87 (Piece) or C62 (Unit)',
+          PC: 'H87 (Piece)',
+          UNIT: 'C62 (One / Unit)',
+          BOX: 'XBX (Box)',
+          PKG: 'XPK (Package)',
+          HR: 'HUR (Hour)',
+          HRS: 'HUR (Hour)',
+          MO: 'MON (Month)',
+          MTH: 'MON (Month)'
+        };
+
+        function esc(str) {
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function track(name) {
+          if (typeof window.lkTrack === 'function') {
+            window.lkTrack(name);
+          }
+        }
+
+        function byLocalName(root, name) {
+          var all = root.getElementsByTagName('*');
+          var out = [];
+          for (var i = 0; i < all.length; i++) {
+            var ln = all[i].localName || all[i].nodeName.split(':').pop();
+            if (ln === name) out.push(all[i]);
+          }
+          return out;
+        }
+
+        function mod97Check(tenDigits) {
+          if (!/^[0-9]{10}$/.test(tenDigits)) return false;
+          var base = parseInt(tenDigits.slice(0, 8), 10);
+          var check = parseInt(tenDigits.slice(8, 10), 10);
+          var expected = 97 - (base % 97);
+          return expected === check;
+        }
+
+        function runRegressionCheck(xmlText) {
+          var container = document.getElementById('checker-results');
+          var trimmed = (xmlText || '').trim();
+          if (!trimmed) {
+            container.innerHTML = '<div class="callout-warn">Paste UBL 2.1 XML above or click <strong>Load Synthetic 3.0-Pass / 3.1-Fail Sample</strong> first.</div>';
+            return;
+          }
+          if (/<!DOCTYPE|<!ENTITY/i.test(trimmed)) {
+            container.innerHTML = '<div class="callout-warn"><strong>SEC-XXE-01 Blocked:</strong> XML containing <code>&lt;!DOCTYPE&gt;</code> or <code>&lt;!ENTITY&gt;</code> declarations is rejected locally for safety.</div>';
+            return;
+          }
+
+          var parser = new DOMParser();
+          var doc = parser.parseFromString(trimmed, 'application/xml');
+          if (doc.getElementsByTagName('parsererror').length > 0) {
+            container.innerHTML = '<div class="callout-warn"><strong>XML Syntax Error:</strong> Could not parse XML. Ensure well-formed UBL 2.1 XML without truncated tags.</div>';
+            return;
+          }
+
+          var findings = [];
+
+          // 1. PEPPOL-COMMON-R043 (0208)
+          var candidates = []
+            .concat(byLocalName(doc, 'EndpointID'))
+            .concat(byLocalName(doc, 'ID'))
+            .concat(byLocalName(doc, 'CompanyID'));
+          var seen0208 = false;
+          for (var i = 0; i < candidates.length; i++) {
+            var el = candidates[i];
+            var scheme = el.getAttribute('schemeID') || '';
+            var val = (el.textContent || '').trim();
+            var tag = el.localName || el.nodeName;
+            if (scheme === '0208') {
+              seen0208 = true;
+              var is10Digits = /^[0-9]{10}$/.test(val);
+              var isMod97 = mod97Check(val);
+              var starts01 = /^[01]/.test(val);
+              if (!is10Digits || !isMod97) {
+                findings.push({
+                  rule: 'PEPPOL-COMMON-R043',
+                  target: tag + ' (@schemeID="0208"): ' + val,
+                  v30: 'FAIL',
+                  v31: 'FAIL',
+                  badge30: 'badge-fatal',
+                  badge31: 'badge-fatal',
+                  note: 'Belgian 0208 enterprise number must be 10 bare digits passing Mod-97 (no dots, spaces, or BE prefix).'
+                });
+              } else if (!starts01) {
+                findings.push({
+                  rule: 'PEPPOL-COMMON-R043',
+                  target: tag + ' (@schemeID="0208"): ' + val,
+                  v30: 'PASS (Mod-97 OK)',
+                  v31: 'FAIL (2027-02-22)',
+                  badge30: 'badge-pass',
+                  badge31: 'badge-fatal',
+                  note: 'BREAKING REGRESSION: Valid Mod-97 under 3.0, but BIS 3.1.0 requires leading 0 or 1 (^[01][0-9]{9}$).'
+                });
+              } else {
+                findings.push({
+                  rule: 'PEPPOL-COMMON-R043',
+                  target: tag + ' (@schemeID="0208"): ' + val,
+                  v30: 'PASS',
+                  v31: 'PASS',
+                  badge30: 'badge-pass',
+                  badge31: 'badge-pass',
+                  note: '10 digits starting with 0/1 and Mod-97 valid.'
+                });
+              }
+            } else if (scheme === '0198') {
+              var ok0198 = /^DK[0-9]{8}$/.test(val);
+              findings.push({
+                rule: 'PEPPOL-COMMON-R053',
+                target: tag + ' (@schemeID="0198"): ' + val,
+                v30: ok0198 ? 'PASS' : 'WARN',
+                v31: ok0198 ? 'PASS' : 'FAIL (Fatal)',
+                badge30: ok0198 ? 'badge-pass' : 'badge-warn',
+                badge31: ok0198 ? 'badge-pass' : 'badge-fatal',
+                note: ok0198 ? 'Valid Danish ERSTORG format (DK########).' : '3.1.0 enforces fatal format DK followed by 8 digits (e.g. DK12345678).'
+              });
+            } else if (scheme === '0096') {
+              var ok0096 = /^[0-9]{10}$/.test(val);
+              findings.push({
+                rule: 'PEPPOL-COMMON-R052',
+                target: tag + ' (@schemeID="0096"): ' + val,
+                v30: ok0096 ? 'PASS' : 'WARN',
+                v31: ok0096 ? 'PASS' : 'FAIL (Fatal)',
+                badge30: ok0096 ? 'badge-pass' : 'badge-warn',
+                badge31: ok0096 ? 'badge-pass' : 'badge-fatal',
+                note: ok0096 ? '10-digit Danish P-number format.' : '3.1.0 enforces fatal Danish P-number format.'
+              });
+            }
+          }
+
+          // 2. PEPPOL-EN16931-CL008 / R010 / R020 (EndpointID EAS vs email)
+          var endpoints = byLocalName(doc, 'EndpointID');
+          for (var j = 0; j < endpoints.length; j++) {
+            var ep = endpoints[j];
+            var epScheme = (ep.getAttribute('schemeID') || '').trim();
+            var epVal = (ep.textContent || '').trim();
+            var hasAt = epVal.indexOf('@') !== -1;
+            if (!epScheme) {
+              findings.push({
+                rule: 'PEPPOL-EN16931-CL008 / R010',
+                target: 'EndpointID: ' + epVal,
+                v30: 'FAIL',
+                v31: 'FAIL',
+                badge30: 'badge-fatal',
+                badge31: 'badge-fatal',
+                note: 'Missing schemeID attribute on EndpointID (e.g. EM, 0208, 0204, 9930).'
+              });
+            } else if (hasAt && epScheme !== 'EM') {
+              findings.push({
+                rule: 'PEPPOL-EN16931-CL008',
+                target: 'EndpointID (@schemeID="' + epScheme + '"): ' + epVal,
+                v30: 'FAIL',
+                v31: 'FAIL',
+                badge30: 'badge-fatal',
+                badge31: 'badge-fatal',
+                note: 'Email address detected inside non-EM schemeID "' + epScheme + '". Use schemeID="EM" for emails or numeric ID for ' + epScheme + '.'
+              });
+            } else if (epScheme === 'EM' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(epVal)) {
+              findings.push({
+                rule: 'PEPPOL-EN16931-CL008',
+                target: 'EndpointID (@schemeID="EM"): ' + epVal,
+                v30: 'FAIL',
+                v31: 'FAIL',
+                badge30: 'badge-fatal',
+                badge31: 'badge-fatal',
+                note: 'schemeID="EM" requires a valid email address.'
+              });
+            }
+          }
+
+          // 3. PEPPOL-EN16931-R003 (BT-10 or BT-13)
+          var buyerRefs = byLocalName(doc, 'BuyerReference');
+          var orderRefs = byLocalName(doc, 'OrderReference');
+          var hasBuyerRef = buyerRefs.some(function (n) { return (n.textContent || '').trim().length > 0; });
+          var hasOrderId = false;
+          for (var k = 0; k < orderRefs.length; k++) {
+            var ids = byLocalName(orderRefs[k], 'ID');
+            if (ids.some(function (n) { return (n.textContent || '').trim().length > 0; })) {
+              hasOrderId = true;
+            }
+          }
+          if (!hasBuyerRef && !hasOrderId) {
+            findings.push({
+              rule: 'PEPPOL-EN16931-R003',
+              target: 'BT-10 BuyerReference / BT-13 OrderReference',
+              v30: 'FAIL',
+              v31: 'FAIL',
+              badge30: 'badge-fatal',
+              badge31: 'badge-fatal',
+              note: 'Neither cbc:BuyerReference (BT-10) nor cac:OrderReference/cbc:ID (BT-13) is provided.'
+            });
+          } else {
+            findings.push({
+              rule: 'PEPPOL-EN16931-R003',
+              target: 'BT-10 / BT-13 Reference',
+              v30: 'PASS',
+              v31: 'PASS',
+              badge30: 'badge-pass',
+              badge31: 'badge-pass',
+              note: 'BuyerReference or OrderReference is present.'
+            });
+          }
+
+          // 4. BR-CL-23 common bad unit codes
+          var qtyTags = []
+            .concat(byLocalName(doc, 'InvoicedQuantity'))
+            .concat(byLocalName(doc, 'CreditedQuantity'))
+            .concat(byLocalName(doc, 'BaseQuantity'));
+          var badUnitsFound = 0;
+          for (var m = 0; m < qtyTags.length; m++) {
+            var uc = (qtyTags[m].getAttribute('unitCode') || '').trim();
+            if (!uc) {
+              badUnitsFound++;
+              findings.push({
+                rule: 'BR-CL-23',
+                target: (qtyTags[m].localName || 'Quantity') + ' (missing unitCode)',
+                v30: 'FAIL',
+                v31: 'FAIL',
+                badge30: 'badge-fatal',
+                badge31: 'badge-fatal',
+                note: 'Missing @unitCode attribute (UN/ECE Rec 20 required, e.g. H87, C62, HUR, MON).'
+              });
+            } else if (UNIT_MAP[uc.toUpperCase()]) {
+              badUnitsFound++;
+              findings.push({
+                rule: 'BR-CL-23',
+                target: (qtyTags[m].localName || 'Quantity') + ' (@unitCode="' + uc + '")',
+                v30: 'WARN (XRechnung) / FAIL (Peppol)',
+                v31: 'FAIL (Fatal)',
+                badge30: 'badge-warn',
+                badge31: 'badge-fatal',
+                note: '"' + uc + '" is not a valid UN/ECE Rec 20 unit code. Replace with ' + UNIT_MAP[uc.toUpperCase()] + '.'
+              });
+            }
+          }
+          if (qtyTags.length > 0 && badUnitsFound === 0) {
+            findings.push({
+              rule: 'BR-CL-23',
+              target: 'Quantity @unitCode (' + qtyTags.length + ' elements)',
+              v30: 'PASS',
+              v31: 'PASS',
+              badge30: 'badge-pass',
+              badge31: 'badge-pass',
+              note: 'No common legacy unit codes (PCS/STK/EA/HR/MO) detected.'
+            });
+          }
+
+          if (!seen0208) {
+            findings.push({
+              rule: 'PEPPOL-COMMON-R043',
+              target: 'Belgian 0208 schemeID',
+              v30: 'N/A',
+              v31: 'N/A',
+              badge30: 'badge-pass',
+              badge31: 'badge-pass',
+              note: 'No @schemeID="0208" identifiers present in this XML.'
+            });
+          }
+
+          var fail31Count = findings.filter(function (f) { return f.badge31 === 'badge-fatal'; }).length;
+          var regressionCount = findings.filter(function (f) { return f.badge30 !== 'badge-fatal' && f.badge31 === 'badge-fatal'; }).length;
+
+          var html = '<div class="summary-strip">';
+          html += '<span class="summary-pill">Checks run: <strong>' + findings.length + '</strong></span>';
+          html += '<span class="summary-pill">3.1.0 Fatal Failures: <strong style="color:var(--danger);">' + fail31Count + '</strong></span>';
+          html += '<span class="summary-pill">New 3.0 &rarr; 3.1.0 Regressions: <strong style="color:var(--amber);">' + regressionCount + '</strong></span>';
+          html += '</div>';
+
+          html += '<div class="table-wrap" style="margin-top:14px;"><table class="diff-table"><thead><tr><th>Rule</th><th>XML Target</th><th>Peppol 3.0</th><th>Peppol 3.1.0</th><th>Diagnostic</th></tr></thead><tbody>';
+          for (var r = 0; r < findings.length; r++) {
+            var row = findings[r];
+            html += '<tr>';
+            html += '<td><code>' + esc(row.rule) + '</code></td>';
+            html += '<td><code>' + esc(row.target) + '</code></td>';
+            html += '<td><span class="badge ' + row.badge30 + '">' + esc(row.v30) + '</span></td>';
+            html += '<td><span class="badge ' + row.badge31 + '">' + esc(row.v31) + '</span></td>';
+            html += '<td>' + esc(row.note) + '</td>';
+            html += '</tr>';
+          }
+          html += '</tbody></table></div>';
+          container.innerHTML = html;
+        }
+
+        document.getElementById('btn-load-sample').addEventListener('click', function () {
+          var ta = document.getElementById('xml-input');
+          ta.value = SAMPLE_XML;
+          track('peppol_31_sample_load');
+          runRegressionCheck(ta.value);
+        });
+
+        document.getElementById('btn-run-check').addEventListener('click', function () {
+          track('peppol_31_check_run');
+          runRegressionCheck(document.getElementById('xml-input').value);
+        });
+
+        document.getElementById('file-xml-input').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            var content = String((ev && ev.target && ev.target.result) || '');
+            document.getElementById('xml-input').value = content;
+            track('peppol_31_file_load');
+            runRegressionCheck(content);
+          };
+          reader.readAsText(file, 'utf-8');
+        });
+
+        document.addEventListener('click', function (e) {
+          var el = e.target && e.target.closest ? e.target.closest('[data-track]') : null;
+          if (!el) return;
+          track(el.getAttribute('data-track'));
+        }, true);
+      })();
+    </script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

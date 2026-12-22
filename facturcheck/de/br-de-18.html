@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-DE-18 Skonto Format Fehler in XRechnung 3.0 beheben (BT-20) | FacturCheck</title>
+    <meta
+      name="description"
+      content="XRechnung-Fehler BR-DE-18 in BT-20 Zahlungsbedingungen lösen: Exakte Skonto-Syntax #SKONTO#TAGE=14#PROZENT=2.00# für UBL 2.1 und UN/CEFACT CII ohne KoSIT-Ablehnung."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/br-de-18.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="BR-DE-18 Skonto Format Fehler in XRechnung 3.0 beheben (BT-20)" />
+    <meta
+      property="og:description"
+      content="Warum Fließtext mit '2% Skonto' an BR-DE-18 scheitert und wie #SKONTO#TAGE=n#PROZENT=n.nn# in UBL &amp; CII richtig formatiert wird."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/br-de-18.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout-danger { background: var(--danger-soft); border: 1px solid #e4b5b5; border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "BR-DE-18 Skonto Format Fehler in XRechnung 3.0 beheben (BT-20)",
+            "description": "Exakte KoSIT-Syntax #SKONTO#TAGE=n#PROZENT=n.nn# für BT-20 Zahlungsbedingungen in XRechnung 3.0.2 (UBL 2.1 und UN/CEFACT CII).",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/br-de-18.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Wie lautet die exakte Skonto-Syntax für BT-20 in XRechnung?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Die strukturierte Skonto-Zeile in BT-20 muss dem Muster #SKONTO#TAGE=14#PROZENT=2.00# folgen (optional ergänzt um #BASISBETRAG=100.00#). Als Dezimaltrennzeichen ist zwingend ein Punkt statt eines Kommas zu verwenden."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Darf neben der #SKONTO#-Zeile noch erklärender Fließtext in BT-20 stehen?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Zusätzlicher Freitext in derselben BT-20-Zeile wie #SKONTO# verletzt die strenge KoSIT-Regulär-Ausdrucksprüfung. Nutzen Sie bei Skonto entweder eigene Zeilen für das strukturierte Format oder verlagern Sie allgemeine Hinweise in ein separates Rechnungsnotizfeld (BT-22)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Wie werden mehrere Skonto-Staffeln angegeben?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Mehrere Skontostufen oder die Kombination mit einem Nettoziel werden jeweils in eine eigene Zeile innerhalb von BT-20 geschrieben, zum Beispiel erste Zeile #SKONTO#TAGE=10#PROZENT=3.00# und zweite Zeile #SKONTO#TAGE=30#PROZENT=0.00#."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>BR-DE-18</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">XRechnung 3.0.2 (CIUS DE) · <span class="badge badge-fatal">Fatal</span> · BT-20</p>
+          <h1>BR-DE-18 Skonto Format Fehler in XRechnung 3.0 beheben (BT-20)</h1>
+          <div class="legal-meta">Pflichtsyntax: <code>#SKONTO#TAGE=n#PROZENT=n.nn#</code> (optional <code>#BASISBETRAG=n.nn#</code>)</div>
+
+          <p>
+            Im deutschen B2B- und B2G-Geschäft gehört Skonto zum Alltag. Sobald ein ERP-System jedoch deutschen Fließtext wie „2&nbsp;% Skonto bei Zahlung innerhalb von 14 Tagen“ in das Feld <code>BT-20</code> (<code>PaymentTerms/Note</code>) schreibt, lehnt der KoSIT-Validator die Datei mit dem fatalen Fehler <code>BR-DE-18</code> ab. Der Grund: XRechnung erzwingt bei Skonto-Angaben ein maschinenlesbares Regex-Muster.
+          </p>
+
+          <h2>Die häufigsten Syntaxfehler bei BR-DE-18</h2>
+          <ul>
+            <li><strong>Deutsches Komma statt Punkt:</strong> <code>PROZENT=2,00</code> statt <code>PROZENT=2.00</code>.</li>
+            <li><strong>Prozentzeichen im Wert:</strong> <code>PROZENT=2.00%</code> ist ungültig.</li>
+            <li><strong>Fließtext vor oder nach dem Muster:</strong> Kombination aus Prosatext und <code>#SKONTO#...</code> in derselben Zeile oder Nutzung des Wortes „Skonto“ außerhalb der strukturierten Syntax.</li>
+            <li><strong>Fehlende abschließende Raute:</strong> Der String muss mit <code>#</code> beginnen und mit <code>#</code> enden.</li>
+          </ul>
+
+          <div class="callout-danger">
+            <strong>Wichtige Regel:</strong> <code>TAGE</code> erwartet eine ganze Zahl ohne Einheit (z.&nbsp;B. <code>14</code>). <code>PROZENT</code> muss mit Punkt als Dezimaltrennzeichen und zwei Nachkommastellen angegeben werden (z.&nbsp;B. <code>2.00</code>). Soll kein Skonto gewährt werden, schreiben Sie einfach neutralen Text ohne „Skonto“, z.&nbsp;B. <code>Zahlbar innerhalb von 30 Tagen netto</code>.
+          </div>
+
+          <h2>UBL 2.1: Fehlerhaftes vs. korrektes XML</h2>
+          <p><strong>Fehlerhaft (Fließtext oder deutsches Komma in <code>BT-20</code>):</strong></p>
+          <pre class="code-block"><code>&lt;cac:PaymentTerms&gt;
+  &lt;cbc:Note&gt;2% Skonto bei Zahlung innerhalb von 14 Tagen&lt;/cbc:Note&gt; &lt;!-- FEHLER: BR-DE-18 --&gt;
+&lt;/cac:PaymentTerms&gt;</code></pre>
+
+          <p><strong>Korrektes UBL 2.1 (einzelner oder mehrstufiger Skonto-Block):</strong></p>
+          <pre class="code-block"><code>&lt;cac:PaymentTerms&gt;
+  &lt;cbc:Note&gt;#SKONTO#TAGE=14#PROZENT=2.00#
+#SKONTO#TAGE=30#PROZENT=0.00#&lt;/cbc:Note&gt;
+&lt;/cac:PaymentTerms&gt;</code></pre>
+
+          <h2>UN/CEFACT CII (XRechnung CII &amp; ZUGFeRD 2.3): Fehlerhaft vs. korrekt</h2>
+          <p><strong>Fehlerhaft (Prozentzeichen &amp; Komma in <code>ram:Description</code>):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SpecifiedTradePaymentTerms&gt;
+  &lt;ram:Description&gt;#SKONTO#TAGE=14#PROZENT=2,00%#&lt;/ram:Description&gt; &lt;!-- FEHLER: BR-DE-18 --&gt;
+  &lt;ram:DueDateDateTime&gt;&lt;udt:DateTimeString format="102"&gt;20270215&lt;/udt:DateTimeString&gt;&lt;/ram:DueDateDateTime&gt;
+&lt;/ram:SpecifiedTradePaymentTerms&gt;</code></pre>
+
+          <p><strong>Korrektes UN/CEFACT CII (inklusive optionalem <code>BASISBETRAG</code>):</strong></p>
+          <pre class="code-block"><code>&lt;ram:SpecifiedTradePaymentTerms&gt;
+  &lt;ram:Description&gt;#SKONTO#TAGE=14#PROZENT=2.00#BASISBETRAG=1190.00#&lt;/ram:Description&gt;
+  &lt;ram:DueDateDateTime&gt;&lt;udt:DateTimeString format="102"&gt;20270215&lt;/udt:DateTimeString&gt;&lt;/ram:DueDateDateTime&gt;
+&lt;/ram:SpecifiedTradePaymentTerms&gt;</code></pre>
+
+          <h2>Automatisch prüfen per CLI &amp; MCP</h2>
+          <p>Validieren Sie Ihre <code>BT-20</code>-Skonto-Strings inklusive Regex-Check vor dem Versand per CLI oder MCP:</p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <section class="cta-box" aria-label="BR-DE-18 lokal prüfen">
+            <div>
+              <h2>BT-20 Skonto-Syntax jetzt kostenlos testen</h2>
+              <p>Prüfen Sie Ihre XRechnung 3.0 oder ZUGFeRD-2.3-Datei lokal im Browser ohne Upload (100&nbsp;% DSGVO-konform).</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Jetzt kostenlos lokal prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu BR-DE-18</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Wie lautet die exakte Skonto-Syntax für BT-20 in XRechnung?</h3>
+              <p>Das Muster lautet <code>#SKONTO#TAGE=14#PROZENT=2.00#</code>, optional ergänzt durch <code>#BASISBETRAG=100.00#</code>, immer mit Punkt statt Komma.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Darf neben der #SKONTO#-Zeile zusätzlicher Fließtext in BT-20 stehen?</h3>
+              <p>Nein. Freitext in derselben Zeile verletzt die Regex-Prüfung. Allgemeine Hinweise zur Rechnung gehören in <code>BT-22</code> (<code>cbc:Note</code> / <code>ram:IncludedNote</code>).</p>
+            </div>
+            <div class="faq-box">
+              <h3>Wie bilde ich mehrere Skonto-Staffeln ab?</h3>
+              <p>Schreiben Sie jede Stufe in eine eigene Zeile innerhalb von <code>BT-20</code>, getrennt durch einen Zeilenumbruch (<code>\n</code>).</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-de-1.html">BR-DE-1: Zahlungsanweisungen (BG-16) richtig übermitteln</a></li>
+            <li><a href="./br-de-23-a.html">BR-DE-23-a: SEPA-Überweisung &amp; IBAN (BG-17)</a></li>
+            <li><a href="./br-co-25.html">BR-CO-25: Fälligkeitsdatum (BT-9) oder Zahlungsbedingungen (BT-20)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

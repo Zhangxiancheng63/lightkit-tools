@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-DE-17 Rechnungsart-Code Fehler in XRechnung 3.0 beheben (BT-3) | FacturCheck</title>
+    <meta
+      name="description"
+      content="XRechnung-Fehler BR-DE-17 (BT-3 Rechnungsart-Code UNTDID 1001: 380, 381, 384, 389, 326) in UBL 2.1 und UN/CEFACT CII beheben. Inklusive CreditNote-Root-Element und Korrekturrechnung BR-DE-26."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/br-de-17.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="BR-DE-17 Rechnungsart-Code Fehler in XRechnung 3.0 beheben (BT-3)" />
+    <meta
+      property="og:description"
+      content="Zulässige BT-3-Codes in XRechnung (380, 381, 384, 389, 326, 875–877), UBL Invoice vs. CreditNote und CII TypeCode."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/br-de-17.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "BR-DE-17 Rechnungsart-Code Fehler in XRechnung 3.0 beheben (BT-3)",
+            "description": "Zulässige UNTDID-1001-Rechnungsartcodes (380, 381, 384, 389, 326) für BT-3 in XRechnung 3.0.2 sowie UBL 2.1 und CII XML-Beispiele.",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/br-de-17.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Welche Rechnungsart-Codes (BT-3) erlaubt XRechnung unter BR-DE-17?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "XRechnung erlaubt das Teilset aus UNTDID 1001: 326 (Teilrechnung), 380 (Handelsrechnung), 381 (Gutschrift / Stornorechnung), 384 (Berichtigte Rechnung), 389 (Selbstfakturierte Rechnung / Gutschrift im umsatzsteuerlichen Sinn) sowie 875, 876 und 877 für Bauleistungen."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Darf ich Code 381 (Gutschrift) in UBL 2.1 innerhalb von Invoice senden?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Nein. In UBL 2.1 wird für Code 381 zwingend das Wurzelelement CreditNote mit cbc:CreditNoteTypeCode statt Invoice mit cbc:InvoiceTypeCode verwendet, da das Schematron-Profil sonst den Dokumenttyp zurückweist."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Was muss bei einer berichtigten Rechnung mit Code 384 zusätzlich beachtet werden?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Bei BT-3 = 384 verlangt XRechnung nach BR-DE-26 eine Referenz auf die vorangegangene Rechnung in BG-3 (cac:BillingReference in UBL bzw. ram:InvoiceReferencedDocument in CII)."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>BR-DE-17</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">XRechnung 3.0.2 (CIUS DE) · <span class="badge badge-warn">Warnung / Ablehnung</span> · BT-3</p>
+          <h1>BR-DE-17 Rechnungsart-Code Fehler in XRechnung 3.0 beheben (BT-3)</h1>
+          <div class="legal-meta">Zulässiges Teilset UNTDID&nbsp;1001: <code>326</code>, <code>380</code>, <code>381</code>, <code>384</code>, <code>389</code>, <code>875</code>, <code>876</code>, <code>877</code></div>
+
+          <p>
+            Während die europäische Kernnorm EN&nbsp;16931 und das französische Factur-X viele weitere UNTDID-1001-Dokumentcodes akzeptieren (etwa <code>386</code> Vorauszahlungsrechnung oder <code>751</code> Rechnungsinformation), schränkt die deutsche XRechnung-CIUS <code>BT-3</code> per <code>BR-DE-17</code> auf eine eng begrenzte Codeliste ein. Internationale ERP-Exporte oder ZUGFeRD-Vorlagen scheitern deshalb häufig an nicht zugelassenen Typcodes.
+          </p>
+
+          <h2>Welche Codes in XRechnung erlaubt sind</h2>
+          <ul>
+            <li><code>380</code> &mdash; Standard-Handelsrechnung (Regelfall im B2B und B2G)</li>
+            <li><code>381</code> &mdash; Gutschrift / kaufmännische Stornorechnung (in UBL eigenes Wurzelelement <code>&lt;CreditNote&gt;</code>)</li>
+            <li><code>384</code> &mdash; Berichtigte / korrigierte Rechnung (erfordert <code>BG-3</code> <code>BillingReference</code> gemäß <code>BR-DE-26</code>)</li>
+            <li><code>389</code> &mdash; Selbstfakturierte Rechnung (Gutschriftsverfahren nach &sect;&nbsp;14 Abs.&nbsp;2 UStG)</li>
+            <li><code>326</code> &mdash; Teilrechnung</li>
+            <li><code>875</code>, <code>876</code>, <code>877</code> &mdash; Teil-, Teilschluss- und Schlussrechnung im Bauwesen</li>
+          </ul>
+
+          <h2>UBL 2.1: Fehlerhaftes vs. korrektes XML</h2>
+          <p><strong>Fehlerhaft (<code>386</code> unzulässig in XRechnung, oder <code>381</code> im falschen Root-Tag):</strong></p>
+          <pre class="code-block"><code>&lt;Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" ...&gt;
+  &lt;cbc:ID&gt;RE-2027-104&lt;/cbc:ID&gt;
+  &lt;cbc:IssueDate&gt;2027-01-18&lt;/cbc:IssueDate&gt;
+  &lt;cbc:InvoiceTypeCode&gt;386&lt;/cbc:InvoiceTypeCode&gt; &lt;!-- FEHLER: BR-DE-17 --&gt;
+&lt;/Invoice&gt;</code></pre>
+
+          <p><strong>Korrektes UBL 2.1 (Handelsrechnung <code>380</code> bzw. Gutschrift <code>381</code> als <code>CreditNote</code>):</strong></p>
+          <pre class="code-block"><code>&lt;!-- Standard-Rechnung (Code 380) --&gt;
+&lt;cbc:InvoiceTypeCode&gt;380&lt;/cbc:InvoiceTypeCode&gt;
+
+&lt;!-- Kaufmännische Gutschrift (Code 381 im CreditNote-Root) --&gt;
+&lt;CreditNote xmlns="urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2" ...&gt;
+  &lt;cbc:ID&gt;GS-2027-012&lt;/cbc:ID&gt;
+  &lt;cbc:IssueDate&gt;2027-01-20&lt;/cbc:IssueDate&gt;
+  &lt;cbc:CreditNoteTypeCode&gt;381&lt;/cbc:CreditNoteTypeCode&gt;
+&lt;/CreditNote&gt;</code></pre>
+
+          <h2>UN/CEFACT CII (XRechnung CII &amp; ZUGFeRD 2.3): Fehlerhaft vs. korrekt</h2>
+          <p><strong>Fehlerhaft (nicht zugelassener Code <code>751</code> in <code>ExchangedDocument</code>):</strong></p>
+          <pre class="code-block"><code>&lt;rsm:ExchangedDocument&gt;
+  &lt;ram:ID&gt;RE-2027-104&lt;/ram:ID&gt;
+  &lt;ram:TypeCode&gt;751&lt;/ram:TypeCode&gt; &lt;!-- FEHLER: BR-DE-17 --&gt;
+&lt;/rsm:ExchangedDocument&gt;</code></pre>
+
+          <p><strong>Korrektes UN/CEFACT CII (<code>380</code> bzw. <code>384</code> inkl. <code>InvoiceReferencedDocument</code>):</strong></p>
+          <pre class="code-block"><code>&lt;rsm:ExchangedDocument&gt;
+  &lt;ram:ID&gt;RE-2027-104-KORR&lt;/ram:ID&gt;
+  &lt;ram:TypeCode&gt;384&lt;/ram:TypeCode&gt;
+  &lt;ram:IssueDateTime&gt;&lt;udt:DateTimeString format="102"&gt;20270122&lt;/udt:DateTimeString&gt;&lt;/ram:IssueDateTime&gt;
+&lt;/rsm:ExchangedDocument&gt;</code></pre>
+
+          <div class="callout">
+            <strong>Pflicht bei Code 384 (BR-DE-26):</strong> Bei einer korrigierten Rechnung muss in <code>BG-3</code> (UBL: <code>&lt;cac:BillingReference&gt;&lt;cac:InvoiceDocumentReference&gt;&lt;cbc:ID&gt;RE-2027-104&lt;/cbc:ID&gt;...</code>; CII: <code>&lt;ram:InvoiceReferencedDocument&gt;</code>) zwingend auf die Originalrechnung verwiesen werden.
+          </div>
+
+          <h2>Automatisch prüfen per CLI &amp; MCP</h2>
+          <p>FacturCheck erkennt unzulässige <code>BT-3</code>-Codes und fehlende <code>BG-3</code>-Referenzen direkt im Terminal oder CI-Build:</p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <section class="cta-box" aria-label="BR-DE-17 lokal prüfen">
+            <div>
+              <h2>BT-3 Rechnungsart-Code &amp; Gutschriften lokal prüfen</h2>
+              <p>Testen Sie UBL Invoice, UBL CreditNote und ZUGFeRD-CII-Dateien ohne Server-Upload direkt im Browser (100&nbsp;% DSGVO-konform).</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Jetzt kostenlos lokal prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu BR-DE-17</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Welche Rechnungsart-Codes erlaubt XRechnung unter BR-DE-17?</h3>
+              <p>Zugelassen sind ausschließlich <code>326</code>, <code>380</code>, <code>381</code>, <code>384</code>, <code>389</code> sowie <code>875</code>, <code>876</code> und <code>877</code>.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Warum scheitert Code 381 in einer UBL-Invoice-Datei?</h3>
+              <p>UBL trennt Rechnung (<code>&lt;Invoice&gt;</code>) und Gutschrift (<code>&lt;CreditNote&gt;</code>) auf Root-Ebene. Verwenden Sie für <code>381</code> das Wurzelelement <code>&lt;CreditNote&gt;</code> mit <code>&lt;cbc:CreditNoteTypeCode&gt;381&lt;/cbc:CreditNoteTypeCode&gt;</code>.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Was unterscheidet Code 381 von Code 389 im deutschen Steuerrecht?</h3>
+              <p><code>381</code> bezeichnet eine kaufmännische Gutschrift bzw. Rechnungskorrektur durch den Lieferanten. <code>389</code> steht für die umsatzsteuerliche Gutschrift durch den Leistungsempfänger (Self-Billing).</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-de-21.html">BR-DE-21: Specification Identifier &amp; KoSIT noScenarioMatched (BT-24)</a></li>
+            <li><a href="./br-de-15.html">BR-DE-15: Leitweg-ID &amp; Käuferreferenz (BT-10)</a></li>
+            <li><a href="./br-co-16.html">BR-CO-16: Anzahlungen (BT-113) &amp; Zahlbetrag (BT-115)</a></li>
+            <li><a href="./zugferd-2-3-xml-pruefen.html">ZUGFeRD 2.3 &amp; Factur-X 1.07 XML lokal prüfen</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

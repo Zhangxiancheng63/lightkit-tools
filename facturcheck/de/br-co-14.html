@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-CO-14 Umsatzsteuer-Gesamtbetrag Fehler beheben (BT-110 = Summe BT-117) | FacturCheck</title>
+    <meta
+      name="description"
+      content="EN 16931 Fehler BR-CO-14 in XRechnung 3.0 &amp; ZUGFeRD 2.3 beheben: USt-Gesamtbetrag (BT-110) stimmt nicht mit der Summe der Steuerkategorie-Beträge (BT-117) überein."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/br-co-14.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="BR-CO-14 Umsatzsteuer-Gesamtbetrag Fehler beheben (BT-110)" />
+    <meta
+      property="og:description"
+      content="Steueraufschlüsselung BG-23 pro Steuersatz (19 %, 7 %, 0 % / AE) exakt mit TaxTotal BT-110 in UBL 2.1 und CII abgleichen."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/br-co-14.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "BR-CO-14 Umsatzsteuer-Gesamtbetrag Fehler beheben (BT-110 = Summe BT-117)",
+            "description": "Wie der Fehler BR-CO-14 durch korrekte Gruppierung nach Steuerkategorie und Steuersatz in BG-23 (BT-117) und exakte Summierung nach BT-110 gelöst wird.",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/br-co-14.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Warum darf man bei EN 16931 und Peppol keine gerundeten Zeilen-USt-Beträge addieren?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "EN 16931 berechnet die Umsatzsteuer nicht pro Position, sondern pro Gruppe (Steuerkategorie + Steuersatz) in BG-23 auf Basis der gruppierten Bemessungsgrundlage BT-116. Wenn ein ERP stattdessen gerundete Zeilen-USt-Werte in BT-110 summiert, entsteht eine Abweichung zu Summe BT-117 und BR-CO-14 schlägt fehl."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Müssen steuerfreie Positionen (0 % / E / AE / Z) ebenfalls einen BG-23-Block erhalten?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ja. Jede verwendete Kombination aus Steuerkategorie und Steuersatz benötigt einen eigenen TaxSubtotal- bzw. ApplicableTradeTax-Block mit TaxAmount 0.00 und ggf. Befreiungsgrund."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Was gilt bei Rechnungen in Fremdwährung (BT-6 Steuerwährung)?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "BR-CO-14 prüft BT-110 in der Rechnungswährung (BT-5). In UBL 2.1 steht BT-110 im ersten TaxTotal ohne Währungsumrechnungsblock; in CII muss darauf geachtet werden, dass nicht versehentlich Beträge der Steuerbuchhaltungswährung in BT-110 landen."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>BR-CO-14</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">EN 16931 Kernregel · <span class="badge badge-fatal">Fatal (Null-Toleranz)</span> · BT-110</p>
+          <h1>BR-CO-14 Umsatzsteuer-Gesamtbetrag Fehler beheben (BT-110)</h1>
+          <div class="legal-meta">Regeltext: <code>[BR-CO-14]-Invoice total VAT amount (BT-110) = &Sigma; VAT category tax amount (BT-117).</code></div>
+
+          <p>
+            In einer EN-16931-Rechnung muss der gesamte USt-Betrag im Rechnungskopf (<code>BT-110</code>) exakt der Summe aller Einzel-Steuerbeträge in den Aufschlüsselungsblöcken <code>BG-23</code> (<code>BT-117</code>) entsprechen. Bei gemischten Steuersätzen (z.&nbsp;B. 19&nbsp;% und 7&nbsp;%) oder Zeilen-basierter USt-Rundung meldet der Validator <code>BR-CO-14</code>.
+          </p>
+
+          <h2>Typische Ursachen für BR-CO-14</h2>
+          <ul>
+            <li><strong>Zeilenweise USt-Berechnung:</strong> Das Shopsystem rundet USt je Position auf 2 Stellen und addiert sie für <code>BT-110</code>, während <code>BG-23</code> auf der Gruppen-Bemessungsgrundlage rechnet (in Belgien zudem per Royal Decree #44 untersagt).</li>
+            <li><strong>Fehlende <code>0.00</code>-Steueraufschlüsselung:</strong> Steuerfreie oder Reverse-Charge-Positionen (<code>E</code>, <code>Z</code>, <code>AE</code>) ohne entsprechenden <code>TaxSubtotal</code>-Block.</li>
+            <li><strong>Mehrere Steuersätze nicht gruppiert:</strong> Nur ein <code>TaxSubtotal</code> ausgegeben, während <code>BT-110</code> die Summe beider Steuersätze enthält.</li>
+          </ul>
+
+          <h2>UBL 2.1: Fehlerhaftes vs. korrektes XML</h2>
+          <p><strong>Fehlerhaft (<code>TaxTotal/TaxAmount</code> weicht von Summe <code>TaxSubtotal/TaxAmount</code> ab):</strong></p>
+          <pre class="code-block"><code>&lt;cac:TaxTotal&gt;
+  &lt;cbc:TaxAmount currencyID="EUR"&gt;19.71&lt;/cbc:TaxAmount&gt; &lt;!-- FEHLER: 19.00 + 0.70 = 19.70 != 19.71 --&gt;
+  &lt;cac:TaxSubtotal&gt;
+    &lt;cbc:TaxableAmount currencyID="EUR"&gt;100.00&lt;/cbc:TaxableAmount&gt;
+    &lt;cbc:TaxAmount currencyID="EUR"&gt;19.00&lt;/cbc:TaxAmount&gt;
+    &lt;cac:TaxCategory&gt;&lt;cbc:ID&gt;S&lt;/cbc:ID&gt;&lt;cbc:Percent&gt;19.00&lt;/cbc:Percent&gt;&lt;cac:TaxScheme&gt;&lt;cbc:ID&gt;VAT&lt;/cbc:ID&gt;&lt;/cac:TaxScheme&gt;&lt;/cac:TaxCategory&gt;
+  &lt;/cac:TaxSubtotal&gt;
+  &lt;cac:TaxSubtotal&gt;
+    &lt;cbc:TaxableAmount currencyID="EUR"&gt;10.00&lt;/cbc:TaxableAmount&gt;
+    &lt;cbc:TaxAmount currencyID="EUR"&gt;0.70&lt;/cbc:TaxAmount&gt;
+    &lt;cac:TaxCategory&gt;&lt;cbc:ID&gt;S&lt;/cbc:ID&gt;&lt;cbc:Percent&gt;7.00&lt;/cbc:Percent&gt;&lt;cac:TaxScheme&gt;&lt;cbc:ID&gt;VAT&lt;/cbc:ID&gt;&lt;/cac:TaxScheme&gt;&lt;/cac:TaxCategory&gt;
+  &lt;/cac:TaxSubtotal&gt;
+&lt;/cac:TaxTotal&gt;</code></pre>
+
+          <p><strong>Korrektes UBL 2.1 (<code>BT-110 = 19.70</code> gleich Summe der beiden <code>BT-117</code>-Blöcke):</strong></p>
+          <pre class="code-block"><code>&lt;cac:TaxTotal&gt;
+  &lt;cbc:TaxAmount currencyID="EUR"&gt;19.70&lt;/cbc:TaxAmount&gt;
+  &lt;cac:TaxSubtotal&gt;
+    &lt;cbc:TaxableAmount currencyID="EUR"&gt;100.00&lt;/cbc:TaxableAmount&gt;
+    &lt;cbc:TaxAmount currencyID="EUR"&gt;19.00&lt;/cbc:TaxAmount&gt;
+    &lt;cac:TaxCategory&gt;&lt;cbc:ID&gt;S&lt;/cbc:ID&gt;&lt;cbc:Percent&gt;19.00&lt;/cbc:Percent&gt;&lt;cac:TaxScheme&gt;&lt;cbc:ID&gt;VAT&lt;/cbc:ID&gt;&lt;/cac:TaxScheme&gt;&lt;/cac:TaxCategory&gt;
+  &lt;/cac:TaxSubtotal&gt;
+  &lt;cac:TaxSubtotal&gt;
+    &lt;cbc:TaxableAmount currencyID="EUR"&gt;10.00&lt;/cbc:TaxableAmount&gt;
+    &lt;cbc:TaxAmount currencyID="EUR"&gt;0.70&lt;/cbc:TaxAmount&gt;
+    &lt;cac:TaxCategory&gt;&lt;cbc:ID&gt;S&lt;/cbc:ID&gt;&lt;cbc:Percent&gt;7.00&lt;/cbc:Percent&gt;&lt;cac:TaxScheme&gt;&lt;cbc:ID&gt;VAT&lt;/cbc:ID&gt;&lt;/cac:TaxScheme&gt;&lt;/cac:TaxCategory&gt;
+  &lt;/cac:TaxSubtotal&gt;
+&lt;/cac:TaxTotal&gt;</code></pre>
+
+          <h2>UN/CEFACT CII (XRechnung CII &amp; ZUGFeRD 2.3): Fehlerhaft vs. korrekt</h2>
+          <p><strong>Fehlerhaft (<code>TaxTotalAmount</code> passt nicht zur Summe von <code>ApplicableTradeTax/CalculatedAmount</code>):</strong></p>
+          <pre class="code-block"><code>&lt;ram:ApplicableTradeTax&gt;
+  &lt;ram:CalculatedAmount&gt;19.00&lt;/ram:CalculatedAmount&gt;
+  &lt;ram:TypeCode&gt;VAT&lt;/ram:TypeCode&gt;
+  &lt;ram:BasisAmount&gt;100.00&lt;/ram:BasisAmount&gt;
+  &lt;ram:CategoryCode&gt;S&lt;/ram:CategoryCode&gt;
+  &lt;ram:RateApplicablePercent&gt;19.00&lt;/ram:RateApplicablePercent&gt;
+&lt;/ram:ApplicableTradeTax&gt;
+&lt;ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;
+  &lt;ram:TaxTotalAmount currencyID="EUR"&gt;19.01&lt;/ram:TaxTotalAmount&gt; &lt;!-- FEHLER: BR-CO-14 --&gt;
+&lt;/ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;</code></pre>
+
+          <p><strong>Korrektes UN/CEFACT CII (<code>TaxTotalAmount</code> entspricht exakt der Summe aus <code>BG-23</code>):</strong></p>
+          <pre class="code-block"><code>&lt;ram:ApplicableTradeTax&gt;
+  &lt;ram:CalculatedAmount&gt;19.00&lt;/ram:CalculatedAmount&gt;
+  &lt;ram:TypeCode&gt;VAT&lt;/ram:TypeCode&gt;
+  &lt;ram:BasisAmount&gt;100.00&lt;/ram:BasisAmount&gt;
+  &lt;ram:CategoryCode&gt;S&lt;/ram:CategoryCode&gt;
+  &lt;ram:RateApplicablePercent&gt;19.00&lt;/ram:RateApplicablePercent&gt;
+&lt;/ram:ApplicableTradeTax&gt;
+&lt;ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;
+  &lt;ram:LineTotalAmount&gt;100.00&lt;/ram:LineTotalAmount&gt;
+  &lt;ram:TaxBasisTotalAmount&gt;100.00&lt;/ram:TaxBasisTotalAmount&gt;
+  &lt;ram:TaxTotalAmount currencyID="EUR"&gt;19.00&lt;/ram:TaxTotalAmount&gt;
+  &lt;ram:GrandTotalAmount&gt;119.00&lt;/ram:GrandTotalAmount&gt;
+  &lt;ram:DuePayableAmount&gt;119.00&lt;/ram:DuePayableAmount&gt;
+&lt;/ram:SpecifiedTradeSettlementHeaderMonetarySummation&gt;</code></pre>
+
+          <div class="callout">
+            <strong>Praxis-Tipp:</strong> Gruppieren Sie immer zuerst alle Positionen und Dokumenten-Nachlässe/-Zuschläge nach <code>(Steuerkategorie, Steuersatz)</code>, berechnen Sie <code>BT-117</code> je Gruppe auf 2 Stellen gerundet und setzen Sie <code>BT-110</code> auf die exakte Summe dieser <code>BT-117</code>-Werte.
+          </div>
+
+          <h2>Automatisch prüfen per CLI &amp; MCP</h2>
+          <p>Prüfen Sie alle USt-Gruppen und Gesamtsummen deterministisch in ganzen Cent:</p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <section class="cta-box" aria-label="BR-CO-14 lokal prüfen">
+            <div>
+              <h2>USt-Summen &amp; BG-23 Aufschlüsselung lokal prüfen</h2>
+              <p>Validieren Sie Rechnungen mit 19&nbsp;%, 7&nbsp;% und steuerfreien Positionen lokal im Browser — 100&nbsp;% DSGVO-konform.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Jetzt kostenlos lokal prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu BR-CO-14</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Warum darf ich keine gerundeten Zeilen-USt-Beträge addieren?</h3>
+              <p>EN&nbsp;16931 ermittelt USt auf Gruppenebene in <code>BG-23</code>. Die Addition vorab gerundeter Einzelsteuern führt fast zwangsläufig zu 1–2&nbsp;Cent Abweichung gegenüber <code>BT-117</code>.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Brauchen steuerfreie Positionen einen eigenen BG-23-Eintrag?</h3>
+              <p>Ja, jede in den Positionen genutzte Steuerkategorie (z.&nbsp;B. <code>E</code>, <code>Z</code>, <code>AE</code>) benötigt einen eigenen <code>TaxSubtotal</code>-Block mit <code>0.00</code> Steuerbetrag.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Welche Regeln hängen direkt mit BR-CO-14 zusammen?</h3>
+              <p>Typische Begleitregeln sind <code>BR-S-08</code> (Bemessungsgrundlage <code>BT-116</code> für Normalsatz <code>S</code>) und <code>BR-CO-15</code> (Bruttobetrag <code>BT-112 = BT-109 + BT-110</code>).</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-s-08.html">BR-S-08: Umsatzsteuer-Aufschlüsselung 19 % / 7 % (BG-23)</a></li>
+            <li><a href="./br-co-15.html">BR-CO-15: 1-Cent-Rundungsfehler bei BT-112</a></li>
+            <li><a href="./br-co-13.html">BR-CO-13: Steuerbasis / TaxExclusiveAmount (BT-109)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ZUGFeRD 2.3 &amp; Factur-X 1.07 XML lokal prüfen ohne Upload (E-Rechnung 2027) | FacturCheck</title>
+    <meta
+      name="description"
+      content="ZUGFeRD 2.3 und Factur-X 1.07 XML kostenlos lokal im Browser prüfen ohne Upload (100 % DSGVO-konform). Profile Minimum, Basic, EN 16931, Extended &amp; XRechnung für E-Rechnung 2027."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/zugferd-2-3-xml-pruefen.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="ZUGFeRD 2.3 &amp; Factur-X 1.07 XML lokal prüfen ohne Upload" />
+    <meta
+      property="og:description"
+      content="Welches ZUGFeRD-2.3-Profil für die E-Rechnung 2027 B2B Pflicht zulässig ist — inkl. CII vs. UBL XML und lokalem Browser-Check."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/zugferd-2-3-xml-pruefen.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-ok { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "ZUGFeRD 2.3 & Factur-X 1.07 XML lokal prüfen ohne Upload (E-Rechnung 2027)",
+            "description": "Praxisleitfaden zur DSGVO-konformen lokalen Prüfung von ZUGFeRD 2.3 und Factur-X 1.07 XML inklusive Profilvergleich für die deutsche B2B-E-Rechnungspflicht 2027.",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/zugferd-2-3-xml-pruefen.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Welche ZUGFeRD-2.3-Profile erfüllen die deutsche E-Rechnungspflicht 2027?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Für die gesetzliche E-Rechnungspflicht im deutschen B2B-Bereich müssen die strukturierten Daten der EN 16931 entsprechen. Das erfüllen die ZUGFeRD-Profile EN 16931 (Comfort), Extended und XRechnung — nicht aber Minimum oder Basic WL."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Wie heißt die eingebettete XML-Datei in ZUGFeRD 2.3 und Factur-X 1.07?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "ZUGFeRD 2.3 und Factur-X 1.07 sind technisch deckungsgleich und betten im PDF/A-3b standardmäßig die Datei factur-x.xml ein (ältere ZUGFeRD-Versionen verwendeten zugferd-invoice.xml)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Warum sollten Rechnungen DSGVO-konform ohne Upload im Browser geprüft werden?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Rechnungs-XML enthält personenbezogene Kontaktdaten, Bankverbindungen (IBAN), USt-IdNr., Preise und Rabatte. Ein 100 % lokaler Browser-Validator wie FacturCheck überträgt 0 Byte an externe Server und benötigt keinen Auftragsverarbeitungsvertrag."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>ZUGFeRD 2.3 XML prüfen</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">ZUGFeRD 2.3 · Factur-X 1.07 · <span class="badge badge-ok">Zero-Upload / DSGVO</span></p>
+          <h1>ZUGFeRD 2.3 &amp; Factur-X 1.07 XML lokal prüfen ohne Upload</h1>
+          <div class="legal-meta">UN/CEFACT CII (<code>factur-x.xml</code> in PDF/A-3b) &middot; Vorbereitung auf die E-Rechnung 2027 B2B Pflicht</div>
+
+          <p>
+            ZUGFeRD&nbsp;2.3 (technisch identisch mit dem deutsch-französischen Standard <strong>Factur-X&nbsp;1.07</strong>) kombiniert ein sichtbares PDF/A-3b-Dokument mit einer eingebetteten strukturierten <code>factur-x.xml</code>-Datei im UN/CEFACT-CII-Format. Für den steuerlichen Vorsteuerabzug und die <strong>B2B-E-Rechnungspflicht ab 01.01.2027</strong> zählt juristisch allein das XML &mdash; und nicht jeder ZUGFeRD-Export ist konform.
+          </p>
+
+          <h2>Profil-Check: Welches ZUGFeRD-2.3-Profil reicht für 2027?</h2>
+          <div class="table-wrap" style="margin-top:12px;">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Profil</th>
+                  <th>BT-24 URN (Auszug)</th>
+                  <th>B2B E-Rechnung DE 2027</th>
+                  <th>Hinweis</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Minimum / Basic WL</strong></td>
+                  <td><code>...#basicwl</code> / <code>#minimum</code></td>
+                  <td><span class="badge badge-fatal">Unzulässig</span></td>
+                  <td>Fehlende Positionsdaten; laut BMF keine E-Rechnung nach EN&nbsp;16931</td>
+                </tr>
+                <tr>
+                  <td><strong>Basic</strong></td>
+                  <td><code>urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic</code></td>
+                  <td>Eingeschränkt</td>
+                  <td>Enthält Teilmenge von EN&nbsp;16931; viele ERPs erwarten vollständiges Comfort/EN-16931-Profil</td>
+                </tr>
+                <tr>
+                  <td><strong>EN 16931 (Comfort)</strong></td>
+                  <td><code>urn:cen.eu:en16931:2017</code></td>
+                  <td><span class="badge badge-ok">Zulässig (B2B)</span></td>
+                  <td>Vollständige Abbildung der EN&nbsp;16931; Standard für ZUGFeRD B2B</td>
+                </tr>
+                <tr>
+                  <td><strong>Extended / XRechnung</strong></td>
+                  <td><code>...#conformant#...extended</code> / <code>...xrechnung_3.0</code></td>
+                  <td><span class="badge badge-ok">Zulässig (B2B &amp; B2G)</span></td>
+                  <td>XRechnung-Profil zusätzlich pflichtkonform für öffentliche Auftraggeber (<code>BR-DE-*</code>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>UN/CEFACT CII vs. UBL 2.1: Fehlerhafte vs. korrekte Profil-URN</h2>
+          <p><strong>Fehlerhaft (ZUGFeRD <code>Minimum</code>-Profil für deutsche B2B-Pflicht ab 2027):</strong></p>
+          <pre class="code-block"><code>&lt;rsm:ExchangedDocumentContext&gt;
+  &lt;ram:GuidelineSpecifiedDocumentContextParameter&gt;
+    &lt;ram:ID&gt;urn:factur-x.eu:1p0:minimum&lt;/ram:ID&gt; &lt;!-- FEHLER: nicht EN-16931-konform --&gt;
+  &lt;/ram:GuidelineSpecifiedDocumentContextParameter&gt;
+&lt;/rsm:ExchangedDocumentContext&gt;</code></pre>
+
+          <p><strong>Korrektes UN/CEFACT CII (ZUGFeRD 2.3 / Factur-X 1.07 Profil <code>EN 16931</code>):</strong></p>
+          <pre class="code-block"><code>&lt;rsm:ExchangedDocumentContext&gt;
+  &lt;ram:GuidelineSpecifiedDocumentContextParameter&gt;
+    &lt;ram:ID&gt;urn:cen.eu:en16931:2017&lt;/ram:ID&gt;
+  &lt;/ram:GuidelineSpecifiedDocumentContextParameter&gt;
+&lt;/rsm:ExchangedDocumentContext&gt;</code></pre>
+
+          <p><strong>Korrektes UBL 2.1 (falls alternativ reine XRechnung UBL 3.0 erzeugt wird):</strong></p>
+          <pre class="code-block"><code>&lt;cbc:CustomizationID&gt;urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0&lt;/cbc:CustomizationID&gt;
+&lt;cbc:ProfileID&gt;urn:fdc:peppol.eu:2017:poacc:billing:01:1.0&lt;/cbc:ProfileID&gt;</code></pre>
+
+          <div class="callout">
+            <strong>DSGVO-Hinweis:</strong> Viele Online-Prüfportale laden Ihre ZUGFeRD-XML oder Rechnungs-PDFs auf fremde Server hoch. Mit FacturCheck läuft die komplette Prüfung zu 100&nbsp;% lokal in Ihrem Browser-Tab &mdash; inklusive XXE-Schutz (<code>SEC-XXE-01</code>) und exakter Cent-Arithmetik.
+          </div>
+
+          <h2>Automatisch prüfen &amp; CII erzeugen per CLI &amp; MCP</h2>
+          <p>Validieren Sie bestehende ZUGFeRD-XML-Dateien oder erzeugen Sie sauberes CII-XML aus JSON direkt lokal via MCP:</p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <section class="cta-box" aria-label="ZUGFeRD 2.3 lokal prüfen">
+            <div>
+              <h2>ZUGFeRD 2.3 &amp; Factur-X XML jetzt ohne Upload prüfen</h2>
+              <p>Fügen Sie Ihre <code>factur-x.xml</code> direkt im Browser ein (0&nbsp;Byte Upload) oder nutzen Sie das Team-Paket inkl. PDF/A-3b-Pipeline.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Jetzt kostenlos lokal prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; Team PDF/A-3</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu ZUGFeRD 2.3 &amp; Factur-X 1.07</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Welche ZUGFeRD-2.3-Profile erfüllen die E-Rechnungspflicht 2027?</h3>
+              <p>Die Profile <code>EN 16931</code> (Comfort), <code>Extended</code> und <code>XRechnung</code>. Die abgespeckten Profile <code>Minimum</code> und <code>Basic WL</code> genügen nicht.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Wie heißt die XML-Datei im Inneren eines ZUGFeRD-2.3-PDFs?</h3>
+              <p>Standardmäßig <code>factur-x.xml</code> (bei älteren ZUGFeRD-1.x/2.0-Dateien noch <code>zugferd-invoice.xml</code> oder <code>ZUGFeRD-invoice.xml</code>).</p>
+            </div>
+            <div class="faq-box">
+              <h3>Warum ist die lokale Browserprüfung ohne Upload wichtig?</h3>
+              <p>Rechnungen enthalten Kundennamen, Preise, USt-IdNr. und Bankdaten. Bei lokaler Browser-Ausführung verlässt kein einziges Byte Ihren Rechner.</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-01-bis-16.html">BR-01 bis BR-16: EN 16931 Pflichtfelder-Checkliste</a></li>
+            <li><a href="./br-co-15.html">BR-CO-15: 1-Cent-Rundungsfehler bei ZUGFeRD &amp; XRechnung</a></li>
+            <li><a href="./sec-xxe-01.html">SEC-XXE-01: XML-Sicherheit &amp; DSGVO ohne Upload</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

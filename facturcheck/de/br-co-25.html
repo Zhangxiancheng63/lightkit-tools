@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BR-CO-25 Fälligkeitsdatum (BT-9) oder Zahlungsbedingungen (BT-20) Pflicht | FacturCheck</title>
+    <meta
+      name="description"
+      content="EN 16931 Fehler BR-CO-25 in XRechnung 3.0 &amp; ZUGFeRD 2.3 beheben: Bei positivem Zahlbetrag (BT-115 > 0) muss entweder das Fälligkeitsdatum (BT-9) oder BT-20 übermittelt werden."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/br-co-25.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="BR-CO-25 Fälligkeitsdatum (BT-9) oder Zahlungsbedingungen (BT-20) Pflicht" />
+    <meta
+      property="og:description"
+      content="Warum offene Rechnungen mit BT-115 > 0 an BR-CO-25 scheitern — UBL DueDate vs. PaymentTerms und CII DueDateDateTime."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/br-co-25.html" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .breadcrumb { font-family: var(--font-mono); font-size: 13px; color: var(--ink-subtle); margin-bottom: 16px; }
+      .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .code-block { background: #141816; color: #f6f5f0; padding: 16px 18px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0 18px; }
+      .callout { background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 15px 18px; margin: 16px 0; font-size: 14.5px; color: var(--ink); }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px 24px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+      .cta-box h2, .cta-box h3 { margin: 0 0 6px; font-family: var(--font-serif); font-size: 20px; }
+      .cta-box p { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 54ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      .faq-list { display: grid; gap: 14px; margin-top: 14px; }
+      .faq-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+      .faq-box h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); }
+      .faq-box p { margin: 0; font-size: 14.5px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "BR-CO-25 Fälligkeitsdatum (BT-9) oder Zahlungsbedingungen (BT-20) Pflicht",
+            "description": "Behebung von EN 16931 BR-CO-25 durch Angabe von BT-9 DueDate oder BT-20 PaymentTerms bei positivem Zahlbetrag BT-115 in UBL 2.1 und CII.",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/br-co-25.html",
+            "datePublished": "2026-12-22",
+            "dateModified": "2026-12-22",
+            "author": { "@type": "Organization", "name": "LightKit Tools" },
+            "publisher": { "@type": "Organization", "name": "LightKit Tools", "url": "https://lightkittools.site/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Wann wird die Regel BR-CO-25 ausgelöst?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "BR-CO-25 greift immer dann, wenn der fällige Zahlbetrag BT-115 größer als 0 ist und weder ein Fälligkeitsdatum (BT-9) noch Zahlungsbedingungen (BT-20) in der Rechnung angegeben wurden."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Reicht eines der beiden Felder BT-9 oder BT-20 aus?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ja. EN 16931 verlangt bei BT-115 > 0 mindestens eines der beiden Elemente (ODER-Verknüpfung). Für eine reibungslose automatische Verbuchung beim Empfänger ist es jedoch empfehlenswert, beide Felder anzugeben."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Welches Datumsformat erwartet BT-9 in UBL 2.1 gegenüber CII?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "UBL 2.1 nutzt das ISO-Format YYYY-MM-DD in cbc:DueDate (z. B. 2027-02-14). UN/CEFACT CII nutzt im Standardformat 102 acht Ziffern ohne Bindestrich in udt:DateTimeString format='102' (z. B. 20270214)."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="./">DE Übersicht</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main class="legal-wrap">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../index.html">Startseite</a> / <a href="../index.html">FacturCheck</a> / <a href="./">Deutsch (DE)</a> / <span>BR-CO-25</span>
+        </nav>
+
+        <article class="legal-card">
+          <p class="eyebrow">EN 16931 Kernregel · <span class="badge badge-fatal">Fatal</span> · BT-9 / BT-20</p>
+          <h1>BR-CO-25 Fälligkeitsdatum (<code>BT-9</code>) oder Zahlungsbedingungen (<code>BT-20</code>) Pflicht</h1>
+          <div class="legal-meta">Regeltext: <code>[BR-CO-25]-In case the Amount due for payment (BT-115) is positive, either the Payment due date (BT-9) or the Payment terms (BT-20) shall be present.</code></div>
+
+          <p>
+            Immer wenn eine Rechnung einen positiven offenen Zahlbetrag aufweist (<code>BT-115 &gt; 0</code>), muss der Empfänger eindeutig erkennen können, bis wann zu zahlen ist. Fehlt sowohl das Fälligkeitsdatum (<code>BT-9</code>) als auch ein Zahlungsbedingungen-Text (<code>BT-20</code>), bricht jede EN-16931-, XRechnung- und Peppol-Validierung mit <code>BR-CO-25</code> ab.
+          </p>
+
+          <h2>Warum BR-CO-25 häufig bei Sofort- oder Barzahlungs-Exporten auftritt</h2>
+          <ul>
+            <li><strong>Standardzahlungsziel fehlt im Kundenstamm:</strong> Bei „Sofort fällig ohne Abzug“ lassen manche ERPs das Fälligkeitsdatum leer und schreiben die Kondition nur ins PDF-Layout.</li>
+            <li><strong>Leere XML-Tags:</strong> Ein leeres <code>&lt;cbc:DueDate/&gt;</code> oder <code>&lt;cbc:Note/&gt;</code> zählt nicht als befüllt und löst zudem <code>PEPPOL-EN16931-R008</code> aus.</li>
+            <li><strong>Falsche Platzierung von <code>cbc:DueDate</code> in UBL 2.1:</strong> In UBL steht <code>DueDate</code> direkt nach <code>IssueDate</code> im Rechnungskopf, nicht innerhalb von <code>PaymentTerms</code>.</li>
+          </ul>
+
+          <h2>UBL 2.1: Fehlerhaftes vs. korrektes XML</h2>
+          <p><strong>Fehlerhaft (<code>BT-115 &gt; 0</code> ohne <code>DueDate</code> und ohne <code>PaymentTerms</code>):</strong></p>
+          <pre class="code-block"><code>&lt;cbc:ID&gt;RE-2027-088&lt;/cbc:ID&gt;
+&lt;cbc:IssueDate&gt;2027-01-15&lt;/cbc:IssueDate&gt;
+&lt;!-- FEHLER: weder cbc:DueDate (BT-9) noch cac:PaymentTerms (BT-20) vorhanden -&gt; BR-CO-25 --&gt;
+&lt;cbc:InvoiceTypeCode&gt;380&lt;/cbc:InvoiceTypeCode&gt;</code></pre>
+
+          <p><strong>Korrektes UBL 2.1 (<code>BT-9</code> im Kopf und zusätzlich <code>BT-20</code>):</strong></p>
+          <pre class="code-block"><code>&lt;cbc:ID&gt;RE-2027-088&lt;/cbc:ID&gt;
+&lt;cbc:IssueDate&gt;2027-01-15&lt;/cbc:IssueDate&gt;
+&lt;cbc:DueDate&gt;2027-02-14&lt;/cbc:DueDate&gt;
+&lt;cbc:InvoiceTypeCode&gt;380&lt;/cbc:InvoiceTypeCode&gt;
+...
+&lt;cac:PaymentTerms&gt;
+  &lt;cbc:Note&gt;Zahlbar innerhalb von 30 Tagen ohne Abzug.&lt;/cbc:Note&gt;
+&lt;/cac:PaymentTerms&gt;</code></pre>
+
+          <h2>UN/CEFACT CII (XRechnung CII &amp; ZUGFeRD 2.3): Fehlerhaft vs. korrekt</h2>
+          <p><strong>Fehlerhaft (<code>SpecifiedTradePaymentTerms</code> fehlt komplett bei offenem Betrag):</strong></p>
+          <pre class="code-block"><code>&lt;ram:ApplicableHeaderTradeSettlement&gt;
+  &lt;ram:InvoiceCurrencyCode&gt;EUR&lt;/ram:InvoiceCurrencyCode&gt;
+  &lt;ram:SpecifiedTradeSettlementPaymentMeans&gt;...&lt;/ram:SpecifiedTradeSettlementPaymentMeans&gt;
+  &lt;!-- FEHLER: ram:SpecifiedTradePaymentTerms (BT-9 / BT-20) fehlt -&gt; BR-CO-25 --&gt;
+&lt;/ram:ApplicableHeaderTradeSettlement&gt;</code></pre>
+
+          <p><strong>Korrektes UN/CEFACT CII (<code>Description</code> und <code>DueDateDateTime</code> im Format <code>102</code>):</strong></p>
+          <pre class="code-block"><code>&lt;ram:ApplicableHeaderTradeSettlement&gt;
+  &lt;ram:InvoiceCurrencyCode&gt;EUR&lt;/ram:InvoiceCurrencyCode&gt;
+  &lt;ram:SpecifiedTradeSettlementPaymentMeans&gt;...&lt;/ram:SpecifiedTradeSettlementPaymentMeans&gt;
+  &lt;ram:SpecifiedTradePaymentTerms&gt;
+    &lt;ram:Description&gt;Zahlbar innerhalb von 30 Tagen ohne Abzug.&lt;/ram:Description&gt;
+    &lt;ram:DueDateDateTime&gt;
+      &lt;udt:DateTimeString format="102"&gt;20270214&lt;/udt:DateTimeString&gt;
+    &lt;/ram:DueDateDateTime&gt;
+  &lt;/ram:SpecifiedTradePaymentTerms&gt;
+&lt;/ram:ApplicableHeaderTradeSettlement&gt;</code></pre>
+
+          <div class="callout">
+            <strong>Hinweis für XRechnung + Skonto:</strong> Wenn Sie <code>BT-20</code> für Skonto nutzen, beachten Sie unbedingt die Syntax aus <a href="./br-de-18.html">BR-DE-18</a> (<code>#SKONTO#TAGE=14#PROZENT=2.00#</code>).
+          </div>
+
+          <h2>Automatisch prüfen per CLI &amp; MCP</h2>
+          <p>FacturCheck prüft die Bedingung <code>BT-115 &gt; 0</code> samt UBL-/CII-Datumsformat lokal:</p>
+          <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+
+          <section class="cta-box" aria-label="BR-CO-25 lokal prüfen">
+            <div>
+              <h2>Fälligkeit &amp; Zahlungsbedingungen lokal prüfen</h2>
+              <p>Testen Sie Ihre XML-Rechnungen sofort im Browser auf <code>BR-CO-25</code> und alle weiteren EN-16931-Regeln — ohne Upload.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-sm" href="../index.html">Jetzt kostenlos lokal prüfen</a>
+              <a class="btn btn-secondary btn-sm" href="../buy.html">Pro API &amp; MCP ($29/Monat)</a>
+            </div>
+          </section>
+
+          <h2>Häufige Fragen zu BR-CO-25</h2>
+          <div class="faq-list">
+            <div class="faq-box">
+              <h3>Wann wird BR-CO-25 ausgelöst?</h3>
+              <p>Immer dann, wenn <code>BT-115 &gt; 0</code> ist und weder <code>BT-9</code> (Fälligkeitsdatum) noch <code>BT-20</code> (Zahlungsbedingungen) befüllt wurden.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Reicht es, nur BT-9 oder nur BT-20 anzugeben?</h3>
+              <p>Technisch ja, weil die Regel beide Felder mit ODER verknüpft. Aus Prozesssicht empfiehlt sich die Angabe beider Felder.</p>
+            </div>
+            <div class="faq-box">
+              <h3>Welches Datumsformat gilt für BT-9?</h3>
+              <p>In UBL 2.1 <code>YYYY-MM-DD</code> (<code>2027-02-14</code>), in UN/CEFACT CII mit <code>format="102"</code> achtstellig <code>YYYYMMDD</code> (<code>20270214</code>).</p>
+            </div>
+          </div>
+
+          <h2>Weitere deutsche XRechnung- &amp; EN-16931-Leitfäden</h2>
+          <ul>
+            <li><a href="./">Zurück zur FacturCheck DE Übersicht</a></li>
+            <li><a href="./br-de-18.html">BR-DE-18: Skonto-Syntax in BT-20</a></li>
+            <li><a href="./br-co-16.html">BR-CO-16: Zahlbetrag &amp; Anzahlungen (BT-115 / BT-113)</a></li>
+            <li><a href="./br-de-1.html">BR-DE-1: Zahlungsanweisungen (BG-16)</a></li>
+          </ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="./">DE Übersicht</a> ·
+            <a href="../index.html">Validator</a> ·
+            <a href="../errors/">Alle Fehlercodes</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>
