@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Validateur Factur-X 1.07 gratuit — Vérifier facture électronique EN 16931 sans upload | FacturCheck</title>
+    <meta
+      name="description"
+      content="Validateur Factur-X 1.07 gratuit : vérifiez la conformité XML CII et UBL EN 16931 localement dans votre navigateur sans upload serveur (RGPD). Préparez la réforme facturation électronique France 2026–2027 avec 36 règles déterministes, MCP et API."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/fr/" />
+    <link rel="alternate" hreflang="en" href="https://lightkittools.site/facturcheck/" />
+    <link rel="alternate" hreflang="de" href="https://lightkittools.site/facturcheck/de/" />
+    <link rel="alternate" hreflang="fr" href="https://lightkittools.site/facturcheck/fr/" />
+    <link rel="alternate" hreflang="x-default" href="https://lightkittools.site/facturcheck/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content="Validateur Factur-X 1.07 gratuit — Vérifier facture électronique EN 16931 sans upload" />
+    <meta
+      property="og:description"
+      content="Contrôle déterministe XML CII / UBL 2.1 dans votre navigateur (zéro transfert de données, RGPD). Diagnostic exact des champs BT/BG pour Factur-X 1.07, XRechnung et Peppol BIS 3.0."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/fr/" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .badge-sec { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+      .code-block { background: #141816; color: #f6f5f0; padding: 14px 16px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 24px 26px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+      .cta-box h2 { margin: 0 0 6px; font-size: 21px; font-family: var(--font-serif); }
+      .cta-box p { margin: 0; font-size: 14.5px; color: var(--ink-muted); max-width: 58ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "FacturCheck — Validateur Factur-X 1.07 & EN 16931 (FR)",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web Browser (Windows, macOS, Linux)",
+            "inLanguage": "fr",
+            "url": "https://lightkittools.site/facturcheck/fr/",
+            "description": "Validateur Factur-X 1.07 gratuit et générateur XML CII / UBL conforme EN 16931 exécuté à 100 % localement dans le navigateur sans upload serveur (RGPD). 36 règles déterministes en centimes entiers, serveur MCP et API REST.",
+            "featureList": [
+              "Exécution 100 % locale dans le navigateur sans upload (conforme RGPD)",
+              "36 règles déterministes EN 16931 en arithmétique entière (centimes exacts)",
+              "Contrôle de conformité XML CII et UBL 2.1 (Factur-X 1.07, XRechnung 3.0, Peppol BIS 3.0)",
+              "Parseur durci contre les attaques XXE (SEC-XXE-01) et vérification IBAN Mod-97",
+              "Serveur MCP local (npx -y facturcheck-mcp) et API hébergée (https://api.lightkittools.site)"
+            ],
+            "offers": [
+              {
+                "@type": "Offer",
+                "name": "Validateur navigateur gratuit (zéro upload)",
+                "price": "0",
+                "priceCurrency": "EUR"
+              },
+              {
+                "@type": "Offer",
+                "name": "Pro API + Hosted MCP (Mensuel)",
+                "price": "29",
+                "priceCurrency": "USD",
+                "url": "https://lightkittools.site/facturcheck/buy.html?plan=pro"
+              },
+              {
+                "@type": "Offer",
+                "name": "Team + Pipeline PDF/A-3 (Mensuel)",
+                "price": "49",
+                "priceCurrency": "USD",
+                "url": "https://lightkittools.site/facturcheck/buy.html?plan=team"
+              }
+            ],
+            "publisher": {
+              "@type": "Organization",
+              "name": "LightKit Tools",
+              "url": "https://lightkittools.site/"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Mes factures XML sont-elles envoyées sur un serveur lors du contrôle ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Non. Le validateur navigateur sur lightkittools.site/facturcheck/ s'exécute intégralement en local dans votre onglet. Aucune donnée financière, TVA ou IBAN ne quitte votre poste, garantissant une conformité RGPD totale."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Quelles sont les échéances de la réforme facturation électronique France 2026-2027 ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "À partir du 1er septembre 2026, toutes les entreprises assujetties à la TVA en France doivent être en mesure de recevoir des factures électroniques, et les grandes entreprises ainsi que les ETI doivent émettre via une Plateforme Agréée (PA, ex-PDP). Au 1er septembre 2027, l'obligation d'émission s'étend aux PME et micro-entreprises."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Pourquoi vérifier la conformité XML CII et UBL EN 16931 avant l'envoi en PA ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Un PDF simple ou un XML présentant un écart d'arrondi de 0,01 € (BR-CO-15, BR-S-08) ou une balise manquante est rejeté automatiquement avec le statut 213 Rejetée. FacturCheck détecte les 36 règles déterministes et pointe exactement le champ BT/BG à corriger."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Comment automatiser la validation dans un pipeline CI/CD ou un agent IA ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Utilisez gratuitement le serveur MCP open source en local via 'npx -y facturcheck-mcp', ou connectez vos workflows à l'API REST https://api.lightkittools.site/v1/validate et au MCP hébergé (offre Pro à 29 $/mois ou Team avec assemblage PDF/A-3b à 49 $/mois)."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Navigation principale">
+          <a href="../index.html">Validateur EN 16931</a>
+          <a href="../errors/">Codes d'erreur</a>
+          <a href="../buy.html">API Pro &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sélecteur de langue">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="../de/" lang="de" hreflang="de">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="fr" hreflang="fr" aria-current="page">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <p class="eyebrow">Réforme facturation électronique France 2026–2027 · Factur-X 1.07 · RGPD</p>
+            <h1>Validateur Factur-X 1.07 gratuit — Vérifier facture électronique EN 16931 sans upload</h1>
+            <p class="hero-lead">
+              Contrôlez vos flux <strong>XML CII et UBL conformité EN 16931</strong> directement dans votre navigateur, sans aucun transfert vers un serveur tiers (100&nbsp;% conforme RGPD). Détectez les rejets d'arrondi TVA, balises obligatoires et anomalies Factur-X 1.07 / XRechnung / Peppol BIS 3.0 avant soumission à votre Plateforme Agréée.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="../index.html">Vérifier mon XML gratuitement sans upload</a>
+              <a class="btn btn-secondary" href="../buy.html">API Pro &amp; MCP hébergé (29&nbsp;$/mois)</a>
+            </div>
+            <p class="hero-note">0 octet transféré · 36 règles déterministes EN 16931 · Calcul exact en centimes entiers · Sans inscription</p>
+          </div>
+
+          <aside class="spec-ledger" aria-label="Spécifications techniques">
+            <h2 class="spec-ledger-title">Moteur de validation</h2>
+            <ul class="spec-list">
+              <li><span class="spec-label">Confidentialité RGPD</span><span class="spec-val">100 % Local (navigateur)</span></li>
+              <li><span class="spec-label">Règles déterministes</span><span class="spec-val">36 contrôles EN 16931</span></li>
+              <li><span class="spec-label">Formats pris en charge</span><span class="spec-val">Factur-X 1.07 / CII / UBL 2.1</span></li>
+              <li><span class="spec-label">Précision fiscale</span><span class="spec-val">Centimes entiers (zéro float)</span></li>
+              <li><span class="spec-label">Sécurité XML</span><span class="spec-val">Anti-XXE (SEC-XXE-01)</span></li>
+              <li><span class="spec-label">Intégrations</span><span class="spec-val">MCP local &amp; REST API</span></li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-num">01 / Calendrier légal</span>
+              <h2>Réforme facturation électronique France 2026–2027 : échéances et exigences</h2>
+            </div>
+            <p class="section-sub">
+              Préparez vos exports ERP, SaaS et outils de facturation au passage obligatoire par Plateforme Agréée (PA, ex-PDP) et évitez le rejet <code>213 Rejetée</code>.
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Échéance</th>
+                  <th>Entreprises concernées</th>
+                  <th>Obligation légale &amp; formats</th>
+                  <th>Risques techniques courants</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1<sup>er</sup> septembre 2026</strong></td>
+                  <td>Toutes entreprises (réception) + <strong>GE &amp; ETI</strong> (émission)</td>
+                  <td>Réception obligatoire pour tous ; émission structurée (Factur-X 1.07, CII, UBL 2.1) via PA</td>
+                  <td>PDF simple sans XML embarqué rejeté ; écarts d'arrondi TTC (<code>BR-CO-15</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>1<sup>er</sup> septembre 2027</strong></td>
+                  <td><strong>PME &amp; micro-entreprises</strong></td>
+                  <td>Généralisation complète de l'émission électronique B2B domestique EN 16931</td>
+                  <td>Numéro de TVA sans préfixe pays (<code>BR-CO-09</code>), lignes non équilibrées (<code>BR-CO-10</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Flux transfrontaliers (DE / BE)</strong></td>
+                  <td>Fournisseurs facturant l'Allemagne ou la Belgique</td>
+                  <td>XRechnung 3.0 (DE, seuil 800&nbsp;k&euro; au 01/01/2027) &amp; Peppol BIS 3.0 (BE obligatoire)</td>
+                  <td><code>BR-DE-15</code> (Leitweg-ID), <code>BG-16</code> obligatoire (<code>BR-DE-1</code>), <code>PEPPOL-EN16931-R120</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-num">02 / Conformité XML CII &amp; UBL</span>
+              <h2>Les anomalies EN 16931 les plus fréquentes diagnostiquées au champ BT près</h2>
+            </div>
+            <p class="section-sub">
+              Plutôt que des erreurs XPath brutes, FacturCheck affiche le champ métier exact (<code>BT</code> / <code>BG</code>), les valeurs attendues et le correctif XML minimal.
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Code règle</th>
+                  <th>Criticité</th>
+                  <th>Champ BT / BG</th>
+                  <th>Cause fréquente dans vos exports CII / UBL</th>
+                  <th>Guide de correction</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>BR-CO-15</code></td>
+                  <td><span class="badge badge-fatal">Bloquant</span></td>
+                  <td><code>BT-112</code></td>
+                  <td>Montant TTC différent de Total HT + Total TVA (dérive d'arrondi de 0,01&nbsp;&euro; Stripe/ERP)</td>
+                  <td><a href="../errors/br-co-15-tax-inclusive-amount-rounding.html">Corriger BR-CO-15</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-S-08</code></td>
+                  <td><span class="badge badge-fatal">Bloquant</span></td>
+                  <td><code>BG-23 / BT-116</code></td>
+                  <td>Base imposable TVA au taux standard incohérente avec la somme des lignes concernées</td>
+                  <td><a href="../errors/br-s-08-vat-category-taxable-amount.html">Corriger BR-S-08</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-CO-10</code></td>
+                  <td><span class="badge badge-fatal">Bloquant</span></td>
+                  <td><code>BT-106</code></td>
+                  <td>Somme des montants nets de ligne différente du total net HT document</td>
+                  <td><a href="../errors/br-co-10-sum-of-line-net-amounts.html">Corriger BR-CO-10</a></td>
+                </tr>
+                <tr>
+                  <td><code>PEPPOL-EN16931-R120</code></td>
+                  <td><span class="badge badge-fatal">Bloquant</span></td>
+                  <td><code>BT-131</code></td>
+                  <td>Montant net de ligne hors tolérance &plusmn;0,02 (prorata d'abonnement ou avoir)</td>
+                  <td><a href="../errors/peppol-en16931-r120-line-net-amount-stripe-proration.html">Corriger R120</a></td>
+                </tr>
+                <tr>
+                  <td><code>SEC-XXE-01</code></td>
+                  <td><span class="badge badge-sec">Sécurité</span></td>
+                  <td><code>XML DOCTYPE</code></td>
+                  <td>Déclaration <code>&lt;!DOCTYPE&gt;</code> ou entité externe suspecte dans un XML reçu</td>
+                  <td><a href="../index.html">Tester avec le parseur anti-XXE</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p style="margin-top:16px;font-size:14.5px;color:var(--ink-muted);">
+            Consultez l'ensemble des 15 fiches détaillées (dont <code>BR-DE-15</code>, <code>BR-CO-13</code>, <code>BR-CO-14</code>, <code>BR-CO-16</code> et <code>PEPPOL-EN16931-R001</code>) dans notre <a href="../errors/">centre de dépannage EN 16931</a>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-num">03 / Navigateur, MCP &amp; API</span>
+              <h2>Du contrôle ponctuel sans upload à l'intégration CI/CD et IA</h2>
+            </div>
+            <p class="section-sub">
+              Accédez aux mêmes 36 règles déterministes en local dans votre navigateur, dans votre IDE via MCP ou via notre API REST hébergée.
+            </p>
+          </div>
+
+          <div class="two-col">
+            <article class="card">
+              <div class="card-kicker">Gratuit · Zéro Upload · MCP Open Source</div>
+              <h3>Validateur navigateur &amp; MCP local stdio</h3>
+              <p>Collez ou déposez votre XML CII/UBL dans l'outil navigateur pour obtenir un rapport instantané, ou générez un XML Factur-X / ZUGFeRD conforme à partir de JSON.</p>
+              <ul class="feature-list">
+                <li><strong>100 % RGPD :</strong> Traitement local en mémoire, zéro cookie traceur, zéro fichier envoyé</li>
+                <li><strong>Serveur MCP local :</strong> Intégration directe dans Claude Code, Cursor ou Codex :</li>
+              </ul>
+              <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+              <div class="card-footer">
+                <a class="btn btn-primary btn-sm" href="../index.html">Ouvrir le validateur</a>
+                <a class="cap-tag" href="https://github.com/Zhangxiancheng63/facturcheck-mcp" target="_blank" rel="noopener">GitHub (Licence MIT)</a>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-kicker">Production · CI/CD · Team + PDF/A-3b</div>
+              <h3>API REST hébergée &amp; MCP Streamable HTTP</h3>
+              <p>Validez et corrigez automatiquement vos factures en pipeline avant dépôt PA ou Peppol, avec abonnement mensuel sans engagement et sans surcoût par pays.</p>
+              <ul class="feature-list">
+                <li><strong>API REST :</strong> <code>https://api.lightkittools.site/v1/validate</code> (<a href="https://api.lightkittools.site/openapi.yaml" target="_blank" rel="noopener">OpenAPI 3.1</a>)</li>
+                <li><strong>MCP hébergé :</strong> <code>https://api.lightkittools.site/mcp</code> (<a href="https://glama.ai/mcp/connectors/dev.workers.lightkittools.facturcheck-api/factur-check-hosted-mcp" target="_blank" rel="noopener">Connecteur vérifié Glama</a>)</li>
+                <li><strong>Tarifs :</strong> Pro API + MCP <strong>29&nbsp;$/mois</strong> · Team + pipeline PDF/A-3b <strong>49&nbsp;$/mois</strong></li>
+              </ul>
+              <div class="card-footer">
+                <a class="btn btn-primary btn-sm" href="../buy.html">Voir les offres Pro &amp; Team</a>
+                <span class="cap-tag">Garantie satisfait ou remboursé 14 j</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-num">04 / FAQ</span>
+              <h2>Questions fréquentes sur la validation Factur-X &amp; EN 16931</h2>
+            </div>
+          </div>
+
+          <div class="faq-grid">
+            <article class="faq-item">
+              <h3>Le validateur Factur-X envoie-t-il mes factures sur Internet ?</h3>
+              <p>Non. Toutes les vérifications de l'outil sur <a href="../index.html">lightkittools.site/facturcheck/</a> tournent localement dans votre navigateur. Aucune donnée de facturation, client ou bancaire n'est transmise à nos serveurs.</p>
+            </article>
+            <article class="faq-item">
+              <h3>Quels formats XML sont pris en charge ?</h3>
+              <p>FacturCheck vérifie les deux syntaxes officielles de la norme EN 16931 : <strong>UN/CEFACT CII</strong> (Factur-X 1.07, ZUGFeRD 2.3) et <strong>UBL 2.1</strong> (XRechnung 3.0.2, Peppol BIS Billing 3.0), et permet aussi de générer du XML CII valide depuis un JSON structuré.</p>
+            </article>
+            <article class="faq-item">
+              <h3>Pourquoi utiliser 36 règles déterministes en centimes entiers ?</h3>
+              <p>Les calculs en virgule flottante provoquent des écarts de 0,01&nbsp;&euro; qui entraînent des rejets <code>BR-CO-15</code> ou <code>BR-S-08</code>. Notre moteur travaille exclusivement en centimes entiers, sans appel LLM, pour des résultats 100&nbsp;% reproductibles.</p>
+            </article>
+            <article class="faq-item">
+              <h3>Quelle différence entre l'outil gratuit, l'offre Pro et l'offre Team ?</h3>
+              <p>L'outil navigateur et le MCP local (<code>npx -y facturcheck-mcp</code>) sont 100&nbsp;% gratuits. L'<a href="../buy.html">offre Pro (29&nbsp;$/mois)</a> débloque l'API hébergée jusqu'à 512&nbsp;KB en production et le MCP distant ; l'offre Team (49&nbsp;$/mois) ajoute l'assemblage PDF/A-3b et la gestion multi-clés.</p>
+            </article>
+          </div>
+
+          <section class="cta-box" aria-label="Vérifier une facture Factur-X">
+            <div>
+              <h2>Prêt pour la réforme facturation électronique France 2026–2027 ?</h2>
+              <p>Testez immédiatement vos fichiers Factur-X CII ou UBL 2.1 sans upload dans le navigateur, ou connectez votre CI/CD à notre API EN 16931.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary" href="../index.html">Tester mon XML gratuitement</a>
+              <a class="btn btn-secondary" href="../buy.html">Tarifs API &amp; MCP (29&nbsp;$/mois)</a>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="../index.html">EN Validator</a> ·
+            <a href="../de/">Deutsche Version</a> ·
+            <a href="../buy.html">Tarifs</a> ·
+            <a href="../../privacy.html">Confidentialité</a> ·
+            <a href="../../refund.html">Remboursement</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

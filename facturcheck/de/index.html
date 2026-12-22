@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>XRechnung 3.0 Validator kostenlos — ZUGFeRD 2.3 &amp; EN 16931 Prüftool | FacturCheck</title>
+    <meta
+      name="description"
+      content="XRechnung 3.0 Validator kostenlos &amp; ZUGFeRD 2.3 XML prüfen ohne Upload: 100 % lokal im Browser (DSGVO-konform). Leitweg-ID BR-DE-15 prüfen, 36 deterministische EN-16931-Regeln für die E-Rechnung 2027 B2B Pflicht, MCP &amp; API."
+    />
+    <link rel="canonical" href="https://lightkittools.site/facturcheck/de/" />
+    <link rel="alternate" hreflang="en" href="https://lightkittools.site/facturcheck/" />
+    <link rel="alternate" hreflang="de" href="https://lightkittools.site/facturcheck/de/" />
+    <link rel="alternate" hreflang="fr" href="https://lightkittools.site/facturcheck/fr/" />
+    <link rel="alternate" hreflang="x-default" href="https://lightkittools.site/facturcheck/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LightKit Tools" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content="XRechnung 3.0 Validator kostenlos — ZUGFeRD 2.3 XML prüfen ohne Upload" />
+    <meta
+      property="og:description"
+      content="EN 16931 Prüftool für XRechnung 3.0.2 &amp; ZUGFeRD 2.3 ohne Server-Upload. Leitweg-ID BR-DE-15, BR-CO-15, BR-S-08 und USt-Summen exakt auf BT-Feldebene prüfen."
+    />
+    <meta property="og:url" content="https://lightkittools.site/facturcheck/de/" />
+    <link rel="stylesheet" href="../../assets/style.css" />
+    <style>
+      .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-family: var(--font-mono); font-size: 12px; }
+      .lang-switch a { color: var(--ink-muted); text-decoration: none; font-weight: 600; }
+      .lang-switch a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+      .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .badge-fatal { background: var(--danger-soft); color: var(--danger); border: 1px solid #e4b5b5; }
+      .badge-sec { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+      .code-block { background: #141816; color: #f6f5f0; padding: 14px 16px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; margin: 12px 0; }
+      .cta-box { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 24px 26px; margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+      .cta-box h2 { margin: 0 0 6px; font-size: 21px; font-family: var(--font-serif); }
+      .cta-box p { margin: 0; font-size: 14.5px; color: var(--ink-muted); max-width: 58ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "FacturCheck — XRechnung 3.0 & ZUGFeRD 2.3 Validator (DE)",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web Browser (Windows, macOS, Linux)",
+            "inLanguage": "de",
+            "url": "https://lightkittools.site/facturcheck/de/",
+            "description": "Kostenloses EN 16931 Prüftool für XRechnung 3.0.2 und ZUGFeRD 2.3 XML direkt im Browser ohne Upload (DSGVO-konform). 36 deterministische Cent-genaue Regeln, Leitweg-ID BR-DE-15 Prüfung, lokaler MCP-Server und Hosted REST API.",
+            "featureList": [
+              "100 % lokale Browser-Ausführung ohne Datei-Upload (DSGVO-freundlich)",
+              "36 deterministische EN 16931 & BR-DE Prüfregeln mit Cent-genauer Ganzzahl-Arithmetik",
+              "Prüft UBL 2.1 und UN/CEFACT CII (XRechnung 3.0.2, ZUGFeRD 2.3, Factur-X, Peppol BIS 3.0)",
+              "XXE-gehärteter XML-Parser (SEC-XXE-01) und IBAN-Mod-97-Prüfung",
+              "Lokaler MCP-Server (npx -y facturcheck-mcp) und Hosted API (https://api.lightkittools.site)"
+            ],
+            "offers": [
+              {
+                "@type": "Offer",
+                "name": "Kostenloser Browser-Validator (Zero-Upload)",
+                "price": "0",
+                "priceCurrency": "EUR"
+              },
+              {
+                "@type": "Offer",
+                "name": "Pro API + Hosted MCP (Monatlich)",
+                "price": "29",
+                "priceCurrency": "USD",
+                "url": "https://lightkittools.site/facturcheck/buy.html?plan=pro"
+              },
+              {
+                "@type": "Offer",
+                "name": "Team + PDF/A-3 Pipeline (Monatlich)",
+                "price": "49",
+                "priceCurrency": "USD",
+                "url": "https://lightkittools.site/facturcheck/buy.html?plan=team"
+              }
+            ],
+            "publisher": {
+              "@type": "Organization",
+              "name": "LightKit Tools",
+              "url": "https://lightkittools.site/"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Werden meine Rechnungsdaten beim XRechnung- oder ZUGFeRD-Prüfen hochgeladen?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Nein. Der Browser-Validator unter lightkittools.site/facturcheck/ läuft zu 100 % lokal in Ihrem Browser-Tab. Keine XML-Datei, kein Betrag und keine USt-IdNr. verlässt Ihr Gerät — vollständig DSGVO-konform."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Was ändert sich durch die E-Rechnung 2027 B2B Pflicht ab dem 1. Januar 2027?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ab dem 1. Januar 2027 müssen in Deutschland alle B2B-Unternehmen mit mehr als 800.000 Euro Vorjahresumsatz für inländische B2B-Umsätze strukturierte elektronische Rechnungen nach EN 16931 (z. B. XRechnung 3.0 oder ZUGFeRD 2.3) ausstellen. Reine PDF-Dateien ohne strukturierten XML-Datensatz genügen dann nicht mehr."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Wie vermeidet FacturCheck Rundungsfehler wie BR-CO-15 und BR-S-08?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "FacturCheck rechnet alle Netto-, Steuer- und Bruttobeträge deterministisch in ganzen Euro-Cent (Integer-Cent-Arithmetik) statt mit fehleranfälligen IEEE-754-Gleitkommazahlen und benennt bei Abweichungen direkt das betroffene BT- oder BG-Feld."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Wie lässt sich FacturCheck in CI/CD oder KI-Workflows wie Claude Code und Cursor einbinden?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Für lokale Entwicklung steht das Open-Source-Paket via 'npx -y facturcheck-mcp' bereit. Für Produktiv-Pipelines und Teams bietet FacturCheck die Hosted REST API unter https://api.lightkittools.site sowie den Streamable-HTTP-MCP-Endpunkt für 29 $/Monat (Pro) bzw. 49 $/Monat (Team inkl. PDF/A-3)."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand-mark" href="../../index.html"><span class="brand-box" aria-hidden="true">LK</span><span>LightKit Tools</span></a>
+        <nav class="nav-links" aria-label="Hauptnavigation">
+          <a href="../index.html">EN 16931 Prüftool</a>
+          <a href="../errors/">Fehlercodes (DE/EU)</a>
+          <a href="../buy.html">Pro API &amp; MCP</a>
+          <span class="lang-switch" aria-label="Sprachauswahl">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <span aria-hidden="true">|</span>
+            <a href="./" lang="de" hreflang="de" aria-current="page">DE</a>
+            <span aria-hidden="true">|</span>
+            <a href="../fr/" lang="fr" hreflang="fr">FR</a>
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <p class="eyebrow">E-Rechnung 2027 B2B Pflicht · XRechnung 3.0.2 · ZUGFeRD 2.3 · DSGVO-sicher</p>
+            <h1>XRechnung 3.0 Validator kostenlos — ZUGFeRD 2.3 XML prüfen ohne Upload</h1>
+            <p class="hero-lead">
+              Das kostenlose <strong>EN 16931 Prüftool</strong> direkt in Ihrem Browser: Validieren Sie XRechnung 3.0.2 (UBL 2.1 &amp; CII), ZUGFeRD 2.3 und Peppol BIS 3.0 zu 100 % lokal auf Ihrem Rechner — ganz ohne Server-Upload (DSGVO-konform). Ideal für die Vorbereitung auf die <strong>E-Rechnung 2027 B2B Pflicht</strong> ab 800.000&nbsp;&euro; Jahresumsatz.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="../index.html">XML jetzt kostenlos im Browser prüfen</a>
+              <a class="btn btn-secondary" href="../buy.html">Pro API &amp; Hosted MCP ($29/Monat)</a>
+            </div>
+            <p class="hero-note">0 Byte Upload · 36 deterministische EN 16931 &amp; BR-DE Regeln · Ganzzahl-Cent-Präzision · Keine Registrierung</p>
+          </div>
+
+          <aside class="spec-ledger" aria-label="Technische Prüfdaten">
+            <h2 class="spec-ledger-title">Prüfumfang &amp; Architektur</h2>
+            <ul class="spec-list">
+              <li><span class="spec-label">Datenverarbeitung</span><span class="spec-val">100 % Lokal im Browser</span></li>
+              <li><span class="spec-label">Regelwerk</span><span class="spec-val">36 EN 16931 + BR-DE Checks</span></li>
+              <li><span class="spec-label">Rechnungsformate</span><span class="spec-val">XRechnung 3.0 / ZUGFeRD 2.3</span></li>
+              <li><span class="spec-label">Rundungslogik</span><span class="spec-val">Integer-Cent (exakt)</span></li>
+              <li><span class="spec-label">Sicherheit</span><span class="spec-val">XXE-Schutz (SEC-XXE-01)</span></li>
+              <li><span class="spec-label">Automatisierung</span><span class="spec-val">npx MCP &amp; Hosted API</span></li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-num">01 / Gesetzliche Fristen</span>
+              <h2>E-Rechnung 2027 B2B Pflicht: Fahrplan für Unternehmen in Deutschland</h2>
+            </div>
+            <p class="section-sub">
+              Seit 2025 ist der Empfang verpflichtend. Am <strong>1. Januar 2027</strong> endet die Übergangsfrist für Unternehmen über 800.000&nbsp;&euro; Umsatz bei der Ausstellung.
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Stichtag</th>
+                  <th>Betroffene Unternehmen</th>
+                  <th>Pflicht &amp; Zulässige Formate</th>
+                  <th>Häufige Fehlerquelle bei ERP/SaaS-Exporten</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>01.01.2025 (Aktiv)</strong></td>
+                  <td>Alle inländischen B2B-Unternehmen</td>
+                  <td><strong>Empfangspflicht</strong> für strukturierte E-Rechnungen nach EN 16931</td>
+                  <td>Fehlende Eingangsvalidierung von UBL/CII-Anhängen und defekte XML-Namespaces</td>
+                </tr>
+                <tr>
+                  <td><strong>01.01.2027</strong></td>
+                  <td>Unternehmen mit <strong>&gt; 800.000&nbsp;&euro;</strong> Vorjahresumsatz</td>
+                  <td><strong>Ausstellungspflicht</strong> (XRechnung 3.0, ZUGFeRD ab 2.0.1 / 2.3); reines PDF unzulässig</td>
+                  <td>Fehlende <code>BT-10</code> Leitweg-ID / Käuferreferenz (<code>BR-DE-15</code>), fehlendes <code>BG-16</code> (<code>BR-DE-1</code>), 0,01-&euro;-Drift (<code>BR-CO-15</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>01.01.2028</strong></td>
+                  <td>Alle verbleibenden B2B-Unternehmen (KMU / Kleinstbetriebe)</td>
+                  <td>Uneingeschränkte EN 16931 Ausstellungspflicht im gesamten B2B-Sektor</td>
+                  <td>Ungeprüfte Steuerkategorien (<code>BR-S-08</code>), fehlerhafte IBAN-Prüfziffern oder fehlende Kontaktfelder (<code>BG-6</code>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-num">02 / Fehlerdiagnose</span>
+              <h2>Leitweg-ID BR-DE-15 prüfen &amp; häufigste XRechnung-Fehler sofort finden</h2>
+            </div>
+            <p class="section-sub">
+              Klassische KoSIT-Meldungen liefern kryptische XPath-Ausdrücke. FacturCheck verweist direkt auf das defekte <code>BT</code>/<code>BG</code>-Feld mit minimalem XML-Fix.
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Regelcode</th>
+                  <th>Typ</th>
+                  <th>BT / BG Feld</th>
+                  <th>Typische Ursache in deutschen Rechnungen</th>
+                  <th>Lösung &amp; Anleitung</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>BR-DE-15</code></td>
+                  <td><span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BT-10</code></td>
+                  <td>Fehlende Käuferreferenz oder ungültige <strong>Leitweg-ID</strong> (z.&nbsp;B. bei öffentlichen Auftraggebern oder B2B-Routing)</td>
+                  <td><a href="../errors/br-de-15-leitweg-id.html">Leitweg-ID BR-DE-15 prüfen &amp; beheben</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-CO-15</code></td>
+                  <td><span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BT-112</code></td>
+                  <td>Bruttobetrag weicht um 0,01&nbsp;&euro; von Netto + USt ab (Gleitkomma-Drift in Stripe, ERP oder JS/Python)</td>
+                  <td><a href="../errors/br-co-15-tax-inclusive-amount-rounding.html">BR-CO-15 Rundungsfehler lösen</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-S-08</code></td>
+                  <td><span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BG-23 / BT-116</code></td>
+                  <td>Summe der Positionen mit Standard-USt stimmt nicht mit der Steuerbemessungsgrundlage überein</td>
+                  <td><a href="../errors/br-s-08-vat-category-taxable-amount.html">BR-S-08 Steuerbasis korrigieren</a></td>
+                </tr>
+                <tr>
+                  <td><code>BR-DE-1</code></td>
+                  <td><span class="badge badge-fatal">Fatal</span></td>
+                  <td><code>BG-16</code></td>
+                  <td>Fehlende Zahlungsanweisungen (<code>PaymentMeans</code>), oft bei bereits bezahlten Kreditkarten- oder Stripe-Belegen</td>
+                  <td><a href="../errors/br-de-1-payment-instructions-missing.html">BR-DE-1 PaymentMeans ergänzen</a></td>
+                </tr>
+                <tr>
+                  <td><code>SEC-XXE-01</code></td>
+                  <td><span class="badge badge-sec">Sicherheit</span></td>
+                  <td><code>XML DOCTYPE</code></td>
+                  <td>Unsichere <code>&lt;!DOCTYPE&gt;</code>- oder <code>&lt;!ENTITY&gt;</code>-Deklarationen (XXE-Angriffsvektor in Eingangsrechnungen)</td>
+                  <td><a href="../index.html">Im XXE-gehärteten Prüftool testen</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p style="margin-top:16px;font-size:14.5px;color:var(--ink-muted);">
+            Alle 15 häufigsten EN 16931 &amp; XRechnung-Fehlercodes (inkl. <code>BR-DE-21</code> <code>noScenarioMatched</code>, <code>BR-DE-18</code> Skonto-Syntax und <code>BR-DE-23-a</code> IBAN) finden Sie im <a href="../errors/">EN 16931 Fehler-Referenzcenter</a>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-num">03 / Browser, MCP &amp; API</span>
+              <h2>Einheitliche Prüf-Engine: Lokal im Browser, als MCP-Server oder per Hosted API</h2>
+            </div>
+            <p class="section-sub">
+              Dieselben 36 deterministischen Regeln — kostenfrei für manuelle Einzelprüfungen oder automatisiert in CI/CD und KI-Agenten.
+            </p>
+          </div>
+
+          <div class="two-col">
+            <article class="card">
+              <div class="card-kicker">Kostenlos · Zero-Upload · Open Source MCP</div>
+              <h3>Browser-Validator &amp; lokaler stdio MCP</h3>
+              <p>Ideal für Buchhaltung, Steuerberater, Freelancer und Entwickler: XML einfügen oder per Drag &amp; Drop lokal validieren — plus ZUGFeRD / Factur-X CII XML direkt aus JSON erzeugen.</p>
+              <ul class="feature-list">
+                <li><strong>Zero-Upload im Browser:</strong> Keine Speicherung, keine Cookies, 100 % DSGVO-sicher</li>
+                <li><strong>Lokaler MCP-Server:</strong> Direkt in Claude Code, Cursor oder Codex nutzbar via:</li>
+              </ul>
+              <pre class="code-block"><code>npx -y facturcheck-mcp</code></pre>
+              <div class="card-footer">
+                <a class="btn btn-primary btn-sm" href="../index.html">Validator öffnen</a>
+                <a class="cap-tag" href="https://github.com/Zhangxiancheng63/facturcheck-mcp" target="_blank" rel="noopener">GitHub (MIT)</a>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-kicker">Produktion · CI/CD · Team + PDF/A-3b</div>
+              <h3>Hosted REST API &amp; Streamable HTTP MCP</h3>
+              <p>Deterministische Validierung und BT-Korrekturhinweise für ERP-Pipelines, SaaS-Abrechnungssysteme und automatisierte Rechnungsfreigaben — monatlich kündbar, ohne Länder-Aufpreise.</p>
+              <ul class="feature-list">
+                <li><strong>REST API:</strong> <code>https://api.lightkittools.site/v1/validate</code> (<a href="https://api.lightkittools.site/openapi.yaml" target="_blank" rel="noopener">OpenAPI 3.1</a>)</li>
+                <li><strong>Hosted MCP:</strong> <code>https://api.lightkittools.site/mcp</code> (<a href="https://glama.ai/mcp/connectors/dev.workers.lightkittools.facturcheck-api/factur-check-hosted-mcp" target="_blank" rel="noopener">Glama Verified Connector</a>)</li>
+                <li><strong>Tarife:</strong> Pro API + MCP <strong>29&nbsp;$/Monat</strong> · Team inkl. PDF/A-3b Pipeline <strong>49&nbsp;$/Monat</strong></li>
+              </ul>
+              <div class="card-footer">
+                <a class="btn btn-primary btn-sm" href="../buy.html">Pro / Team Pläne ansehen</a>
+                <span class="cap-tag">14 Tage Geld-zurück-Garantie</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-num">04 / FAQ</span>
+              <h2>Häufige Fragen zum XRechnung &amp; ZUGFeRD Prüftool</h2>
+            </div>
+          </div>
+
+          <div class="faq-grid">
+            <article class="faq-item">
+              <h3>Werden meine XML-Rechnungen auf einen Server hochgeladen?</h3>
+              <p>Nein. Das Prüftool unter <a href="../index.html">lightkittools.site/facturcheck/</a> führt Parser, Schematron-Logik und Ganzzahl-Cent-Prüfung vollständig lokal in Ihrem Browser aus. Sensible Kunden-, Preis- und IBAN-Daten verlassen Ihr Gerät nicht.</p>
+            </article>
+            <article class="faq-item">
+              <h3>Was verlangt die E-Rechnung 2027 B2B Pflicht ab 01.01.2027?</h3>
+              <p>Unternehmen mit mehr als 800.000&nbsp;&euro; Jahresumsatz müssen ab dem 1. Januar 2027 für inländische B2B-Leistungen strukturierte EN-16931-Rechnungen (XRechnung 3.0 oder ZUGFeRD 2.3) ausstellen. Bloße PDF-Rechnungen erfüllen die gesetzliche Pflicht nicht mehr.</p>
+            </article>
+            <article class="faq-item">
+              <h3>Welche Standards decken die 36 deterministischen Regeln ab?</h3>
+              <p>FacturCheck prüft UBL 2.1 und UN/CEFACT CII gegen zentrale EN-16931-Rechenregeln (<code>BR-CO-*</code>, <code>BR-S-08</code>), deutsche XRechnung-CIUS-Regeln (<code>BR-DE-1</code> bis <code>BR-DE-23-a</code>, inkl. <code>BR-DE-15</code> Leitweg-ID), IBAN Mod-97 und XXE-Schutz (<code>SEC-XXE-01</code>).</p>
+            </article>
+            <article class="faq-item">
+              <h3>Wie binde ich FacturCheck per API oder MCP in mein System ein?</h3>
+              <p>Entwickler starten lokal kostenlos mit <code>npx -y facturcheck-mcp</code> oder nutzen die gehostete API unter <code>https://api.lightkittools.site</code> (kostenlose Sandbox bis 32&nbsp;KB, 512&nbsp;KB Produktions-Payloads und PDF/A-3b im <a href="../buy.html">Pro- oder Team-Tarif</a>).</p>
+            </article>
+          </div>
+
+          <section class="cta-box" aria-label="XRechnung jetzt prüfen">
+            <div>
+              <h2>Bereit für XRechnung 3.0 &amp; die E-Rechnung 2027 B2B Pflicht?</h2>
+              <p>Prüfen Sie Ihre erste XRechnung oder ZUGFeRD-XML-Datei sofort ohne Anmeldung im Browser — oder sichern Sie sich API- &amp; MCP-Zugang für Ihr Team.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary" href="../index.html">Jetzt kostenlos prüfen</a>
+              <a class="btn btn-secondary" href="../buy.html">Preise &amp; API ($29/mo)</a>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom">
+          <span>&copy; 2026 LightKit Tools · <a href="../../index.html">lightkittools.site</a></span>
+          <span>
+            <a href="../index.html">EN Validator</a> ·
+            <a href="../fr/">Version française</a> ·
+            <a href="../buy.html">Preise</a> ·
+            <a href="../../privacy.html">Datenschutz</a> ·
+            <a href="../../refund.html">Erstattung</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script defer src="../../assets/analytics.js"></script>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c1c6118fd9485884939f4b07668f12"}'></script><!-- End Cloudflare Web Analytics -->
+  </body>
+</html>
