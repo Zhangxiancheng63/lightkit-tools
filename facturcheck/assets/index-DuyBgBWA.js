@@ -1021,7 +1021,7 @@ ${W}`:""}${te}
     <section class="panel">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">Commercial Plans — Pro API, Hosted MCP &amp; PDF/A-3 Pipeline</h2>
+          <h2 class="panel-title">Commercial Plans — Pro API, Hosted MCP &amp; Team Access</h2>
           <p class="panel-subtitle">Checkout links are read at runtime from <code>public/config.js</code> for zero-rebuild deployment</p>
         </div>
         <span style="font-size:12px;color:var(--text-muted);">Questions? <a href="mailto:${m(i)}" style="color:var(--brand-navy);">${m(i)}</a></span>
@@ -1070,13 +1070,13 @@ ${W}`:""}${te}
         <div class="price-card">
           <div>
             <span class="sample-card-badge badge-neutral">FINANCE &amp; ERP TEAMS</span>
-            <h3 style="margin:8px 0 4px;">Team &amp; PDF/A-3</h3>
+            <h3 style="margin:8px 0 4px;">Team API &amp; Multi-Key</h3>
             <div class="price-tag">$49 <span>/ month</span></div>
             <ul class="feature-list">
               <li>Everything in Pro API &amp; Hosted MCP</li>
-              <li>ZUGFeRD / Factur-X PDF/A-3 XML extraction &amp; embedding</li>
-              <li>Signed audit trail bundles for tax &amp; Peppol compliance</li>
-              <li>5 team seats + priority engineering support</li>
+              <li>Up to 5 team API keys for shared CI/CD &amp; MCP workflows</li>
+              <li>Higher batch throughput quotas (512 KB XML payloads)</li>
+              <li>Priority email engineering support</li>
             </ul>
           </div>
           <a
@@ -1087,7 +1087,7 @@ ${W}`:""}${te}
             target="_blank"
             rel="noopener noreferrer"
           >
-            Subscribe to Team &amp; PDF/A-3 ($49/mo)
+            Subscribe to Team ($49/mo)
           </a>
         </div>
       </div>
